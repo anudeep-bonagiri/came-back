@@ -6,7 +6,8 @@ Reads two NYC Open Data datasets from the housing department (HPD), one CSV per 
   ygpa-z7cr  Housing Maintenance Code Complaints and Problems. Has the apartment and the 311 request number.
   wvxf-dwi5  Housing Maintenance Code Violations. Has the apartment and the day the inspector was there.
 A third file per month, scope, says if a complaint was filed as "entire building" or "apartment only". It is its
-own file so the months already on disk stay as they were read.
+own file so the months already on disk stay as they were read. One more file, places.csv, has each building's location
+and City Council district, from the complaints file.
 A month already on disk is not pulled again. If SOCRATA_APP_TOKEN is set it is sent.
 """
 import argparse
@@ -42,10 +43,15 @@ def pull_one(job):
     name, start, end, path = job
     if os.path.exists(path):
         return path, "kept"
-    dataset, date, fields, only = SETS[name]
+    ask = {}
+    if name == "places":  # one row per building for the whole window
+        dataset, date, _, only = SETS["problems"]
+        fields, ask = "building_id,max(latitude) AS lat,max(longitude) AS lon,max(council_district) AS district", {"$group": "building_id"}
+    else:
+        dataset, date, fields, only = SETS[name]
     url = "https://data.cityofnewyork.us/resource/%s.csv?%s" % (dataset, urllib.parse.urlencode({
         "$select": fields, "$limit": 20000000,
-        "$where": "%s >= '%s' AND %s < '%s' AND %s" % (date, start.isoformat(), date, end.isoformat(), only)}))
+        "$where": "%s >= '%s' AND %s < '%s' AND %s" % (date, start.isoformat(), date, end.isoformat(), only), **ask}))
     headers = {"User-Agent": "python-urllib", "Accept-Encoding": "gzip"}
     if os.environ.get("SOCRATA_APP_TOKEN"):
         headers["X-App-Token"] = os.environ["SOCRATA_APP_TOKEN"]
@@ -74,6 +80,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     jobs = [(n, s, e, os.path.join(a.out, "%s_%s_%s.csv" % (n, s.date(), e.date())))
             for s, e in months(datetime.fromisoformat(a.start), datetime.fromisoformat(a.end)) for n in SETS]
+    jobs.append(("places", datetime.fromisoformat(a.start), datetime.fromisoformat(a.end), os.path.join(a.out, "places.csv")))
     bad = 0
     with ThreadPoolExecutor(a.streams) as pool:
         for path, state in pool.map(pull_one, jobs):

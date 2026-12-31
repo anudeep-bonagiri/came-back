@@ -118,7 +118,9 @@ The run also writes `data/closing_texts.json`: every distinct closing text it sa
 
 - If the city closed a heat complaint there days before its inspector wrote a violation in the same apartment, each case shows both reports, the agency's own closing words, the inspector's date, the violation's own words, and links to the city records. A box beside it says if other apartments in the building were written up in the same 7 days. The apartment number is not printed. The city's violation record, which is public, does show it.
 - "Copy this case" puts it in plain sentences with the record numbers on file and a link (`caseInWords` in [`web/lib/format.ts`](web/lib/format.ts)). Under the cases the page says what a tenant can do next, from HPD's and 311's own pages, which it links.
+- The next step names the building's City Council district and links to that council member's page.
 - If not, the page says so, says how many came back without a violation, and says how many heat or hot water violations the city wrote there anyway.
+- "Where in the city" is a map of all 22,513 buildings, with the 808 that have a case in red ([`web/app/citymap.tsx`](web/app/citymap.tsx)). Pick one of the 51 council districts and it shows that district's sums, its buildings with the most cases, and a list to copy. A building with fewer than 3 closed complaints is drawn and not named. `web/public/data/places.json` holds the places and districts (`where` in `pipeline/proven.py`).
 - For any address in the Bronx it also lists plain repeats of any problem in October 2026, marked as not proof: 8,025 chains at 4,115 addresses in 25 ZIP codes. In the other boroughs it says, next to the result, that these are not loaded.
 
 Beside each chain is a survey bar. It comes from the city's 311 Customer Satisfaction Survey (NYC Open Data, dataset 5ijn-vbdv). For the chain's agency and problem type, it is the share of all survey answers, across the city, whose dissatisfaction reason starts with "The Agency did not correct the issue". The survey has no link to a single request or building, so the bar is about that kind of report, not about that address. Groups with fewer than 30 answers show no bar.
@@ -136,7 +138,7 @@ What the page does not do yet:
 
 - Plain repeats are loaded for the Bronx only, for reports filed from 2026-10-01 to 2026-11-01.
 - The address search knows the 22,513 buildings with a closed heat complaint, plus the 4,115 Bronx addresses with a plain repeat. It does not look up other addresses with a geocoder, and says none is on file.
-- There is no map.
+- The map draws buildings only, from the city's own coordinates. It has no streets, and 6 of the 22,513 buildings have no place on file.
 - The agency's words are shown as the city has them, with one repair: a degree sign that the city's file stores encoded twice is shown as a degree sign. Some city records stop in the middle of a word. The page says so where that happens.
 
 ## The 12 month numbers

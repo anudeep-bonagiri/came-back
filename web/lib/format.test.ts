@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GROUPS, caseInWords, day, degrees, minutesBetween, span, whyLeftOut } from './format.ts';
+import { GROUPS, caseInWords, day, degrees, districtInWords, minutesBetween, monthsOf, span, whyLeftOut } from './format.ts';
 
 test('span picks minutes, hours or days', () => {
   assert.equal(span(1), '1 minute');
@@ -39,4 +39,15 @@ test('a case in words carries both record numbers, the violation and the dates, 
   assert.match(text, /^10 EAST 28 STREET, Manhattan 10016\. .*\(311 record 67160912\) was reported on Dec 12, 2025 and closed on Dec 15, 2025\./);
   assert.match(text, /"Corrected\." The same apartment filed another one on Dec 19, 2025\. .*violation 18530497 there on Dec 23, 2025: "PROVIDE HOT WATER"\. All of this/);
   assert.doesNotMatch(text, /null|undefined/);
+});
+
+test('the last day of a window is not counted, so twelve months read as December to November', () => {
+  assert.equal(monthsOf({ from: '2025-12-01', to: '2026-12-01' }), 'December 2025 to November 2026');
+});
+
+test('a district in words has its sums, its buildings and the link, and counts one as one', () => {
+  const text = districtInWords(15, { closings: 3395, cases: 77, violations: 66 }, 'December 2025 to November 2026',
+    [{ address: '2364 TIEBOUT AVENUE, Bronx 10458', closings: 27, cases: 10 }, { address: '1 A STREET, Bronx 10458', closings: 1, cases: 1 }], 'https://x.test/p');
+  assert.match(text, /^Council District 15\. The city closed 3,395 heat or hot water complaints here as fixed or "no violation", December 2025 to November 2026\. In 77 cases /);
+  assert.match(text, /2364 TIEBOUT AVENUE, Bronx 10458: 10 of 27 closings; 1 A STREET, Bronx 10458: 1 of 1 closing\. .*https:\/\/x\.test\/p$/);
 });

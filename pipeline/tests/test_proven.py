@@ -136,3 +136,18 @@ def test_the_page_counts_violations_apart_from_closings_and_says_what_is_left_ou
     assert (t["proven"], t["violations"], t["apartments"], t["no_case_but_violations"]) == (2, 1, 1, 1)
     assert t["left_out"] == {"duplicates": 1, "no_apartment": 1}
     assert sorted(b[5:] for b in got["buildings"]) == [[0, 1], [2, 1]]
+
+
+def test_each_building_gets_its_own_place_and_district_in_the_order_of_the_list(tmp_path):
+    rows = [FIRST, AGAIN, problem("20", "9Z", "2026-01-05T08:00:00", "2026-01-06T10:00:00", FIXED, b="8"),
+            problem("21", "1C", "2026-01-05T08:00:00", "2026-01-06T10:00:00", FIXED, b="9")]
+    run(tmp_path, rows, [COLD])
+    with open(tmp_path / "places.csv", "w", newline="") as f:   # another order than the page's, and building 9 has no place on file
+        csv.writer(f).writerows([["building_id", "lat", "lon", "district"], ["8", "40.8501", "-73.9000", "15"], ["9", "", "", ""], ["7", "40.4901", "-74.2698", "51"]])
+    con = duckdb.connect()
+    proven.load(con, str(tmp_path))
+    got = proven.page(con, datetime(2026, 1, 1), datetime(2026, 2, 1), None, None, None)
+    put = proven.where(con, str(tmp_path))
+    assert [b for (b,) in con.execute("SELECT b FROM listed ORDER BY i").fetchall()] == ["7", "8", "9"] and len(got["buildings"]) == 3
+    assert put["district"] == [51, 15, None]
+    assert (put["lat"], put["lon"]) == ([1, 3601, None], [2, 3700, None])

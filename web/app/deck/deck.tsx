@@ -107,7 +107,8 @@ function Product() {
         <p className="a part" style={d(0)}>2. Proposed solution</p>
         <h2 className="a" style={d(1)}>Type an address. Read the closing, the second report and the violation, in order.</h2>
         <p className="a body" style={d(3)}>This is the real page, running. It searches 22,513 buildings in the browser.</p>
-        <p className="a body" style={d(4)}>One click copies the case with its record numbers, for 311 or a council office.</p>
+        <p className="a body" style={d(4)}>One click copies the case with its record numbers, and the page names the council member to send it to.</p>
+        <p className="a body" style={d(5)}>A council office picks its district and gets its own map and list.</p>
         <p className="a body" style={d(5)}>If nothing is on file, it says so.</p>
       </div>
       <div className="a screen" style={d(2)}>
@@ -206,7 +207,7 @@ function Test() {
 
 function Honest() {
   const rows: [string, string][] = [
-    ['80 tests', 'pytest and Node. Seven more scripts click through the page and look cases up again in the live city files.'],
+    ['83 tests', 'pytest and Node. Eight more scripts click through the page and look cases up again in the live city files.'],
     ['No false all-clear', '1155 East 35 Street: no case, so the page says the city wrote 62 heat or hot water violations there anyway.'],
     ['1,077 closings, 951 violations', 'One violation can follow several closings. 159,262 more closings are duplicates in the city\u2019s file, and 61,843 name no apartment.'],
     ['310 of 1,077', 'began as an "entire building" complaint filed from a named apartment. The page marks them.'],
@@ -227,7 +228,7 @@ function Next() {
       <p className="a part" style={d(0)}>5. Future scope</p>
       <h2 className="a" style={d(1)}>Next, not built yet.</h2>
       <ol className="rules wide">
-        <li className="a" style={d(3)}><span>1</span><div><b>A list for each council district, every month.</b> HPD&rsquo;s file already carries the district.</div></li>
+        <li className="a" style={d(3)}><span>1</span><div><b>The district lists, fresh every month.</b> The lists work today, on one year. The rebuild is one command, and it isn&rsquo;t on a schedule yet.</div></li>
         <li className="a" style={d(5)}><span>2</span><div><b>The next test is named already.</b> December 2026 closings, against neighbors from the same day, counted once, on or after January 12.</div></li>
         <li className="a" style={d(7)}><span>3</span><div><b>Another city</b> needs three things in its open data: the apartment, the closing words, and what the inspector wrote.</div></li>
       </ol>

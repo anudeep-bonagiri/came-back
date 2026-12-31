@@ -63,7 +63,7 @@ function CopyCase({ text: words, where }: { text: string; where: string }) {
 }
 
 // What the city's own pages tell a tenant to do. Read on December 31, 2026.
-function NextStep({ proven }: { proven: number }) {
+function NextStep({ proven, district }: { proven: number; district: number | null }) {
   const out = { target: '_blank', rel: 'noopener noreferrer' };
   return (
     <div className="repeats next" id="next" data-testid="next">
@@ -72,7 +72,12 @@ function NextStep({ proven }: { proven: number }) {
         <li><b>Still no heat or hot water? Report it again.</b> Call 311 or use{' '}
           <a href="https://portal.311.nyc.gov/article/?kanumber=KA-01036" {...out}>the city&rsquo;s heat complaint page</a>. The city&rsquo;s own
           closing notes ask for a new report if the problem is still there.</li>
-        {proven > 0 && <li><b>Bring the record numbers.</b> &ldquo;Copy this case&rdquo; above puts the reports and the violation in a few sentences with their numbers, for 311 or a council office.</li>}
+        {(proven > 0 || district != null) && (
+          <li data-testid="council">
+            {district != null ? <><b>Tell your council member.</b> This building is in <a href={`https://council.nyc.gov/district-${district}/`} {...out}>City Council District {district}</a>.</> : <b>Bring the record numbers.</b>}
+            {proven > 0 && <> &ldquo;Copy this case&rdquo; above puts the reports and the violation in a few sentences with their numbers, ready to send.</>}
+          </li>
+        )}
         <li><b>No repair from the owner?</b> A tenant can start an HP case in Housing Court, and does not need a lawyer for it. Housing
           Court Answers explains how: <a href="tel:+12129624795">212-962-4795</a>. See <a
             href="https://www.nyc.gov/site/hpd/services-and-information/housing-court.page" {...out}>HPD on Housing Court</a>.</li>
@@ -86,7 +91,7 @@ function NextStep({ proven }: { proven: number }) {
   );
 }
 
-export function Building({ heat, rows }: { heat: Heat; rows: number[] }) {
+export function Building({ heat, rows, district }: { heat: Heat; rows: number[]; district: number | null }) {
   const mine = rows.map((i) => heat.buildings[i]);
   const total = (k: 3 | 4 | 5 | 6) => mine.reduce((n, r) => n + r[k], 0);
   const [closures, again, proven, violations] = [total(3), total(4), total(5), total(6)];
@@ -110,7 +115,7 @@ export function Building({ heat, rows }: { heat: Heat; rows: number[] }) {
             : <>None came back from the same apartment within {heat.days} days.</>}
         </p>
       </div>
-      <NextStep proven={0} />
+      <NextStep proven={0} district={district} />
       </>
     );
   }
@@ -156,25 +161,7 @@ export function Building({ heat, rows }: { heat: Heat; rows: number[] }) {
           </ol>
         </article>
       ))}
-      <NextStep proven={proven} />
+      <NextStep proven={proven} district={district} />
     </>
-  );
-}
-
-// The buildings a council office would call first. Ten or more closures, so no small house is singled out.
-export function Worst({ heat, open }: { heat: Heat; open: (row: number) => void }) {
-  const top = heat.buildings.map((r, i) => ({ r, i })).filter((x) => x.r[5] > 1 && x.r[3] >= 10)
-    .sort((a, b) => b.r[5] - a.r[5] || a.r[3] - b.r[3]).slice(0, 10);
-  return (
-    <table>
-      <thead><tr><th scope="col">Building</th><th scope="col">Closed as fixed or no violation</th><th scope="col">Then a violation, same apartment</th></tr></thead>
-      <tbody>
-        {top.map(({ r, i }) => (
-          <tr key={i}>
-            <th scope="row"><button type="button" className="plain" onClick={() => open(i)}>{r[0]}, {r[1]}</button></th><td>{num(r[3])}</td><td>{num(r[5])}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 }

@@ -64,3 +64,19 @@ export function caseInWords(where: string, said: string, c: { first: string | nu
     + `The city's inspector wrote violation ${c.violation} there on ${on(c.seen)}: "${c.wrote.trim()}". `
     + 'All of this is on NYC Open Data, in HPD Complaints and Problems (ygpa-z7cr) and HPD Violations (wvxf-dwi5).';
 }
+
+// One council district's list in plain sentences, for an office to paste into a note or a message to the housing department.
+export function districtInWords(district: number, sums: { closings: number; cases: number; violations: number }, months: string,
+  top: { address: string; closings: number; cases: number }[], link: string): string {
+  const some = (n: number, one: string) => `${n.toLocaleString('en-US')} ${n === 1 ? one : `${one}s`}`;
+  const rows = top.map((b) => `${b.address}: ${b.cases} of ${some(b.closings, 'closing')}`).join('; ');
+  return `Council District ${district}. The city closed ${some(sums.closings, 'heat or hot water complaint')} here as fixed or "no violation", ${months}. `
+    + `In ${some(sums.cases, 'case')} the same apartment complained again within 7 days and an inspector wrote a violation (${some(sums.violations, 'violation')} in all). `
+    + `Buildings with the most: ${rows}. From NYC Open Data, HPD files ygpa-z7cr and wvxf-dwi5. Look up any of them: ${link}`;
+}
+
+// "2025-12-01" up to "2026-12-01" (not included) -> "December 2025 to November 2026"
+export function monthsOf(window: { from: string; to: string }): string {
+  const say = (t: number) => new Date(t).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return `${say(Date.parse(window.from))} to ${say(Date.parse(window.to) - 86400000)}`;
+}

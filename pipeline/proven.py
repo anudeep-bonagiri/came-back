@@ -6,6 +6,8 @@
   .venv/bin/python pipeline/proven.py page --raw data/raw/heat --from 2025-12-01 --to 2026-12-01 \\
       --test docs/proven_november.json --timing docs/timing.json --facts docs/facts.json --out web/public/data
 
+page writes heat.json, and places.json: where each building is and which City Council district it is in.
+
 Needs the files from pipeline/pull_housing.py. Both datasets come from the city's housing department (HPD).
 
 A closure is PROVEN when all of this is on file:
@@ -223,6 +225,9 @@ def page(con, start, end, last, tested, facts, timed=None):
                           coalesce(any_value(wrote.n), 0)
                           FROM o LEFT JOIN again USING (k) LEFT JOIN wrote USING (b) GROUP BY b ORDER BY 2, 4, b""").fetchall()
     place = {b: i for i, (b, *_) in enumerate(rows)}
+    con.execute("CREATE OR REPLACE TABLE listed (i INTEGER, b VARCHAR)")
+    if rows:
+        con.executemany("INSERT INTO listed VALUES (?, ?)", [(i, b) for b, i in place.items()])
     cases = con.execute("""SELECT o.b, o.uk, o.created, o.closed, o.words, h.uk2, h.created2, h.closed2, h.vid, h.vday, h.class,
             h.vwords, o.neighbours, o.neighbours_hit, o.whole, o.apt
         FROM o JOIN hit h ON h.b = o.b AND h.apt = o.apt AND h.created2 > o.closed AND h.created2 <= o.closed + INTERVAL %d DAY
@@ -256,6 +261,21 @@ def page(con, start, end, last, tested, facts, timed=None):
                    "made2": iso(c[6]), "violation": c[8], "seen": iso(c[9]), "class": c[10], "wrote": tidy(c[11]),
                    "neighbours": c[12], "neighbours_hit": c[13], **({"whole": 1} if c[14] else {})} for c in cases],
     }
+
+
+CORNER = (40.49, -74.27)  # south west of the city. Places are kept as steps of 0.0001 degree (about 11 meters) from here.
+
+
+def where(con, raw):
+    """Location and City Council district of every building page() listed, in the same order. Call it after page()."""
+    path = os.path.join(raw, "places.csv")
+    if not os.path.exists(path):
+        stop("no places.csv in %s. Run pipeline/pull_housing.py first." % raw)
+    rows = con.execute("""SELECT CAST(district AS INTEGER), CAST(lat AS DOUBLE), CAST(lon AS DOUBLE)
+        FROM listed LEFT JOIN read_csv(?, header=true, all_varchar=true) ON building_id = b ORDER BY i""", [path]).fetchall()
+    step = lambda v, i: None if v is None else round((v - CORNER[i]) * 10000)  # noqa: E731
+    return {"source": "NYC Open Data: Housing Maintenance Code Complaints and Problems (ygpa-z7cr)", "corner": CORNER, "step": 0.0001,
+            "district": [r[0] for r in rows], "lat": [step(r[1], 0) for r in rows], "lon": [step(r[2], 1) for r in rows]}
 
 
 def main():
@@ -304,6 +324,13 @@ def main():
     print("The %d are %d violations in %d apartments. %d buildings have no such case and do have a heat or hot water violation."
           % (t["proven"], t["violations"], t["apartments"], t["no_case_but_violations"]))
     print("Left out, with the same closing words: %(duplicates)d marked as duplicates, %(no_apartment)d with no apartment." % t["left_out"])
+    print("Wrote %s (%d KB)" % (path, os.path.getsize(path) // 1024))
+    put = where(con, a.raw)
+    path = os.path.join(a.out, "places.json")
+    json.dump(put, open(path, "w"), separators=(",", ":"))
+    with_case = {c["at"] for c in data["cases"]}
+    known = {d for i, d in enumerate(put["district"]) if d and i in with_case}
+    print("%d of %d buildings have a council district. Cases sit in %d of the 51 districts." % (sum(d is not None for d in put["district"]), len(put["district"]), len(known)))
     print("Wrote %s (%d KB)" % (path, os.path.getsize(path) // 1024))
 
 

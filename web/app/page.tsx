@@ -6,7 +6,9 @@ import { GROUPS, day, degrees, minutesBetween, span, whyLeftOut } from '../lib/f
 import { Pigeon } from './pigeon';
 import { Ledge, capacity } from './ledge';
 import type { LedgeHandle } from './ledge';
-import { Building, Worst } from './proven';
+import { Building } from './proven';
+import { CityMap } from './citymap';
+import type { Where } from './citymap';
 import type { Heat } from './proven';
 
 type Step = {
@@ -91,6 +93,8 @@ export default function Page() {
   // The Bronx list: undefined while it is on its way, null when it did not load.
   const [data, setData] = useState<Repeats | null | undefined>(undefined);
   const [survey, setSurvey] = useState<Survey | null>(null);
+  // Where each building is, and its council district. Without it the page still answers, and the map is left out.
+  const [where, setWhere] = useState<Where | null>(null);
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [typed, setTyped] = useState('');
   const [open, setOpen] = useState(false);
@@ -117,6 +121,7 @@ export default function Page() {
     fetchHeat();
     load<Repeats>('data/repeats.json').then(setData).catch(() => setData(null));
     // The survey is a second file. If it does not load, the chains still show and the bar is hidden.
+    load<Where>('data/places.json', 45).then(setWhere).catch(() => setWhere(null));
     load<Survey>('data/survey.json').then(setSurvey).catch(() => setSurvey(null));
     // Pick up an address sent by the plain form (?q=), or typed before the script was ready.
     const sent = new URLSearchParams(window.location.search).get('q');
@@ -380,7 +385,7 @@ export default function Page() {
                   : left != null ? <button type="button" className="plain" onClick={() => wholeCity()}>Put them all back</button>
                   : null}
                 {!shown && <a href={`/?q=${encodeURIComponent(EXAMPLE)}`} data-testid="example" onClick={(e) => { e.preventDefault(); go(EXAMPLE); }}><span className="long">No address?&nbsp;</span>Try {EXAMPLE}</a>}
-                <a href="#worst" onClick={() => { const d = document.getElementById('worst') as HTMLDetailsElement | null; if (d) d.open = true; }}>
+                <a href="#worst">
                   <span className="long">Buildings with the most</span><span className="short">Top buildings</span>
                 </a>
               </p>
@@ -396,7 +401,7 @@ export default function Page() {
       {shown && (
         <section className="results" id="chains" ref={results}>
           <h2>{shown.label}</h2>
-          {heat && shown.rows.length > 0 && <Building heat={heat} rows={shown.rows} />}
+          {heat && shown.rows.length > 0 && <Building heat={heat} rows={shown.rows} district={where?.district[shown.rows[0]] ?? null} />}
           <div className="repeats" data-testid="repeats">
             {data === undefined ? <><h3>Repeats of any problem</h3><p role="status">Reading the list now.</p></>
               : !data ? <><h3>Repeats of any problem</h3><p>The list could not be loaded, so none are shown here. Reload the page to try again.</p></>
@@ -501,12 +506,11 @@ export default function Page() {
       )}
 
       {heat && (
+        <CityMap heat={heat} where={where} here={shown?.rows ?? []}
+          open={(i) => { const b = heat.buildings[i]; for (const [label, p] of places) if (p.rows.includes(i) && label.startsWith(b[0])) show(label); window.scrollTo({ top: 0 }); }} />
+      )}
+      {heat && (
         <footer>
-          <details id="worst">
-            <summary>Buildings with the most</summary>
-            <p>Most closings that came days before a violation in the same apartment, closed from {heat.window.from} to {heat.window.to}. Only buildings with 10 or more closed heat complaints. One violation can follow several closings, so open a building to see how many there are. This is a record, not a forecast.</p>
-            <Worst heat={heat} open={(i) => { const b = heat.buildings[i]; for (const [label, p] of places) if (p.rows.includes(i) && label.startsWith(b[0])) show(label); window.scrollTo({ top: 0 }); }} />
-          </details>
           <details id="how">
             <summary>What a case counts, and what it does not show</summary>
             <p>
