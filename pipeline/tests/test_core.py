@@ -107,3 +107,20 @@ def test_noise_stays_out_of_the_headline_and_quick_closes_are_flagged():
 def test_close_time_before_report_time_starts_no_chain():
     assert chains([row("1", "2026-10-02T08:00:00.000", "2026-10-01T08:00:00.000", FIXED),
                    row("2", "2026-10-07T08:00:00.000", None, None)]) == []
+
+
+def test_citywide_fix_wordings_are_claimed_fixes():
+    from closing import group_of
+    for text in ("The Police Department responded to the complaint and took action to fix the condition.",
+                 "The Department of Sanitation plowed the area.",
+                 "The Department of Sanitation investigated this complaint and salted the area.",
+                 "The Department of Environmental Protection has investigated this complaint and has performed repair work."):
+        assert group_of(text) == "says_fixed"
+    assert group_of("Police issued a summons in response to the complaint.") == "other"
+
+
+def test_pull_splits_the_window_at_each_first_of_the_month():
+    from pull import months
+    out = months(datetime(2025, 11, 1), datetime(2026, 1, 15))
+    assert out == [(datetime(2025, 11, 1), datetime(2025, 12, 1)), (datetime(2025, 12, 1), datetime(2026, 1, 1)),
+                   (datetime(2026, 1, 1), datetime(2026, 1, 15))]
