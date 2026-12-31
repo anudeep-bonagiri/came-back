@@ -56,9 +56,12 @@ For complaints closed from 2025-12-01 to 2026-11-30, in all five boroughs: 56,19
 
 **Is it only a busy building?** We asked the same of the neighbors: other apartments in the building that had also complained in the 30 days before the close. The rule and the mark to beat were committed first ([the plan](docs/TEST_PLAN.md)), then November 2026 was counted once. The apartment that was told "fixed" or "no violation" was written up 2.78% of the time, its neighbors 1.67%. That is 1.66 times as often (95% range 1.36 to 2.04, 4,180 closures). The mark was 1.5. A busy building explains part of it, not all of it.
 
+The other months, counted later with the same command, are in the same file. All 12 months together give 2.05 times (1.80 to 2.34). October 2026 alone gives 0.93 (0.57 to 1.48), so that month shows no difference.
+
 What the rule does not say:
 
 - It does not prove the first closure was false. Heat can fail twice in a week.
+- It does not say the violation is always about the first complaint. In 822 of the 1,077 it is. In 248 one is about heat and the other about hot water (`.venv/bin/python pipeline/kinds.py` asks the city's live file).
 - It does not say a claimed fix is worse than no claim. Over the 12 months the same thing followed 1.92% of closures that claimed a fix or no violation, and 3.97% of the 55,340 closures that claimed neither (no access, violation issued, heat not required). Inside the same building and month the two are close: 2.96% against 2.44% in November.
 - The list of buildings with the most cases is a record, not a forecast. Counting past heat violations finds the next cold building more often: of 75 buildings listed on December 1, 24 had a new violation by December 29, against 36 of 75 picked by past violations.
 - It covers heat and hot water only. On mold, leaks, pests and repairs a neighbor was written up 0.72 to 0.85 times as often as the apartment itself, so those are not shown this way.

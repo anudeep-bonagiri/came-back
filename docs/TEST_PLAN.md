@@ -57,3 +57,7 @@ Added after the run. Nothing above this line was changed.
 **Printed, not marked.** The old rule, counting any new heat complaint from any apartment, fires on 64.98% of the same closures. After closures that claimed nothing the rate was 2.44%, against 2.96%.
 
 **What the new reviewer added.** Over 12 months, without matching buildings, closures that claimed nothing are followed by a violation more often (3.97%) than closures that claimed a fix (1.92%). We counted it again and got the same. The page and the README now say so. A line that called the list "where to look first" was removed, because a plain count of past violations finds the next cold building more often.
+
+**The other months, counted after the page was up.** The rule was chosen on closures up to October 23, so these are not a test. October 2026 above, 1.06, is October 1 to 23, and all of October gives 0.93 (95% range 0.57 to 1.48), so that month shows no difference. The others: December 2025 2.69, January 2026 2.05, February 2.62, March 2.83, April 1.80 (0.75 to 5.45), May to September together 1.80 (0.95 to 3.66). All 12 months together: 2.05 (1.80 to 2.34). Same command, with `--from` and `--to` changed.
+
+**Is the violation about what was first reported?** In 822 of the 1,077 cases, yes. In 248 the first complaint was about heat and the violation about hot water, or the reverse. Command: `.venv/bin/python pipeline/kinds.py`.
