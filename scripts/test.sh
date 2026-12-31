@@ -3,5 +3,5 @@
 set -e
 cd "$(dirname "$0")/.."
 if [ -d pipeline/tests ]; then .venv/bin/python -m pytest -q pipeline/tests; fi
-if [ -f web/package.json ]; then (cd web && npx tsc --noEmit && npm test --silent); fi
+if [ -d web/node_modules ]; then (cd web && npx tsc --noEmit && npm test --silent); else echo "page tests skipped: run npm install in web/ first"; fi
 echo "base ok"
