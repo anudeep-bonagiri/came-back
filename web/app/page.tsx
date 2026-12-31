@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { sameAddress, suggest } from '../lib/address';
 import { GROUPS, day, degrees, minutesBetween, span } from '../lib/format';
 import { Pigeon } from './pigeon';
+import { Ledge, capacity } from './ledge';
+import type { LedgeHandle } from './ledge';
 
 const ZIP = '10453';
 
@@ -26,10 +28,12 @@ type Chain = {
   headline: boolean;
   steps: Step[];
 };
+type Count = { claimed_closures: number; came_back: number; came_back_pct: number };
 type ZipFile = {
   zip: string;
   window: { from: string; to: string };
   coverage: { rows: number; with_bbl: number; by_address: number; unmatched: number };
+  counts: { headline: Count; headline_by_agency: (Count & { agency: string })[] };
   chains: Chain[];
 };
 type SurveyGroup = { agency: string; complaint_type: string; answers: number; not_corrected: number; not_corrected_pct: number };
@@ -37,6 +41,36 @@ type Survey = { years: { from: string; to: string }; groups: SurveyGroup[] };
 
 const MIN_ANSWERS = 30;
 const num = (n: number) => n.toLocaleString('en-US');
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// "2026-10-01" to "2026-11-01" reads as "Oct 2026". Any other window is written out in full.
+function windowWords(w: { from: string; to: string }): string {
+  const [y, m, d] = w.from.split('-').map(Number);
+  const next = `${m === 12 ? y + 1 : y}-${String(m === 12 ? 1 : m + 1).padStart(2, '0')}-01`;
+  return d === 1 && w.to === next ? `${MONTHS[m - 1]} ${y}` : `${w.from} to ${w.to}`;
+}
+
+// The ledge for the whole ZIP: as many pigeons as fit, with red bands in the same share as
+// closures that came back. The count of pigeons is picked so that share is as close as it can be.
+function zipFlock(room: number, c: Count): boolean[] {
+  const p = c.claimed_closures ? c.came_back / c.claimed_closures : 0;
+  let n = room, miss = 9;
+  for (let k = room; k >= Math.max(5, room - 4); k--) {
+    const m = Math.abs(Math.round(k * p) / k - p);
+    if (m < miss - 1e-9) { miss = m; n = k; }
+  }
+  // A fixed shuffle, so the banded pigeons sit in the same mixed places on every visit.
+  const order = Array.from({ length: n }, (_, i) => i);
+  let seed = 311;
+  for (let i = n - 1; i > 0; i--) {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    const j = seed % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const flags = Array(n).fill(false);
+  order.slice(0, Math.round(n * p)).forEach((i) => { flags[i] = true; });
+  return flags;
+}
 
 async function load<T>(path: string): Promise<T> {
   const res = await fetch(path);
@@ -52,7 +86,12 @@ export default function Page() {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
   const [shown, setShown] = useState<{ address: string; chains: Chain[] } | null>(null);
-  const [flight, setFlight] = useState(0);
+  const [room, setRoom] = useState(0);
+  const [round, setRound] = useState(0);
+  const [shoos, setShoos] = useState(0);
+  const [left, setLeft] = useState<number | null>(null);
+  const ledge = useRef<LedgeHandle>(null);
+  const scroll = useRef(0);
   const [pending, setPending] = useState<string | null>(null);
   const results = useRef<HTMLElement>(null);
   // The box keeps its own text, so words typed before the page's script has loaded are not wiped.
@@ -68,6 +107,10 @@ export default function Page() {
     const sent = new URLSearchParams(window.location.search).get('q');
     if (sent && box.current) { box.current.value = sent; setTyped(sent); setPending(sent); }
     else if (box.current?.value) { setTyped(box.current.value); setOpen(true); }
+    const fit = () => setRoom(capacity(document.documentElement.clientWidth));
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
   }, []);
 
   // A search made while the records were still loading runs as soon as they arrive.
@@ -82,11 +125,6 @@ export default function Page() {
     [data],
   );
   const options = useMemo(() => (open ? suggest(addresses, typed) : []), [open, addresses, typed]);
-  const example = useMemo(() => {
-    const best = (data?.chains || []).filter((c) => c.headline && c.address && c.steps.length >= 3)
-      .sort((a, b) => b.steps.length - a.steps.length)[0];
-    return best?.address || '';
-  }, [data]);
   const surveyFor = (c: Chain) => {
     const g = survey?.groups.find((s) => s.agency === c.agency && s.complaint_type === c.complaint_type.toUpperCase());
     return g && g.answers >= MIN_ANSWERS ? g : null;
@@ -99,13 +137,36 @@ export default function Page() {
     setOpen(false);
     setNote('');
     setShown({ address, chains });
-    setFlight((n) => n + 1);
-    setTimeout(() => results.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 900);
+    setRound((n) => n + 1);
+    setLeft(null);
+    setShoos(0);
+    // Let the pigeons land on the ledge first, then bring the chains up.
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.clearTimeout(scroll.current);
+    scroll.current = window.setTimeout(
+      () => results.current?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }), calm ? 50 : 2600);
+  }
+
+  function shoo(x?: number) {
+    if (ledge.current?.shoo(x)) setShoos((n) => n + 1);
+  }
+
+  function wholeZip() {
+    window.clearTimeout(scroll.current);
+    setShown(null); setNote(''); setTyped(''); setOpen(false);
+    if (box.current) box.current.value = '';
+    setRound((n) => n + 1); setLeft(null); setShoos(0);
   }
 
   function go(text: string) {
     setOpen(false);
-    if (!text.trim()) { setShown(null); setNote('Type a street address first, like 1955 Grand Concourse.'); return; }
+    if (!text.trim()) {
+      // Nothing typed: the button does what it says to the pigeons on the ledge, and says how to see one building.
+      if (shown) wholeZip(); else shoo();
+      setNote(data ? `These pigeons are all of ZIP ${data.zip}. Type a street address in that ZIP to see one building.`
+        : 'Type a street address first.');
+      return;
+    }
     if (loadState === 'loading') { setNote('Loading the records.'); setPending(text); return; }
     if (loadState === 'failed' || !data) { setShown(null); setNote('The records could not be loaded. Check your connection and try again.'); return; }
     const fits = suggest(addresses, text);
@@ -117,61 +178,94 @@ export default function Page() {
   }
 
   const reports = shown ? shown.chains.flatMap((c) => c.steps.map((_, i) => i > 0)) : [];
-  const birds = shown ? reports.slice(0, 24) : [false, true, false, false, true, false, true];
   const back = reports.filter(Boolean).length;
+  const head = data?.counts.headline;
+  const flock = useMemo(
+    () => (!room ? [] : shown ? reports.slice(0, room) : head ? zipFlock(room, head) : []),
+    [room, shown, head], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const banded = flock.filter(Boolean).length;
+  const flockKey = `${shown ? shown.address : 'zip'}:${flock.length}:${round}`;
+  const when = data ? windowWords(data.window) : '';
 
   return (
     <main>
-      <section className="hero">
-        <div className="top">
-          <h1>311 complaints that flew back to your building</h1>
-          <p className="line">Public 311 records, checked for reports that were closed and then filed again.</p>
-          <form className="ask" action="/" method="get" onSubmit={(e) => { e.preventDefault(); go(box.current?.value ?? typed); }}>
-            <div className="field">
-              <input
-                type="text"
-                name="q"
-                ref={box}
-                aria-label="Street address in the Bronx"
-                placeholder="Type a Bronx address"
-                autoComplete="off"
-                onChange={(e) => { setTyped(e.target.value); setOpen(true); setNote(''); }}
-              />
-              {options.length > 0 && (
-                <ul className="list" role="listbox" aria-label="Addresses that fit">
-                  {options.map((a) => (
-                    <li key={a} role="option" aria-selected="false" tabIndex={0}
-                      onClick={() => show(a)} onKeyDown={(e) => { if (e.key === 'Enter') show(a); }}>
-                      {a}
-                    </li>
-                  ))}
-                </ul>
+      <section
+        className="scene"
+        onClick={(e) => { if (!(e.target as HTMLElement).closest('input, button, a, li, form, summary, .note')) shoo(e.clientX); }}
+      >
+        <Ledge ref={ledge} flags={flock} flockKey={flockKey} bandLate={!!shown} onSettle={setLeft}>
+          <div className="words">
+            <h1>311 complaints that flew back to your building</h1>
+            <p className="line">Public 311 records, checked for reports that were closed and then filed again.</p>
+          </div>
+        </Ledge>
+        <div className="wall">
+          <div className="cornice" aria-hidden="true" />
+          <div className="inner">
+            <div className="frieze" role="status" data-testid="tally">
+              {loadState === 'loading' && <p>Reading the records.</p>}
+              {loadState === 'failed' && <p>The ledge is empty. The records did not load.</p>}
+              {data && head && !shown && (left == null ? (
+                <p>
+                  {flock.length} pigeons stand for {num(head.claimed_closures)} reports closed as fixed or not seen. ZIP {data.zip}, {when}.
+                </p>
+              ) : (
+                <p>
+                  <b className="count">{num(head.came_back)} of {num(head.claimed_closures)}</b>{' '}
+                  closed reports were reported again within 30 days. <span className="band" /> {left} of {flock.length} pigeons.
+                </p>
+              ))}
+              {shown && shown.chains.length > 0 && (
+                <p>
+                  <b className="count">{num(back)} of {num(reports.length)}</b>{' '}
+                  reports here were filed after a close. <a href="#chains">See the chains</a>
+                </p>
               )}
             </div>
-            <button type="submit" data-testid="go">Shoo them off</button>
-          </form>
-          {example && !shown && (
-            <p className="try">Or try <a href="#" onClick={(e) => { e.preventDefault(); show(example); }}>{example}</a></p>
-          )}
-          {note && <p className="note" data-testid="note" role="status">{note}</p>}
-          {loadState === 'failed' && !note && (
-            <p className="note" data-testid="note" role="status">The records could not be loaded. Check your connection and try again.</p>
-          )}
-        </div>
-        <div className="roof" aria-hidden="true">
-          <div className="birds" key={flight}>
-            {birds.map((band, i) => (
-              <span key={i} className={flight ? (band ? 'back' : 'gone') : ''} style={{ animationDelay: `${(i % 6) * 60}ms` }}>
-                <Pigeon band={band} />
-              </span>
-            ))}
+            <form className="ask" action="/" method="get" onSubmit={(e) => { e.preventDefault(); go(box.current?.value ?? typed); }}>
+              <div className="field">
+                <input
+                  type="text"
+                  name="q"
+                  ref={box}
+                  aria-label="Street address in the Bronx"
+                  placeholder="Type a Bronx address"
+                  autoComplete="off"
+                  onChange={(e) => { setTyped(e.target.value); setOpen(true); setNote(''); }}
+                />
+                {options.length > 0 && (
+                  <ul className="list" role="listbox" aria-label="Addresses that fit">
+                    {options.map((a) => (
+                      <li key={a} role="option" aria-selected="false" tabIndex={0}
+                        onClick={() => show(a)} onKeyDown={(e) => { if (e.key === 'Enter') show(a); }}>
+                        {a}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <button type="submit" data-testid="go">{shoos > 0 && !shown ? 'Shoo them again' : 'Shoo them off'}</button>
+            </form>
+            {note && <p className="note" data-testid="note" role="status">{note}</p>}
+            {loadState === 'failed' && !note && (
+              <p className="note" data-testid="note" role="status">The records could not be loaded. Check your connection and try again.</p>
+            )}
+            {data && (
+              <p className="more">
+                {shown ? <button type="button" className="plain" onClick={wholeZip}>Back to all of ZIP {data.zip}</button>
+                  : left != null ? <button type="button" className="plain" onClick={wholeZip}>Put them all back</button>
+                  : null}
+                <a href="#agencies" onClick={() => { const d = document.getElementById('agencies') as HTMLDetailsElement | null; if (d) d.open = true; }}>
+                  ZIP {data.zip} by agency
+                </a>
+              </p>
+            )}
           </div>
-          <div className="ledge" />
         </div>
       </section>
-
       {shown && (
-        <section className="results" ref={results}>
+        <section className="results" id="chains" ref={results}>
           <h2>{shown.address}</h2>
           {shown.chains.length === 0 ? (
             <p className="note" data-testid="note">No report that was closed and then reported again was found here.</p>
@@ -179,7 +273,7 @@ export default function Page() {
             <p className="sum">
               {num(reports.length)} reports in {num(shown.chains.length)} {shown.chains.length === 1 ? 'chain' : 'chains'}.{' '}
               <span className="band" /> {num(back)} were filed after an earlier report for the same problem had been closed.
-              {reports.length > 24 && ' The ledge shows the first 24.'}
+              {reports.length > flock.length && ` The ledge shows the first ${flock.length}.`}
             </p>
           )}
           {shown.chains.map((c) => {
@@ -244,7 +338,7 @@ export default function Page() {
                           </>
                         )}
                         <p className="small">
-                          <a href={`https://data.cityofnewyork.us/resource/erm2-nwe9.json?unique_key=${st.unique_key}`} target="_blank" rel="noreferrer">
+                          <a href={`https://data.cityofnewyork.us/resource/erm2-nwe9.json?unique_key=${st.unique_key}`} target="_blank" rel="noopener noreferrer">
                             City record {st.unique_key}
                           </a>
                         </p>
@@ -258,21 +352,44 @@ export default function Page() {
         </section>
       )}
 
-      {data && (
+      {data && head && (
         <footer>
+          <details id="agencies">
+            <summary>ZIP {data.zip} by agency, {when}</summary>
+            <table>
+              <thead><tr><th scope="col">Agency</th><th scope="col">Closed as fixed or not seen</th><th scope="col">Reported again</th><th scope="col">Share</th></tr></thead>
+              <tbody>
+                {data.counts.headline_by_agency.map((a) => (
+                  <tr key={a.agency}>
+                    <th scope="row">{a.agency}</th><td>{num(a.claimed_closures)}</td><td>{num(a.came_back)}</td>
+                    <td>{a.claimed_closures >= MIN_ANSWERS ? `${a.came_back_pct}%` : 'too few to say'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p>Noise and parking reports are new events, so they are left out of these counts. A share is shown only for {MIN_ANSWERS} closures or more.</p>
+          </details>
+          <details>
+            <summary>What is loaded</summary>
+            <p>
+              Loaded now: ZIP {data.zip} in the Bronx, reports filed from {data.window.from} to {data.window.to}. {num(data.coverage.rows)} closed
+              reports: {num(data.coverage.with_bbl)} matched by building lot number, {num(data.coverage.by_address)} by address,{' '}
+              {num(data.coverage.unmatched)} with neither. Other ZIP codes and months are not loaded yet.
+            </p>
+          </details>
+          <details>
+            <summary>What a chain is</summary>
+            <p>
+              A chain is a report the agency closed saying it was fixed or that no problem was seen, then a new report at the same building
+              for the same problem within 30 days. The records carry no apartment number, so two reports at one building can come from
+              different apartments.
+            </p>
+          </details>
+          <p className="limit">A new report does not prove the first one was closed wrongly.</p>
           <p>
-            Loaded now: ZIP {data.zip} in the Bronx, reports filed from {data.window.from} to {data.window.to}. {num(data.coverage.rows)} closed
-            reports: {num(data.coverage.with_bbl)} matched by building lot number, {num(data.coverage.by_address)} by address,{' '}
-            {num(data.coverage.unmatched)} with neither. Other ZIP codes and months are not loaded yet.
-          </p>
-          <p>
-            A chain is a report the agency closed saying it was fixed or that no problem was seen, then a new report at the same building
-            for the same problem within 30 days. The records carry no apartment number, so two reports at one building can come from
-            different apartments. A new report does not prove the first one was closed wrongly.
-          </p>
-          <p>
-            Sources: NYC Open Data, <a href="https://data.cityofnewyork.us/d/erm2-nwe9">311 Service Requests</a> and the{' '}
-            <a href="https://data.cityofnewyork.us/d/5ijn-vbdv">311 Customer Satisfaction Survey</a>.
+            Sources: NYC Open Data,{' '}
+            <a href="https://data.cityofnewyork.us/d/erm2-nwe9" target="_blank" rel="noopener noreferrer">311 Service Requests</a> and the{' '}
+            <a href="https://data.cityofnewyork.us/d/5ijn-vbdv" target="_blank" rel="noopener noreferrer">311 Customer Satisfaction Survey</a>.
           </p>
         </footer>
       )}
