@@ -7,11 +7,10 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import type { ReactNode } from 'react';
 
-const INK = '#14222E';
-const SLATE = '#41576A';
 const BAND = '#B02A06';
-const BEAK = '#7FA3BD';
-const LIGHT = '#F2F8FC';
+// Day: dark pigeons on a pale sky. Night (the visitor's dark setting): moonlit pigeons on a dark sky.
+const DAY = { body: '#14222E', wing: '#41576A', beak: '#7FA3BD', eye: '#F2F8FC', rim: '' };
+const NIGHT = { body: '#A9C6DA', wing: '#6F8DA6', beak: '#F2F8FC', eye: '#14222E', rim: '#F2F8FC' };
 
 const PERCH = 27; // the width in px one pigeon needs on the ledge
 const EDGE = 14;
@@ -62,7 +61,16 @@ export const Ledge = forwardRef<LedgeHandle, Props>(function Ledge({ flags, floc
     const box = sky.current!;
     const ctx = cv.getContext('2d')!;
     const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dark = window.matchMedia('(prefers-color-scheme: dark)');
+    let ink = dark.matches ? NIGHT : DAY;
     let W = 0, H = 0, ledgeY = 0, scale = 0.5, speed = 1, roomy = false;
+    // The headline and the line under it. No pigeon flies through this block.
+    let text = { l: 0, r: 0, b: 0 };
+    const PAD = 26;
+    const over = (x: number) => x > text.l - PAD && x < text.r + PAD;
+    // The highest a pigeon may fly at this x: under the words, or anywhere beside them.
+    const roof = (x: number) => (over(x) ? text.b + 80 * scale + PAD : -Infinity);
+    const floor = () => text.b + 80 * scale + PAD;
     let birds: Bird[] = [];
     let leaving: Bird[] = [];
     let shooing = false;
@@ -75,7 +83,7 @@ export const Ledge = forwardRef<LedgeHandle, Props>(function Ledge({ flags, floc
       const n = birds.length;
       const gap = Math.min((W - EDGE * 2) / Math.max(n, 1), 64);
       const left = (W - gap * n) / 2;
-      scale = clamp(gap / 62, 0.46, 0.6);
+      scale = clamp(gap / 62, 0.38, 0.6);
       roomy = gap > 52; // only turn a pigeon round where it will not sit on its neighbour's head
       birds.forEach((b, i) => {
         b.hx = left + gap * (i + 0.5);
@@ -93,6 +101,11 @@ export const Ledge = forwardRef<LedgeHandle, Props>(function Ledge({ flags, floc
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const rr = roost.current?.getBoundingClientRect();
       if (rr) roostAt = { x: rr.left - r.left + rr.width / 2, y: rr.top - r.top + rr.height * 0.3 };
+      text = { l: W, r: 0, b: 0 };
+      box.querySelectorAll('.words > *').forEach((el) => {
+        const t = el.getBoundingClientRect();
+        text = { l: Math.min(text.l, t.left - r.left), r: Math.max(text.r, t.right - r.left), b: Math.max(text.b, t.bottom - r.top) };
+      });
       place();
       draw(performance.now() / 1000);
     }
@@ -126,9 +139,20 @@ export const Ledge = forwardRef<LedgeHandle, Props>(function Ledge({ flags, floc
         b.state = 'gone';
         b.pending = 'in';
         b.delay = rand(0.15, 0.95) + (late && b.band ? 0.4 : 0);
-        b.x = clamp(b.hx + rand(-0.5, 0.5) * W, -40, W + 40);
-        b.y = -rand(40, 140);
-        b.vx = (b.hx - b.x) * 0.4; b.vy = rand(120, 220) * speed;
+        if (!over(b.hx) && b.hx > text.r) {
+          // Open sky beside the words: come straight down through it.
+          b.x = clamp(b.hx + rand(-60, 60), text.r + PAD + 20, W + 40);
+          b.y = -rand(40, 140);
+          b.vx = (b.hx - b.x) * 0.4; b.vy = rand(120, 220) * speed;
+        } else {
+          // Under the words: come in from the nearer side, below the last line of text.
+          const side = b.hx < W / 2 ? -1 : 1;
+          b.x = side < 0 ? -rand(40, 120) : W + rand(40, 120);
+          // From the coop's side they come in high, over Roost's head, not across its face.
+          const low = side > 0 ? Math.min(ledgeY - 70, roostAt.y - 46) : ledgeY - 70;
+          b.y = rand(floor() + 6, Math.max(floor() + 24, low));
+          b.vx = -side * rand(200, 320) * speed; b.vy = 0;
+        }
       }
       wake();
     }
@@ -169,8 +193,12 @@ export const Ledge = forwardRef<LedgeHandle, Props>(function Ledge({ flags, floc
         // It heads for the side with more sky, so a narrow phone screen still gets a wide circle.
         const side = b.hx < W / 2 ? 1 : -1;
         const out = clamp(b.hx + side * rand(0.22, 0.48) * W, 30, W - 30);
-        const over = clamp(b.hx - side * rand(0.1, 0.22) * W, 30, W - 30);
-        b.way = [{ x: out, y: H * rand(0.1, 0.42) }, { x: over, y: H * rand(0.3, 0.55) }];
+        const back = clamp(b.hx - side * rand(0.1, 0.22) * W, 30, W - 30);
+        const top = (x: number) => Math.max(H * 0.1, roof(x) + 6);
+        const low = ledgeY - 64;
+        const y1 = top(out) + rand(0, 0.45) * Math.max(0, low - top(out));
+        const y2 = top(back) + rand(0.3, 0.9) * Math.max(0, low - top(back));
+        b.way = [{ x: out, y: y1 }, { x: back, y: y2 }];
         b.wi = 0;
       }
     }
@@ -210,7 +238,11 @@ export const Ledge = forwardRef<LedgeHandle, Props>(function Ledge({ flags, floc
         b.vy += 260 * dt;
         if (b.t > 0.26) enter(b, b.band ? 'loop' : 'away');
       } else if (b.state === 'away') {
-        steer(b, b.x + b.dir * W, -200, 660 * speed, 1500 * speed, dt, false);
+        // Up and out where the sky is open, out to the side where the words are overhead.
+        const open = roof(b.x) === -Infinity && roof(b.x + b.dir * 120) === -Infinity;
+        const band = Math.max(0, ledgeY - 60 - floor());
+        const outY = open ? -200 : floor() + band * (0.1 + 0.5 * ((b.phase / 6) % 1));
+        steer(b, b.x + b.dir * W, outY, 600 * speed, 1500 * speed, dt, false);
         if (b.y < -70 || b.x < -70 || b.x > W + 70) b.state = 'gone';
       } else if (b.state === 'loop') {
         const p = b.way[b.wi];
@@ -226,7 +258,19 @@ export const Ledge = forwardRef<LedgeHandle, Props>(function Ledge({ flags, floc
           return;
         }
       }
+      const px = b.x;
       b.x += b.vx * dt; b.y += b.vy * dt;
+      // Each pigeon keeps its own height under the words, so the flock is not one straight line.
+      const top = roof(b.x) + ((b.phase * 7) % 44);
+      if (b.y < top) {
+        if (roof(px) === -Infinity) {
+          // Coming in from the open sky beside the words: drop below them first.
+          b.x = px; b.vx *= 0.5; b.vy += 1400 * dt;
+        } else {
+          b.vy += (top - b.y) * 40 * dt;
+          if (b.y < top - 18) { b.y = top - 18; b.vy = Math.max(b.vy, 0); }
+        }
+      }
       if (b.y > ledgeY) { b.y = ledgeY; b.vy = Math.min(b.vy, 0); }
       if (Math.abs(b.vx) > 20) b.face = Math.sign(b.vx);
     }
@@ -237,26 +281,31 @@ export const Ledge = forwardRef<LedgeHandle, Props>(function Ledge({ flags, floc
       ctx.save();
       ctx.translate(b.x, b.y);
       ctx.scale(s * b.face * (1 + sq), s * (1 - sq));
-      ctx.strokeStyle = INK; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+      ctx.strokeStyle = ink.body; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(-6, -14); ctx.lineTo(-6, -1.5); ctx.lineTo(-1, -1.5);
       ctx.moveTo(8, -14); ctx.lineTo(8, -1.5); ctx.lineTo(13, -1.5);
       ctx.stroke();
-      if (b.band) { ctx.fillStyle = BAND; ctx.fillRect(2, -11, 12, 7.5); }
+      if (b.band) {
+        // The band keeps a size the eye can find when the pigeons are drawn small.
+        const k = Math.max(1, 0.52 / s);
+        ctx.fillStyle = BAND; ctx.fillRect(8 - 6 * k, -4 - 7.5 * k, 12 * k, 7.5 * k);
+        if (ink.rim) { ctx.strokeStyle = ink.rim; ctx.lineWidth = 1.2; ctx.strokeRect(8 - 6 * k, -4 - 7.5 * k, 12 * k, 7.5 * k); }
+      }
       const peck = Math.sin(Math.min(1, b.peck) * Math.PI);
       ctx.translate(0, -16); ctx.rotate(peck * 0.62); ctx.translate(0, 16);
       const bob = Math.sin(now * 2.1 + b.phase) * 1.2;
-      ctx.fillStyle = INK;
+      ctx.fillStyle = ink.body;
       ctx.beginPath(); ctx.moveTo(-24, -40); ctx.lineTo(-56, -21); ctx.lineTo(-22, -19); ctx.fill();
       ctx.beginPath(); ctx.ellipse(0, -31, 30, 20, 0, 0, 7); ctx.fill();
       ctx.beginPath(); ctx.moveTo(10, -44); ctx.lineTo(14, -58 + bob); ctx.lineTo(32, -56 + bob); ctx.lineTo(28, -36); ctx.fill();
-      ctx.fillStyle = SLATE;
+      ctx.fillStyle = ink.wing;
       ctx.beginPath(); ctx.ellipse(-5, -29, 18, 10, 0.12, 0, 7); ctx.fill();
-      ctx.fillStyle = INK;
+      ctx.fillStyle = ink.body;
       ctx.beginPath(); ctx.arc(22, -57 + bob, 12, 0, 7); ctx.fill();
-      ctx.fillStyle = BEAK;
+      ctx.fillStyle = ink.beak;
       ctx.beginPath(); ctx.moveTo(32, -61 + bob); ctx.lineTo(46, -56 + bob); ctx.lineTo(32, -52 + bob); ctx.fill();
-      ctx.fillStyle = LIGHT;
+      ctx.fillStyle = ink.eye;
       ctx.beginPath(); ctx.arc(25, -59 + bob, 3.2, 0, 7); ctx.fill();
       ctx.restore();
     }
@@ -270,24 +319,26 @@ export const Ledge = forwardRef<LedgeHandle, Props>(function Ledge({ flags, floc
       ctx.scale(s * b.face, s);
       ctx.rotate(tilt);
       // far wing
-      ctx.fillStyle = INK;
+      ctx.fillStyle = ink.body;
       ctx.beginPath(); ctx.moveTo(-8, -6); ctx.lineTo(8 - beat * 6, -6 - Math.sin(b.flap - 0.5) * 44); ctx.lineTo(20, -4); ctx.fill();
       // tucked leg, with the band if it has one
-      ctx.strokeStyle = INK; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+      ctx.strokeStyle = ink.body; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(-4, 10); ctx.lineTo(-14, 20); ctx.stroke();
       if (b.band) {
-        ctx.save(); ctx.translate(-9, 15); ctx.rotate(-0.78); ctx.fillStyle = BAND; ctx.fillRect(-6, -4.5, 12, 9); ctx.restore();
+        ctx.save(); ctx.translate(-9, 15); ctx.rotate(-0.78); const k = Math.max(1, 0.52 / s); ctx.fillStyle = BAND; ctx.fillRect(-6 * k, -4.5 * k, 12 * k, 9 * k);
+        if (ink.rim) { ctx.strokeStyle = ink.rim; ctx.lineWidth = 1.2; ctx.strokeRect(-6 * k, -4.5 * k, 12 * k, 9 * k); }
+        ctx.restore();
       }
-      ctx.fillStyle = INK;
+      ctx.fillStyle = ink.body;
       ctx.beginPath(); ctx.moveTo(-22, -7); ctx.lineTo(-58, -2 + beat * 3); ctx.lineTo(-24, 9); ctx.fill();
       ctx.beginPath(); ctx.ellipse(0, 0, 31, 15, 0, 0, 7); ctx.fill();
       ctx.beginPath(); ctx.arc(30, -8, 11, 0, 7); ctx.fill();
-      ctx.fillStyle = BEAK;
+      ctx.fillStyle = ink.beak;
       ctx.beginPath(); ctx.moveTo(40, -11); ctx.lineTo(53, -6); ctx.lineTo(40, -3); ctx.fill();
-      ctx.fillStyle = LIGHT;
+      ctx.fillStyle = ink.eye;
       ctx.beginPath(); ctx.arc(33, -10, 3, 0, 7); ctx.fill();
       // near wing
-      ctx.fillStyle = SLATE;
+      ctx.fillStyle = ink.wing;
       ctx.beginPath(); ctx.moveTo(-14, -4); ctx.lineTo(2 - beat * 8, -4 - beat * 50); ctx.lineTo(18, -2); ctx.fill();
       ctx.restore();
     }
@@ -339,6 +390,8 @@ export const Ledge = forwardRef<LedgeHandle, Props>(function Ledge({ flags, floc
       else if (still()) draw(0);
     }
 
+    const repaint = () => { ink = dark.matches ? NIGHT : DAY; draw(performance.now() / 1000); };
+    dark.addEventListener('change', repaint);
     engine.current = { setFlock, shoo };
     const ro = new ResizeObserver(size);
     ro.observe(box);
@@ -347,7 +400,7 @@ export const Ledge = forwardRef<LedgeHandle, Props>(function Ledge({ flags, floc
     size();
     wake();
     return () => {
-      ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf);
+      ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); dark.removeEventListener('change', repaint);
       timers.forEach((t) => clearTimeout(t));
       engine.current = null;
     };
@@ -359,11 +412,12 @@ export const Ledge = forwardRef<LedgeHandle, Props>(function Ledge({ flags, floc
 
   return (
     <div className="sky" ref={sky}>
+      <span className="moon" aria-hidden="true" />
       <span className="cloud c1" aria-hidden="true" />
       <span className="cloud c2" aria-hidden="true" />
       <span className="cloud c3" aria-hidden="true" />
       <svg className="far" viewBox="0 0 1280 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <g fill="#AFCDE1">
+        <g className="far1">
           <rect x="0" y="120" width="120" height="140" /><rect x="150" y="70" width="90" height="190" />
           <rect x="270" y="140" width="150" height="120" /><rect x="450" y="96" width="70" height="164" />
           <rect x="560" y="150" width="170" height="110" /><rect x="770" y="60" width="96" height="200" />
@@ -371,7 +425,7 @@ export const Ledge = forwardRef<LedgeHandle, Props>(function Ledge({ flags, floc
           <rect x="1180" y="146" width="100" height="114" />
           <path d="M172 70 v-26 h8 v-10 h30 v10 h8 v26z M790 60 v-22 h56 v22z M812 38 l16 -18 l16 18z" />
         </g>
-        <g fill="#9BBDD4">
+        <g className="far2">
           <rect x="40" y="170" width="170" height="90" /><rect x="230" y="196" width="110" height="64" />
           <rect x="380" y="160" width="130" height="100" /><rect x="540" y="204" width="200" height="56" />
           <rect x="700" y="176" width="150" height="84" /><rect x="880" y="200" width="120" height="60" />
@@ -381,6 +435,11 @@ export const Ledge = forwardRef<LedgeHandle, Props>(function Ledge({ flags, floc
           <path d="M420 160 v-16 h-5 l3 -26 h38 l3 26 h-5 v16 h-4 v-16 h-22 v16z M417 118 l20 -14 l20 14z" />
           <path d="M1090 166 v-18 h-6 l4 -30 h44 l4 30 h-6 v18 h-5 v-18 h-26 v18z M1086 118 l24 -16 l24 16z" />
           <path d="M748 176 v-40 h4 v40z M740 144 h20 v3 h-20z M743 152 h14 v3 h-14z" />
+        </g>
+        {/* lit windows, shown at night only */}
+        <g className="lit">
+          <path d="M60 184h8v10h-8z M84 184h8v10h-8z M132 204h8v10h-8z M172 184h8v10h-8z M250 210h8v10h-8z M298 226h8v10h-8z M400 176h8v10h-8z M448 196h8v10h-8z M472 176h8v10h-8z M580 218h8v10h-8z M652 218h8v10h-8z M720 190h8v10h-8z M792 206h8v10h-8z M816 190h8v10h-8z M900 214h8v10h-8z M960 230h8v10h-8z M1050 180h8v10h-8z M1098 200h8v10h-8z M1170 180h8v10h-8z M1236 204h8v10h-8z" />
+          <path d="M166 90h7v9h-7z M210 120h7v9h-7z M466 112h7v9h-7z M796 80h7v9h-7z M840 110h7v9h-7z M1100 106h7v9h-7z M1134 140h7v9h-7z" opacity=".6" />
         </g>
       </svg>
       {children}

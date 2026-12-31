@@ -50,15 +50,16 @@ function windowWords(w: { from: string; to: string }): string {
   return d === 1 && w.to === next ? `${MONTHS[m - 1]} ${y}` : `${w.from} to ${w.to}`;
 }
 
-// The ledge for the whole ZIP: as many pigeons as fit, with red bands in the same share as
-// closures that came back. The count of pigeons is picked so that share is as close as it can be.
-function zipFlock(room: number, c: Count): boolean[] {
-  const p = c.claimed_closures ? c.came_back / c.claimed_closures : 0;
-  let n = room, miss = 9;
-  for (let k = room; k >= Math.max(5, room - 4); k--) {
-    const m = Math.abs(Math.round(k * p) / k - p);
-    if (m < miss - 1e-9) { miss = m; n = k; }
-  }
+// The ledge for the whole ZIP: one pigeon for a fixed number of reports, the same on every screen.
+// The rate is the smallest round number that keeps the flock at 18 pigeons or fewer.
+const MOST = 18;
+function rateFor(reports: number): number {
+  for (let step = 1; ; step *= 10) for (const r of [step, 2 * step, 5 * step]) if (Math.round(reports / r) <= MOST) return r;
+}
+function zipFlock(c: Count): boolean[] {
+  const rate = rateFor(c.claimed_closures);
+  const n = Math.round(c.claimed_closures / rate);
+  const red = Math.min(n, Math.round(c.came_back / rate));
   // A fixed shuffle, so the banded pigeons sit in the same mixed places on every visit.
   const order = Array.from({ length: n }, (_, i) => i);
   let seed = 311;
@@ -68,7 +69,7 @@ function zipFlock(room: number, c: Count): boolean[] {
     [order[i], order[j]] = [order[j], order[i]];
   }
   const flags = Array(n).fill(false);
-  order.slice(0, Math.round(n * p)).forEach((i) => { flags[i] = true; });
+  order.slice(0, red).forEach((i) => { flags[i] = true; });
   return flags;
 }
 
@@ -161,10 +162,11 @@ export default function Page() {
   function go(text: string) {
     setOpen(false);
     if (!text.trim()) {
-      // Nothing typed: the button does what it says to the pigeons on the ledge, and says how to see one building.
-      if (shown) wholeZip(); else shoo();
-      setNote(data ? `These pigeons are all of ZIP ${data.zip}. Type a street address in that ZIP to see one building.`
+      // Nothing typed: say what the box needs. The pigeons on the ledge stay as they are.
+      if (shown) wholeZip();
+      setNote(data ? `Type a street address in Bronx ZIP ${data.zip} to check one building. The pigeons on the ledge are the whole ZIP.`
         : 'Type a street address first.');
+      box.current?.focus();
       return;
     }
     if (loadState === 'loading') { setNote('Loading the records.'); setPending(text); return; }
@@ -181,12 +183,14 @@ export default function Page() {
   const back = reports.filter(Boolean).length;
   const head = data?.counts.headline;
   const flock = useMemo(
-    () => (!room ? [] : shown ? reports.slice(0, room) : head ? zipFlock(room, head) : []),
+    () => (!room ? [] : shown ? reports.slice(0, room) : head ? zipFlock(head) : []),
     [room, shown, head], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const banded = flock.filter(Boolean).length;
   const flockKey = `${shown ? shown.address : 'zip'}:${flock.length}:${round}`;
   const when = data ? windowWords(data.window) : '';
+  const rate = head ? rateFor(head.claimed_closures) : 0;
+  const canShoo = flock.length > 0 && (left == null || left > 0);
 
   return (
     <main>
@@ -197,32 +201,47 @@ export default function Page() {
         <Ledge ref={ledge} flags={flock} flockKey={flockKey} bandLate={!!shown} onSettle={setLeft}>
           <div className="words">
             <h1>311 complaints that flew back to your building</h1>
-            <p className="line">Public 311 records, checked for reports that were closed and then filed again.</p>
+            <p className="line">Bronx 311 reports that were closed, then filed again within 30 days.</p>
           </div>
         </Ledge>
         <div className="wall">
           <div className="cornice" aria-hidden="true" />
           <div className="inner">
-            <div className="frieze" role="status" data-testid="tally">
-              {loadState === 'loading' && <p>Reading the records.</p>}
-              {loadState === 'failed' && <p>The ledge is empty. The records did not load.</p>}
-              {data && head && !shown && (left == null ? (
-                <p>
-                  {flock.length} pigeons stand for {num(head.claimed_closures)} reports closed as fixed or not seen. ZIP {data.zip}, {when}.
-                </p>
-              ) : (
-                <p>
-                  <b className="count">{num(head.came_back)} of {num(head.claimed_closures)}</b>{' '}
-                  closed reports were reported again within 30 days. <span className="band" /> {left} of {flock.length} pigeons.
-                </p>
-              ))}
-              {shown && shown.chains.length > 0 && (
-                <p>
-                  <b className="count">{num(back)} of {num(reports.length)}</b>{' '}
-                  reports here were filed after a close. <a href="#chains">See the chains</a>
-                </p>
+            <div className="tallybox">
+              <div className="frieze" role="status" data-testid="tally">
+                {loadState === 'loading' && <p>Reading the records.</p>}
+                {loadState === 'failed' && <p>The ledge is empty. The records did not load.</p>}
+                {data && head && !shown && (
+                  <>
+                    <p>
+                      <b className="count">{num(head.came_back)} of {num(head.claimed_closures)}</b>{' '}
+                      reports closed as fixed or &ldquo;no problem seen&rdquo; were filed again.
+                    </p>
+                    <p className="key">
+                      {left == null
+                        ? <>Each pigeon is about {num(rate)} reports. <span className="band" /> filed again. </>
+                        : <><span className="band" /> {left} of {flock.length} pigeons came back. Each is about {num(rate)} reports. </>}
+                      ZIP {data.zip}, {when}.
+                    </p>
+                  </>
+                )}
+                {shown && shown.chains.length > 0 && (
+                  <>
+                    <p>
+                      <b className="count">{num(back)} of {num(reports.length)}</b>{' '}
+                      reports here were filed after a close. <a href="#chains">See the chains</a>
+                    </p>
+                    <p className="key">Each pigeon is one report. <span className="band" /> filed after a close.</p>
+                  </>
+                )}
+              </div>
+              {canShoo && (
+                <button type="button" className="shoo" data-testid="shoo" onClick={() => shoo()}>
+                  {shoos > 0 ? 'Shoo them again' : 'Shoo them off'}
+                </button>
               )}
             </div>
+            <div className="askbox">
             <form className="ask" action="/" method="get" onSubmit={(e) => { e.preventDefault(); go(box.current?.value ?? typed); }}>
               <div className="field">
                 <input
@@ -245,12 +264,8 @@ export default function Page() {
                   </ul>
                 )}
               </div>
-              <button type="submit" data-testid="go">{shoos > 0 && !shown ? 'Shoo them again' : 'Shoo them off'}</button>
+              <button type="submit" data-testid="go">Check my building</button>
             </form>
-            {note && <p className="note" data-testid="note" role="status">{note}</p>}
-            {loadState === 'failed' && !note && (
-              <p className="note" data-testid="note" role="status">The records could not be loaded. Check your connection and try again.</p>
-            )}
             {data && (
               <p className="more">
                 {shown ? <button type="button" className="plain" onClick={wholeZip}>Back to all of ZIP {data.zip}</button>
@@ -260,6 +275,11 @@ export default function Page() {
                   ZIP {data.zip} by agency
                 </a>
               </p>
+            )}
+            </div>
+            {note && <p className="note" data-testid="note" role="status">{note}</p>}
+            {loadState === 'failed' && !note && (
+              <p className="note" data-testid="note" role="status">The records could not be loaded. Check your connection and try again.</p>
             )}
           </div>
         </div>
