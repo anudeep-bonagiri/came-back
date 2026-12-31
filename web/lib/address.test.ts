@@ -59,7 +59,7 @@ test('the right building still opens without picking it from the list', () => {
 test('on every loaded address: it opens itself, and no shortened number opens another building', () => {
   const file = JSON.parse(readFileSync(new URL('../public/data/zip/10453.json', import.meta.url), 'utf8'));
   const all: string[] = [...new Set<string>(file.chains.map((c: { address: string | null }) => c.address).filter(Boolean))];
-  assert.ok(all.length > 300);
+  assert.ok(all.length > 200);
   for (const a of all) {
     assert.ok(sameAddress(pick(all, a) ?? '', a), a);
     const words = normalize(a).split(' ');

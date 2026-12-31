@@ -1,0 +1,101 @@
+chain,reader_a,reader_b,both_yes,why_a,why_b
+1,yes,yes,yes,"Same cone obstruction at same address, reported again three days later.",Both report cone obstructions at the same address days apart.
+2,yes,yes,yes,Building-wide heat/hot water complaint returned two days after closure.,Both concern building-wide heat or hot water at the same address.
+3,yes,yes,yes,Building-wide heat/hot water complaint recurred two days after reported restoration.,Both concern building-wide heat or hot water at the same address.
+4,yes,yes,yes,Rodents reported again at same facility the day after work closed.,"Both report rodents at the same location, one day after the first closure."
+5,yes,unsure,no,Same wiring complaint at same building about four weeks later.,"Both concern wiring, but the records do not identify the affected unit or wiring."
+6,yes,yes,yes,Building-wide heat/hot water complaint came back within days.,Both concern building-wide heat or hot water at the same address.
+7,yes,unsure,no,Same animal abuse allegation at same address the next day.,"Both allege animal abuse, but neither identifies the animal involved."
+8,yes,yes,yes,Dog waste reported again at same address three weeks later.,Both report dog waste at the same address.
+9,yes,yes,yes,Trash at same address reported again two days after cleaning.,Trash was reported again at the same address after cleaning.
+10,yes,yes,yes,Trespassing reported again at same address two days later.,Both report trespassing at the same address two days apart.
+11,unsure,yes,no,Fireworks are one-off events; July 4 report may be unrelated to June.,Both report illegal fireworks at the same address.
+12,yes,yes,yes,"Encampment at same address reported again hours later, handled by DHS.",Both report an encampment at the same address on the same day.
+13,yes,yes,yes,Trash at same address reported again the following day.,Both report trash at the same address on consecutive days.
+14,unsure,unsure,no,Apartment-only complaints lack unit numbers; could be different apartments.,"Both specify an apartment, but neither record identifies which apartment."
+15,yes,yes,yes,Building-wide heat/hot water complaint returned about a week after closure.,Both concern building-wide heat or hot water at the same address.
+16,unsure,unsure,no,Park-wide address; records don't identify which outdoor structure.,The park may have multiple outdoor structures; neither report identifies one.
+17,yes,yes,yes,Same building-wide heat/hot water complaint recurred within the same winter.,Both concern building-wide heat or hot water at the same address.
+18,yes,unsure,no,Fire escape complaint at same building repeated four days after closure.,Neither report identifies which fire escape or what was wrong with it.
+19,yes,yes,yes,Building-wide heat/hot water complaint came back four days after closure.,Both concern building-wide heat or hot water at the same address.
+20,yes,unsure,no,Door complaint at same building filed again two days after closure.,"Neither report identifies the door, so they could concern different doors."
+21,yes,unsure,no,Same apartment heat complaint at same address two weeks later.,"Both concern apartment heat, but the records do not identify the apartment."
+22,yes,yes,yes,Building-wide heat or hot water problem returned about a week later.,Both report building-wide heat or hot water problems at the same address.
+23,yes,unsure,no,Range complaint refiled two days after closure at same address.,"Both concern a range, but the records do not identify the apartment or appliance."
+24,yes,unsure,no,Apartment heat problem reported again five days after reported fix.,"Both concern apartment heat, but the records do not identify the apartment."
+25,unsure,yes,no,Sidewalk snow weeks apart could be a separate snowfall.,Both report snow or ice on the same sidewalk.
+26,yes,unsure,no,Pests reported again next day after closure; violations then issued.,"Both concern pests, but the records do not identify the affected area."
+27,yes,yes,yes,Same garbage storage complaint refiled days after closure.,Both report garbage or recycling storage problems at the same address.
+28,yes,no,no,Compost collection missed again at same address within two weeks.,The first compost collection was completed before the later missed collection.
+29,yes,unsure,no,Encampment reported again at same address a month later.,Reports are a month apart; neither response found an encampment.
+30,yes,unsure,no,Pests reported again; inspection notes violations previously issued.,"Both concern pests, but the records do not establish the same affected area."
+31,yes,unsure,no,Mold reported again one day after closure without violations.,"Both concern mold, but the records do not identify the affected apartment or area."
+32,yes,yes,yes,Same garbage storage complaint returned about nine days later.,Both report garbage or recycling storage problems at the same address.
+33,yes,yes,yes,Building heat problem reported again a day after verified correction.,The same building-wide heat or hot water condition was reported again the next day.
+34,yes,yes,yes,Building heat complaint refiled two days after closure.,Both report building-wide heat or hot water problems days apart.
+35,yes,yes,yes,Same animal neglect report refiled minutes after closure.,The same neglect allegation was reported at the address four minutes after closure.
+36,yes,yes,yes,Encampment reported again at same address under two days later.,The same encampment allegation was repeated at the address two days later.
+37,yes,unsure,no,Apartment heat problem came back within a week.,"Both concern apartment heat, but the records do not identify the apartment."
+38,yes,unsure,no,"Heat problem at same address again, now noted as building-wide.",The second report references another building-wide complaint; its connection to the first is unclear.
+39,yes,yes,yes,Building heat problem returned days after reported correction.,Both report building-wide heat or hot water problems days apart.
+40,yes,unsure,no,Same wall paint or plaster complaint refiled after closure.,"Both concern wall paint or plaster, but neither identifies the wall or apartment."
+41,yes,yes,yes,Trash again at same address three days after cleaning.,Trash was reported again at the same address after cleaning.
+42,unsure,unsure,no,Wall complaints a month apart; apartment and wall not identified.,The records do not identify which wall or apartment was involved.
+43,yes,unsure,no,Apartment heat complaint recurs days after closure; unit not stated.,"Both concern apartment heat or hot water, but neither identifies the apartment."
+44,yes,yes,yes,Building-wide heat or hot water fails again within two weeks.,Both concern heat or hot water throughout the same building.
+45,yes,unsure,no,Apartment heat complaint returns next day after closure; violations then issued.,The records do not identify whether both complaints concern the same apartment.
+46,yes,unsure,no,Water supply complaint repeats two days after first closed.,"Both concern water supply, but the affected part of the address is unspecified."
+47,yes,unsure,no,Apartment heat or hot water problem reported again within days.,"Both concern an apartment, but the records omit its unit number."
+48,yes,yes,yes,Same address's litter basket overflowing again ten days after cleaning.,The same location's litter basket was reported overflowing again.
+49,yes,yes,yes,"Defective hydrant reported again next day, then repaired.",Both report a defective hydrant at the same address.
+50,yes,yes,yes,Building heat complaint returns the night after verified correction.,Both report heat or hot water problems throughout the same building.
+51,yes,yes,yes,Building-wide heat complaint recurs a week after first closed.,Both concern heat or hot water throughout the same building.
+52,yes,yes,yes,Building heat or hot water lost again a day after closure.,Building-wide heat or hot water trouble was reported again the next day.
+53,yes,unsure,no,Refrigerator complaint refiled the day after closure.,The records do not identify whether both reports concern the same refrigerator.
+54,yes,unsure,no,Abandoned plated vehicle reported again at same address within a day.,"Neither record identifies the vehicle, so it could be a different one."
+55,yes,yes,yes,Building heat or hot water problem comes back within three weeks.,Both concern heat or hot water throughout the same building.
+56,yes,unsure,no,Mold reported again at same address weeks later; unit unstated.,The records do not identify the affected room or apartment.
+57,yes,yes,yes,Building heat complaint returns days after reported restoration.,Both concern heat or hot water throughout the same building.
+58,yes,unsure,no,Intercom complaint refiled the day after it was marked corrected.,"The records do not identify the affected bell, buzzer, or intercom."
+59,unsure,unsure,no,"Broad structure category; first fixed, and records don't identify the item.",The records do not identify which outdoor structure needed work.
+60,yes,yes,yes,Same blocked sidewalk complaint a month after problem wasn't found.,Both report a construction blockage on the sidewalk at the same address.
+61,yes,unsure,no,Heat complaint returns same day after phone-reported correction.,"Same building and heat complaint, but the reports do not identify the same apartment."
+62,yes,yes,yes,"Same leaking hydrant report at same address, weeks after nothing found.",Both report a leaking hydrant at the same address.
+63,yes,yes,yes,Building-wide heat complaint returns hours after closure as corrected.,Both report building-wide heat or hot water trouble at the same address.
+64,yes,yes,yes,Defective hydrant at same address again two weeks after shutoff.,Both concern a defective hydrant at the same address.
+65,yes,unsure,no,Homeless assistance requested again at same address three days later.,The records do not establish that the same person was reported.
+66,yes,unsure,no,Same apartment-level heat complaint at same building two weeks later.,Neither record identifies the apartment or whether the same condition persisted.
+67,yes,yes,yes,Building-wide heat complaint recurs the day after closure.,Both report building-wide heat or hot water trouble at the same address.
+68,yes,unsure,no,Homeless assistance requested again at same address days later.,The records do not establish that the same individual was reported.
+69,yes,unsure,no,Heat complaint recurs at same address about a week after closure.,"The apartment is unidentified, so the records do not establish the same condition."
+70,yes,unsure,no,Wall paint/plaster complaint filed again days after no violation.,No apartment or specific wall is identified in either report.
+71,yes,yes,yes,Building heat complaint refiled minutes after the first was closed.,Both report building-wide heat or hot water trouble at the same address.
+72,yes,unsure,no,Plated abandoned vehicle reported again at same address next day.,Neither record identifies the vehicle.
+73,yes,unsure,no,Apartment heat complaint returns a week after reported correction.,The reports do not identify the apartment or distinguish heat from hot water.
+74,yes,yes,yes,Grass/weeds reported again the day after work marked complete.,"Both concern grass or weeds at the same location, immediately after completed work."
+75,yes,yes,yes,Garbage storage complaint refiled next day; violations then issued.,"Both concern garbage or recycling storage at the same address, one day apart."
+76,yes,unsure,no,Plated abandoned vehicle reported again at same address next day.,Neither record identifies the vehicle.
+77,yes,unsure,no,Ceiling complaint returns days after closure; violations then issued.,Neither record identifies the apartment or specific ceiling.
+78,yes,unsure,no,Trespassing reported again at same address nine days later.,The records give no details linking the trespassing incidents.
+79,yes,unsure,no,Floor complaint refiled nine days after first was closed.,Neither record identifies the apartment or specific floor.
+80,yes,unsure,no,Heat complaint returns two days after closure; violations then issued.,The apartment and specific heat or hot water condition are unidentified.
+81,yes,yes,yes,Running hydrant reported again at the same address weeks later.,Both report a running hydrant at the same address.
+82,unsure,unsure,no,Riverside Park is large; records don't show it's the same encampment.,Riverside Park is too large to establish the same encampment site.
+83,yes,unsure,no,"Same outdoor structure category and address, recurring shortly after reported fix.",The records do not identify which outdoor structure needed repair.
+84,yes,yes,yes,Nail salon odor again at same address after no violation found.,Both report nail salon odor at the same address.
+85,yes,yes,yes,Building-wide heat/hot water complaint returns the day after closure.,Both report building-wide heat or hot water trouble one day apart.
+86,yes,unsure,no,Chronic homeless assistance need reported again at same address days later.,The records do not establish that both reports concern the same individual.
+87,yes,unsure,no,Heat complaint recurs next day; now noted as building-wide condition.,"No apartment is identified, and the second cites another building-wide complaint."
+88,unsure,unsure,no,Long beach; can't tell if same spot or same dogs.,Rockaway Beach is too broad to establish the same location.
+89,yes,yes,yes,Building-wide heat/hot water problem returns a week later.,Both report building-wide heat or hot water trouble at the same address.
+90,yes,yes,yes,Heat complaint recurs; second inspection found violations.,Both concern building-wide heat or hot water at the same address.
+91,yes,unsure,no,Water supply complaint again two days after first closed.,The records do not identify whether the water supply complaints affect the same unit.
+92,unsure,unsure,no,Could be a different vehicle; records don't identify either one.,The records do not establish that the same vehicle was reported.
+93,yes,unsure,no,Apartment heat complaint recurs hours after being marked corrected.,The first specifies an apartment; the second describes a building condition.
+94,yes,yes,yes,Building-wide heat/hot water complaint returns two weeks later.,Both concern building-wide heat or hot water at the same address.
+95,yes,yes,yes,Building-wide heat complaint again the day after closure.,Both concern building-wide heat or hot water at the same address.
+96,yes,yes,yes,Building-wide heat/hot water problem returns within a week.,Both report building-wide heat or hot water trouble at the same address.
+97,yes,unsure,no,Vehicle smoke reported again at same address right after closure.,The records do not establish that the smoke came from the same vehicle.
+98,yes,yes,yes,Heat complaint refiled within an hour of closure.,Both concern building-wide heat or hot water at the same address.
+99,yes,unsure,no,Animal neglect reported again at same address a week later.,The records do not identify whether the same animal was reported.
+100,yes,unsure,no,"Same structure category and address, one day after reported fix.",The records do not identify which outdoor structure needed repair.

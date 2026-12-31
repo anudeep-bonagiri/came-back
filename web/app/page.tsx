@@ -401,8 +401,8 @@ export default function Page() {
           <details>
             <summary>What a chain is</summary>
             <p>
-              A chain is a report the agency closed saying it was fixed or that no problem was seen, then a new report at the same building
-              for the same problem within 30 days. The records carry no apartment number, so two reports at one building can come from
+              A chain is a report the agency closed saying it was fixed or that no problem was seen, then a new report at the same address
+              for the same problem and detail within 30 days. The records carry no apartment number, so two reports at one building can come from
               different apartments.
             </p>
           </details>

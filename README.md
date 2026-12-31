@@ -24,7 +24,7 @@ One command reads real 311 records for one ZIP code from NYC Open Data (dataset 
 A chain is:
 
 1. A report that the agency closed with words that say it was fixed, or that it looked and found no problem.
-2. A new report at the same building lot, for the same problem type, filed after that close and no more than 30 days after it.
+2. A new report at the same street address and building lot, for the same problem type and the same detail (311 calls it the descriptor), filed after that close and no more than 30 days after it.
 
 How it works:
 
@@ -70,19 +70,20 @@ The first run pulls about 2.4 GB of 311 rows from NYC Open Data into `data/raw` 
 From the run on 2026-12-31, for reports filed from 2025-11-01 to 2026-11-01:
 
 - 3,975,630 reports. 3,842,828 have a close date. 88.2% of the closed rows have a lot number.
-- 776,291 closures said fixed or did not observe, had a lot number, and were not noise or parking. 282,956 of them (36.45%) were followed by a new report at the same lot for the same problem type within 30 days of the close.
-- Per agency, came-back rate beside the share of its reports that have a close date: HPD 51.23% beside 96.38%. NYPD 41.2% beside 99.97%. DPR 37.89% beside 71.23%. DEP 22.28% beside 98.37%. DSNY 18.0% beside 98.87%. DOT 9.4% beside 95.26%. The full list is in `docs/facts.json`.
+- 776,291 closures said fixed or did not observe, had a lot number, and were not noise or parking. 223,445 of them (28.78%) were followed by a new report at the same address for the same problem type and detail within 30 days of the close.
+- Per agency, came-back rate beside the share of its reports that have a close date: HPD 40.52% beside 96.38%. NYPD 37.56% beside 99.97%. DPR 24.32% beside 71.23%. DEP 14.92% beside 98.37%. DSNY 14.01% beside 98.87%. DOT 6.05% beside 95.26%. The full list is in `docs/facts.json`.
 - A simpler rule, any later report at the same lot within 30 days whatever the problem type or closing words, flags 68.64% of closures.
-- Survey check (311 Customer Satisfaction Survey, dataset 5ijn-vbdv). The survey cannot be joined to one request, so it is checked by kind of closure: agency, problem type and closing group. Kinds were marked "comes back often" using only reports from 2025-11-01 to 2026-05-01. Survey answers were then counted only from 2026-05-01 to 2026-11-01. In the 10 kinds that come back often, 784 of 1,703 answers (46.04%) said the agency did not correct the issue. In the 46 other kinds it was 3,327 of 10,148 (32.78%). The gap is 13.26 points. The simpler rule gives a gap of 9.29 points.
-- Does one kind carry the gap? With any one kind left out, the gap runs from 7.49 points (without NYPD encampment reports closed as did not observe) to 20.81 points (without DPR maintenance reports closed as fixed).
-- The gap does not hold for heat. HPD heat and hot water closures that say fixed came back 74.7% of the time in the first half. In the survey, 40 of 146 answers on that kind (27.4%) said the agency did not correct the issue. That is below the 32.78% for kinds that seldom come back. So for heat the survey does not back the flag. The gap comes mostly from NYPD and DPR kinds.
-- One lot, 35 East 176 Street in the Bronx (lot 2028510036): the city's data holds 334 rows for it in the window. The same reports form 60 chains. This is a count, not a timed test with a person.
+- Survey check (311 Customer Satisfaction Survey, dataset 5ijn-vbdv). The survey cannot be joined to one request, so it is checked by kind of closure: agency, problem type and closing group. Kinds were marked "comes back often" using only reports from 2025-11-01 to 2026-05-01. Survey answers were then counted only from 2026-05-01 to 2026-11-01. In the 10 kinds that come back often, 862 of 1,813 answers (47.55%) said the agency did not correct the issue. In the 46 other kinds it was 3,249 of 10,038 (32.37%). The gap is 15.18 points. The simpler rule gives a gap of 9.29 points. Our own first rule, same lot and problem type only, gave 13.26.
+- Does one kind carry the gap? With any one kind left out, the gap runs from 10.19 points (without NYPD encampment reports closed as did not observe) to 23.06 points (without DPR maintenance reports closed as fixed).
+- The gap does not hold for heat. HPD heat and hot water closures that say fixed came back 66.7% of the time in the first half. In the survey, 40 of 146 answers on that kind (27.4%) said the agency did not correct the issue. That is below the 32.37% for kinds that seldom come back. So for heat the survey does not back the flag. The gap comes mostly from NYPD and DPR kinds.
+- One lot, 35 East 176 Street in the Bronx (lot 2028510036): the city's data holds 334 rows for it in the window. The same reports form 57 chains. This is a count, not a timed test with a person.
 
 What these numbers do not say:
 
 - They do not say a problem was not fixed. They say it was closed and then reported again.
-- The hand read is not done. `data/hand_read.csv` holds 100 came-back closures picked by a fixed rule, each with links to both city records. A person has to mark each one yes or no: is the second report the same problem as the first? `.venv/bin/python pipeline/read.py` shows both full records for each chain and saves a y or n key press. It never fills a mark itself. Until then no share of true repeats can be quoted. The public records carry no apartment number, so two reports at one lot can come from different apartments.
-- The rules that sort closing words into groups were written by one reader and not yet checked by a second person. They were first written from ZIP 10453 texts for September to November 2026, which is inside the measured half. Leaving that ZIP out moves the measured half from 31.77% to 31.62%.
+- They do not say it was the same apartment. The 311 records carry no apartment number. Two AI models from different companies, not a person, each read 100 chains alone, seeing only the two city records ([the plan](docs/READ_PLAN.md), written before each round). Under the rule above, 47 of 100 were a repeat to both models, 52 left at least one of them unsure, and 1 was a no from one of them. That is under the pass mark of 80 we set beforehand. The usual reason is that the records do not say which apartment, vehicle or person it was.
+- The first rule was looser, and the same read caught it: 59 of 100 were a repeat to both, and 25 were a no from at least one, because one lot can hold several addresses and one problem type can hold mold and pests. A person can still read the same 100: `.venv/bin/python pipeline/read.py`.
+- The rules that sort closing words into groups were written by one reader and not yet checked by a second person. They were first written from ZIP 10453 texts for September to November 2026, which is inside the measured half. Leaving that ZIP out moves the measured half from 24.05% to 23.93%.
 - Reports closed more than 29 days after 2026-11-01 have fewer than 30 days of later reports to look at.
 - The survey check rests on 11,851 answers in 56 kinds of closure. Survey answers come from people who chose to answer. HPD brings only 267 of them. Most HPD survey answers sit on closures worded "conducted or attempted to conduct an inspection", which claim no fix and are left out.
 
@@ -90,4 +91,4 @@ What these numbers do not say:
 
 - The page is not deployed. It runs on your own machine.
 - The page still shows one ZIP and one month. The 12 month numbers are not on the page yet.
-- The hand read of 100 chains (see above).
+- A read of the 100 chains by a person.

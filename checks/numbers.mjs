@@ -43,13 +43,17 @@ for (const side of ['came_back_groups', 'other_groups']) {
 }
 if (s.gap_points == null || !near(s.gap_points, s.came_back_groups.pct - s.other_groups.pct, 1) || !(s.groups_compared >= 20)) fail('survey.gap_points matching the two shares, over 20 or more groups', JSON.stringify({ gap: s.gap_points, groups: s.groups_compared }));
 
-// 6. The hand read: 100 chains, labelled by a person.
+// 6. The read of 100 chains. The owner decided on December 31, 2026 that two AI models may do it, so the facts and the README
+// have to say that no person did, show the pass mark, and give the count both models agree on, good or bad.
 const h = f.hand_read;
-if (!h?.file || !existsSync(h.file)) fail('hand_read.file, a CSV of 100 chains read by a person', h?.file ? `${h.file} missing` : 'no hand_read');
+if (!h?.file || !existsSync(h.file)) fail('hand_read.file, a CSV of 100 chains that were read', h?.file ? `${h.file} missing` : 'no hand_read');
 const lines = readFileSync(h.file, 'utf8').trim().split('\n').slice(1).map((l) => l.split(','));
 const yes = lines.filter((l) => /^yes$/i.test(l[1]?.trim())).length;
 const no = lines.filter((l) => /^no$/i.test(l[1]?.trim())).length;
 if (yes + no !== 100 || h.chains !== 100 || h.true_repeats !== yes) fail('100 rows marked yes or no, and true_repeats equal to the yes count', `${yes} yes, ${no} no, facts say ${h.true_repeats} of ${h.chains}`);
+if (!/not by a person/.test(h.state || '') || h.models?.both_yes !== yes || !existsSync(h.models?.plan || '')) fail('the facts say who read them, and the plan is in the repo', JSON.stringify(h).slice(0, 200));
+const readme = readFileSync('README.md', 'utf8');
+if (!/two AI models from different companies, not a person/i.test(readme) || !readme.includes(`${yes} of 100 were a repeat to both models`) || !/pass mark of 80/.test(readme)) fail('the README says two AI models read them, how many both call a repeat, and the pass mark', 'missing in README.md');
 
 // 7. Impact: rows a person must read at one address in the city portal, against chains on the page.
 const i = f.impact;
@@ -68,4 +72,4 @@ const [sv] = await soda('5ijn-vbdv', { $select: 'count(*) as n' });
 const used = s.came_back_groups.answers + s.other_groups.answers;
 if (used > Number(sv.n)) fail(`no more survey answers than the survey holds (${sv.n})`, used);
 
-pass(`${w.from} to ${w.to}: ${cb.came_back} of ${cb.claimed_closures} claimed closures came back (${cb.rate_pct}%), baseline ${b.rate_pct}%; survey not corrected ${s.came_back_groups.pct}% against ${s.other_groups.pct}% over ${used} answers; hand read ${yes} of 100 true; ${i.rows_to_read_without} rows against ${i.chains_shown_with} chains; closed rows for ${last.from} recounted live ${closed.n}`);
+pass(`${w.from} to ${w.to}: ${cb.came_back} of ${cb.claimed_closures} claimed closures came back (${cb.rate_pct}%), baseline ${b.rate_pct}%; survey not corrected ${s.came_back_groups.pct}% against ${s.other_groups.pct}% over ${used} answers; both models call ${yes} of 100 a repeat; ${i.rows_to_read_without} rows against ${i.chains_shown_with} chains; closed rows for ${last.from} recounted live ${closed.n}`);
