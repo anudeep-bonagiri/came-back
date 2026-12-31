@@ -4,6 +4,10 @@ For New York tenants and council offices: type an address and see each heat comp
 
 Live page: https://anudeepb.tech/hackathon/beyondtomorrow
 
+No New York address? Open [10 East 28 Street](https://anudeepb.tech/hackathon/beyondtomorrow?q=10%20East%2028%20Street).
+
+The deck: [`docs/media/deck.pdf`](docs/media/deck.pdf), ten slides. Its code is in [`web/app/deck`](web/app/deck).
+
 ![10 East 28 Street, Manhattan: a hot water complaint closed as corrected on December 15, reported again by the same apartment 4.4 days later, and a violation written on December 23](docs/media/answer.png)
 
 This file describes only what runs today.
