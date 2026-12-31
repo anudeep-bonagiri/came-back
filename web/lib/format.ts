@@ -45,3 +45,10 @@ export const GROUPS: Record<string, string> = {
 export function degrees(text: string): string {
   return text.replace(/\u00c3\u0082\u00c2\u00b0|\u00c2\u00b0/g, '\u00b0');
 }
+
+// Why a chain is not in the main count. The same rule as NOT_HEADLINE in pipeline/chains.py, or no lot number.
+export function whyLeftOut(c: { complaint_type: string; matched_by: string }): string {
+  return /^(noise|illegal parking|blocked driveway)/i.test(c.complaint_type)
+    ? 'Noise and parking reports are new events, so this chain stays out of the main count.'
+    : 'Only chains matched by lot number go in the main count, so this one stays out of it.';
+}

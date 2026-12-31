@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { normalize, sameAddress, suggest } from './address.ts';
+import { normalize, pick, sameAddress, suggest } from './address.ts';
 
 const LIST = ['1955 GRAND CONCOURSE', '1925 GRAND CONCOURSE', '35 EAST 176 STREET', '1910 UNIVERSITY AVENUE'];
 
@@ -8,6 +9,10 @@ test('writes a typed address the way 311 does', () => {
   assert.equal(normalize('  1955 grand concourse, Bronx, NY 10453 '), '1955 GRAND CONCOURSE');
   assert.equal(normalize('35 E 176th St'), '35 EAST 176 STREET');
   assert.equal(normalize('1910 University Ave. Bronx NY 10453'), '1910 UNIVERSITY AVENUE');
+  assert.equal(normalize('1955 Grand Concourse Bronx New York'), '1955 GRAND CONCOURSE');
+  assert.equal(normalize('1955 Grand Concourse Bronx New York 10453'), '1955 GRAND CONCOURSE');
+  assert.equal(normalize('1955 Grand Concourse New York NY 10453-1234'), '1955 GRAND CONCOURSE');
+  assert.equal(normalize('12 New York Avenue'), '12 NEW YORK AVENUE');
   assert.equal(normalize(''), '');
 });
 
@@ -26,4 +31,45 @@ test('nothing fits a made-up address or an empty box', () => {
 test('sameAddress ignores case and spacing', () => {
   assert.ok(sameAddress('1955  Grand Concourse', '1955 GRAND CONCOURSE'));
   assert.ok(!sameAddress('1955 Grand Concourse', '1925 GRAND CONCOURSE'));
+});
+
+test('a number that only begins another one never opens a building', () => {
+  for (const typed of ['195 Grand Concourse', '19 Grand Concourse', '3 East 176 Street', '3 E 176th St', '35 East 17 Street', '191 University Ave']) {
+    assert.equal(pick(LIST, typed), null, typed);
+    assert.deepEqual(suggest(LIST, typed), [], typed);
+  }
+});
+
+test('half a number is offered in the list and not opened', () => {
+  assert.deepEqual(suggest(LIST, '195'), ['1955 GRAND CONCOURSE']);
+  assert.equal(pick(LIST, '195'), null);
+  assert.deepEqual(suggest(LIST, '35 e 17'), ['35 EAST 176 STREET']);
+  assert.equal(pick(LIST, '35 e 17'), null);
+  assert.equal(pick(LIST, 'university'), null);
+});
+
+test('the right building still opens without picking it from the list', () => {
+  assert.equal(pick(LIST, '1955 grand concourse, Bronx NY'), '1955 GRAND CONCOURSE');
+  assert.equal(pick(LIST, '1955 Grand Concourse Bronx New York'), '1955 GRAND CONCOURSE');
+  assert.equal(pick(LIST, '35 e 176'), '35 EAST 176 STREET');
+  assert.equal(pick(LIST, '1910 univ'), '1910 UNIVERSITY AVENUE');
+  assert.equal(pick(LIST, ''), null);
+});
+
+test('on every loaded address: it opens itself, and no shortened number opens another building', () => {
+  const file = JSON.parse(readFileSync(new URL('../public/data/zip/10453.json', import.meta.url), 'utf8'));
+  const all: string[] = [...new Set<string>(file.chains.map((c: { address: string | null }) => c.address).filter(Boolean))];
+  assert.ok(all.length > 300);
+  for (const a of all) {
+    assert.ok(sameAddress(pick(all, a) ?? '', a), a);
+    const words = normalize(a).split(' ');
+    words.forEach((w, i) => {
+      if (!/^\d{2,}$/.test(w)) return;
+      for (let n = 1; n < w.length; n++) {
+        const typed = words.map((x, k) => (k === i ? w.slice(0, n) : x)).join(' ');
+        const got = pick(all, typed);
+        assert.ok(got === null || sameAddress(got, typed), `${typed} opened ${got}`);
+      }
+    });
+  }
 });

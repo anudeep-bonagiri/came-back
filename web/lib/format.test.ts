@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { day, degrees, minutesBetween, span } from './format.ts';
+import { day, degrees, minutesBetween, span, whyLeftOut } from './format.ts';
 
 test('span picks minutes, hours or days', () => {
   assert.equal(span(1), '1 minute');
@@ -19,4 +19,10 @@ test('dates are read as written, with no time zone shift', () => {
 test('a twice-encoded degree sign is shown as a degree sign', () => {
   assert.equal(degrees('above 55\u00c3\u0082\u00c2\u00b0 F; by law'), 'above 55\u00b0 F; by law');
   assert.equal(degrees('no heat'), 'no heat');
+});
+
+test('the reason a chain is left out fits that chain', () => {
+  assert.match(whyLeftOut({ complaint_type: 'Noise - Residential', matched_by: 'bbl' }), /^Noise and parking/);
+  assert.match(whyLeftOut({ complaint_type: 'Illegal Parking', matched_by: 'address' }), /^Noise and parking/);
+  assert.match(whyLeftOut({ complaint_type: 'Street Condition', matched_by: 'address' }), /lot number/);
 });
