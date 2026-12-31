@@ -62,6 +62,8 @@ The run also writes `data/closing_texts.json`: every distinct closing text it sa
 
 ## The page
 
+Live at https://anudeepb.tech/hackathon/beyondtomorrow
+
 `web/` is a Next.js page. It loads `web/public/data/heat.json`, made by `pipeline/proven.py`. Type any New York City address:
 
 - If the city closed a heat complaint there and its inspector then found it, each case shows both reports, the agency's own closing words, the inspector's date, the violation's own words, and links to the city records. A box beside it says if other apartments in the building were written up in the same 7 days. The apartment number is not printed. The city's violation record, which is public, does show it.
@@ -118,6 +120,5 @@ What these numbers do not say:
 
 ## What is not built yet
 
-- The page is not deployed. It runs on your own machine.
 - Plain repeats show one borough and one month.
 - A read of the 100 chains by a person.
