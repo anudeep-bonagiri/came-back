@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next';
-import { Familjen_Grotesk } from 'next/font/google';
+import '@fontsource/familjen-grotesk/latin-400.css';
+import '@fontsource/familjen-grotesk/latin-500.css';
+import '@fontsource/familjen-grotesk/latin-700.css';
 import './globals.css';
-
-const font = Familjen_Grotesk({ subsets: ['latin'], display: 'swap' });
 
 export const metadata: Metadata = {
   title: 'Came Back: 311 complaints that flew back to your building',
@@ -14,7 +14,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={font.className}>{children}</body>
+      <body>{children}</body>
     </html>
   );
 }
