@@ -73,3 +73,22 @@ Written 2026-12-31, before any December 2026 closing was counted with this rule.
 - Command: `.venv/bin/python pipeline/proven.py test --raw data/raw/heat --from 2026-12-01 --to 2027-01-01`
 - Pass mark, the same two: a ratio of at least 1.5, and the low end of the 95% range of the difference above zero.
 - The result is added under this section whichever way it comes out.
+
+---
+
+# Correction, December 31, 2026
+
+Nothing above was changed. The November test passed its mark, and it does not show what it was meant to show.
+
+**The flaw.** A neighbour counted when it had complained in the 30 days before the close. Those complaints were older than the closed one: a median of 4.6 days at the close, against 1.7. A fresh complaint is more likely to end in a violation whatever anyone was told. The same test gives 1.67 (95% range 1.45 to 1.92) on November closures that claimed nothing. A reviewer, an AI model that did not build this, found it. We counted it again with our own query and got the same.
+
+**The fair comparison.** Only neighbours who complained within 24 hours of the closed complaint, and before its close. November 2026: 2.66% against 2.88%, ratio 0.92 (0.74 to 1.14), 2,071 closures. All 12 months: 0.88 (0.74 to 1.05), 8,855 closures. With 48 hours: 1.04 and 1.00. This was written after the data had been seen, so it is a correction and not a test passed in advance. Command: `.venv/bin/python pipeline/proven.py timing --raw data/raw/heat --from 2025-12-01 --to 2026-12-01 --test docs/proven_november.json --out docs/timing.json`
+
+**What follows.** We cannot say that being told "fixed" makes a violation more likely. The page, the README and the write-up no longer say it.
+
+**The December test is changed, before any December closure was counted with either rule.**
+
+- The marked number is now `told_fixed` from `.venv/bin/python pipeline/proven.py timing --raw data/raw/heat --from 2026-12-01 --to 2027-01-01`.
+- The pass mark stays: a ratio of at least 1.5, and the low end of the 95% range of the difference above zero.
+- We expect it to miss the mark. If it does, that is one more month that says the same.
+- The date stays: once, on or after 2027-01-12. The 30 day version is printed beside it and not marked.

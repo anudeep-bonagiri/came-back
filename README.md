@@ -1,6 +1,6 @@
 # Came Back
 
-For New York tenants and council offices: type an address and see each heat complaint the city closed as fixed, or as "no violation", that its own inspector then found true in the same apartment.
+For New York tenants and council offices: type an address and see each heat complaint the city closed as fixed, or as "no violation", days before its own inspector wrote a violation in the same apartment.
 
 Live page: https://anudeepb.tech/hackathon/beyondtomorrow
 
@@ -49,7 +49,7 @@ The city's file changes, so the counts can move a little. An NYC Open Data app t
 
 ## Where the work is
 
-- [`pipeline/proven.py`](pipeline/proven.py): DuckDB finds the closures the city's inspector then contradicted (`outcomes`), compares each apartment with its neighbors (`neighbour_test`), and writes the page's data (`page`).
+- [`pipeline/proven.py`](pipeline/proven.py): DuckDB finds the closures that came days before a violation (`outcomes`), compares each apartment with its neighbors (`neighbour_test`, `timing`), and writes the page's data (`page`).
 - [`pipeline/pull_housing.py`](pipeline/pull_housing.py): reads the housing department's complaints and violations from the NYC Open Data API, a month at a time.
 - [`pipeline/chains.py`](pipeline/chains.py): matches plain repeats by lot, address, problem type and detail (`find_chains`). [`pipeline/closing.py`](pipeline/closing.py) sorts the agency's closing words into groups (`group_of`).
 - [`pipeline/facts.py`](pipeline/facts.py): the 12 month numbers and the survey check (`survey_split`, `gap_inside_agencies`).
@@ -65,11 +65,19 @@ The city's file changes, so the counts can move a little. An NYC Open Data app t
 3. The city closed the new complaint with "Violations were issued".
 4. The violation file holds a no heat or no hot water violation for that same apartment, dated from the day of the new complaint to the day after it was closed.
 
-For complaints closed from 2025-12-01 to 2026-11-30, in all five boroughs: 56,190 closures at 22,513 buildings. In 10,383 the same apartment complained again within 7 days. In 1,077, at 808 buildings, the violation was on file. That is 1 in 52.
+For complaints closed from 2025-12-01 to 2026-11-30, in all five boroughs: 56,190 closures at 22,513 buildings. In 10,383 the same apartment complained again within 7 days. In 1,077, at 808 buildings, the violation was on file. That is 1 in 52. One violation can follow several closures: the 1,077 lead to 951 violations in 839 apartments.
 
-**Is it only a busy building?** We asked the same of the neighbors: other apartments in the building that had also complained in the 30 days before the close. The rule and the mark to beat were committed first ([the plan](docs/TEST_PLAN.md)), then November 2026 was counted once. The apartment that was told "fixed" or "no violation" was written up 2.78% of the time, its neighbors 1.67%. That is 1.66 times as often (95% range 1.36 to 2.04, 4,180 closures). The mark was 1.5. A busy building explains part of it, not all of it.
+Two groups with the same closing words are left out: 159,262 that the city marks as more than one complaint about the same problem, and 61,843 with no apartment on file. `pipeline/proven.py page` prints all of these.
 
-The other months, counted later with the same command, are in the same file. All 12 months together give 2.05 times (1.80 to 2.34). October 2026 alone gives 0.93 (0.57 to 1.48), so that month shows no difference.
+**Does being told "fixed" make a violation more likely? We cannot say that it does.**
+
+- The first test asked the same of the neighbors: other apartments in the building that had also complained in the 30 days before the close. The rule and the mark to beat, 1.5, were committed first ([the plan](docs/TEST_PLAN.md)), then November 2026 was counted once. The apartment was written up 2.78% of the time, its neighbors 1.67%. That is 1.66 times as often (95% range 1.36 to 2.04, 4,180 closures), so it passed.
+- It passed for the wrong reason. In that comparison the neighbors' complaints were older at the close (a median of 4.6 days, against 1.7 for the apartment's own), and a fresh complaint is more likely to end in a violation whatever anybody was told. The same test gives 1.67 on closures that claimed nothing.
+- The fair test takes only neighbors who complained within 24 hours of the closed complaint. November 2026: 2.66% against 2.88%, 0.92 times (0.74 to 1.14, 2,071 closures). All 12 months: 0.88 times (0.74 to 1.05, 8,855 closures). With 48 hours it is 1.04 and 1.00. It was written after the data had been seen. `pipeline/proven.py timing` prints it and [`docs/timing.json`](docs/timing.json) holds it.
+
+So a cold building can explain these cases. The page shows what the tenant was told and what the inspector wrote days later. It does not say that one caused the other.
+
+The first test on other months: 2.08 on the earlier months, 1.57 on November 2025 and 1.06 on October 1 to 23, 2026 were known before November 2026 was counted, and the plan lists them. All of October 2026 gives 0.93.
 
 What the rule does not say:
 
@@ -77,12 +85,14 @@ What the rule does not say:
 - It does not say the violation is always about the first complaint. In 822 of the 1,077 it is. In 248 one is about heat and the other about hot water (`.venv/bin/python pipeline/kinds.py` asks the city's live file).
 - It does not say a claimed fix is worse than no claim. Over the 12 months the same thing followed 1.92% of closures that claimed a fix or no violation, and 3.97% of the 55,340 closures that claimed neither (no access, violation issued, heat not required). Inside the same building and month the two are close: 2.96% against 2.44% in November.
 - The list of buildings with the most cases is a record, not a forecast. A plain count of past heat violations was tried as a forecast and did better. The script for that count is not in this repo, so no number is given here.
-- It covers heat and hot water only. The same check was tried on mold, leaks, pests and repairs on earlier months and did not separate an apartment from its neighbors, so those are not shown this way. `pipeline/pull_housing.py` pulls heat and hot water only, so that run cannot be repeated from this repo and no number is given here.
-- Complaints with no apartment on file are left out. 310 of the 1,077 cases began as an "entire building" complaint filed from a named apartment, and the violation was written for that apartment. The page marks those cases. `pipeline/proven.py page` prints the count.
+- It covers heat and hot water only.
+- It misses some cases. One home can be spelled several ways in the city's file (1, 1FL, 1STFLO), and each spelling counts as its own apartment.
+- An address with no case is not an address with no problem. 6,742 of the 21,705 buildings with no case had a heat or hot water violation in the same 12 months, and the page says how many.
+- 310 of the 1,077 cases began as an "entire building" complaint filed from a named apartment, and the violation was written for that apartment. The page marks those cases. `pipeline/proven.py page` prints the count.
 
 ## Plain repeats
 
-This was the first rule. It is background on the page now, because it does not pass the busy building test: over 12 months, closures that said fixed or did not observe came back 28.78% of the time, and closures that claimed nothing came back 33.06%. At the same building, for the same problem type, closed in the same month, it was 61.37% against 62.21%.
+This was the first rule. It is background on the page now, because it mostly measures how busy a building is: over 12 months, closures that said fixed or did not observe came back 28.78% of the time, and closures that claimed nothing came back 33.06%. At the same building, for the same problem type, closed in the same month, it was 61.37% against 62.21%.
 
 One command reads real 311 records for one ZIP code from NYC Open Data (dataset erm2-nwe9, 311 Service Requests) over the Socrata API. It writes `data/zip/10453.json`.
 
@@ -107,8 +117,8 @@ The run also writes `data/closing_texts.json`: every distinct closing text it sa
 `web/` is a Next.js page. It loads `web/public/data/heat.json`, made by `pipeline/proven.py`. Type any New York City address:
 
 - If the city closed a heat complaint there and its inspector then found it, each case shows both reports, the agency's own closing words, the inspector's date, the violation's own words, and links to the city records. A box beside it says if other apartments in the building were written up in the same 7 days. The apartment number is not printed. The city's violation record, which is public, does show it.
-- "Copy this case" puts it in plain sentences with both 311 record numbers and the violation number (`caseInWords` in [`web/lib/format.ts`](web/lib/format.ts)). Under the cases the page says what a tenant can do next, from HPD's and 311's own pages, which it links.
-- If not, the page says so, and says how many came back without a violation.
+- "Copy this case" puts it in plain sentences with the record numbers on file and a link (`caseInWords` in [`web/lib/format.ts`](web/lib/format.ts)). Under the cases the page says what a tenant can do next, from HPD's and 311's own pages, which it links.
+- If not, the page says so, says how many came back without a violation, and says how many heat or hot water violations the city wrote there anyway.
 - For any address in the Bronx it also lists plain repeats of any problem in October 2026, marked as not proof: 8,025 chains at 4,115 addresses in 25 ZIP codes. In the other boroughs it says, next to the result, that these are not loaded.
 
 Beside each chain is a survey bar. It comes from the city's 311 Customer Satisfaction Survey (NYC Open Data, dataset 5ijn-vbdv). For the chain's agency and problem type, it is the share of all survey answers, across the city, whose dissatisfaction reason starts with "The Agency did not correct the issue". The survey has no link to a single request or building, so the bar is about that kind of report, not about that address. Groups with fewer than 30 answers show no bar.

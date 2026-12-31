@@ -163,9 +163,31 @@ export default function Page() {
     return g && g.answers >= MIN_ANSWERS ? g : null;
   };
 
-  function show(address: string) {
+  // The address on screen is in the page's own link, so it can be shared and Back works.
+  function link(address: string | null) {
+    const now = new URLSearchParams(window.location.search).get('q');
+    if (now === address || (!now && !address)) return;
+    const url = window.location.pathname + (address ? `?q=${encodeURIComponent(address)}` : '');
+    // A link typed short ("10 East 28 Street") becomes the full one. Any other address is a new step.
+    if (now && address && pick(addresses, now) === address) window.history.replaceState(null, '', url);
+    else window.history.pushState(null, '', url);
+  }
+  const step = useRef(() => {});
+  step.current = () => {
+    const q = new URLSearchParams(window.location.search).get('q');
+    const hit = q && pick(addresses, q);
+    if (hit) show(hit, false); else if (!q) wholeCity(false);
+  };
+  useEffect(() => {
+    const back = () => step.current();
+    window.addEventListener('popstate', back);
+    return () => window.removeEventListener('popstate', back);
+  }, []);
+
+  function show(address: string, write = true) {
     const place = places.get(address);
     if (!place) return;
+    if (write) link(address);
     setTyped(address);
     if (box.current) box.current.value = address;
     setOpen(false);
@@ -200,7 +222,8 @@ export default function Page() {
   // A note under the box can sit below a phone's screen, so bring it up.
   useEffect(() => { if (note) said.current?.scrollIntoView({ block: 'nearest' }); }, [note]);
 
-  function wholeCity() {
+  function wholeCity(write = true) {
+    if (write) link(null);
     window.clearTimeout(scroll.current);
     setOpenAt(null); setNote(''); setTyped(''); setOpen(false);
     if (box.current) box.current.value = '';
@@ -244,8 +267,8 @@ export default function Page() {
 
   // At one address: a pigeon for each complaint the same apartment filed again, banded when an inspector proved it.
   // An address with no heat complaint on file gets a pigeon for each repeat of another problem, none of them banded.
-  const sum = (k: 3 | 4 | 5) => (shown && heat ? shown.rows.reduce((n, i) => n + heat.buildings[i][k], 0) : 0);
-  const [closures, again, proven] = [sum(3), sum(4), sum(5)];
+  const sum = (k: 3 | 4 | 5 | 6) => (shown && heat ? shown.rows.reduce((n, i) => n + heat.buildings[i][k], 0) : 0);
+  const [closures, again, proven, violations] = [sum(3), sum(4), sum(5), sum(6)];
   const flock = useMemo(
     () => (!room || !heat ? [] : shown ? Array.from({ length: shown.rows.length ? Math.max(again, proven) : shown.again }, (_, i) => i < proven).slice(0, room) : cityFlock(heat.totals)),
     [room, shown?.label, shown?.again, heat], // eslint-disable-line react-hooks/exhaustive-deps
@@ -265,7 +288,7 @@ export default function Page() {
         <Ledge ref={ledge} flags={flock} flockKey={flockKey} bandLate={!!shown} onSettle={setLeft}>
           <div className="words">
             <h1>311 complaints that flew back to your building</h1>
-            <p className="line">Heat complaints New York closed, then its inspector found true.</p>
+            <p className="line">Heat complaints New York closed, days before a violation.</p>
           </div>
         </Ledge>
         <div className="wall">
@@ -302,9 +325,9 @@ export default function Page() {
                   <>
                     <p>
                       <b className="count">{num(proven)} of {num(closures)}</b>{' '}
-                      closed heat complaints here were then found true. <a href="#chains">See why</a>
+                      closed heat complaints here came days before a violation. <a href="#chains">See why</a>
                     </p>
-                    <p className="key">{flock.length ? <>Each pigeon is one that came back. <span className="band" /> violation written.</> : 'None came back within 7 days.'}</p>
+                    <p className="key">{flock.length ? <>Each pigeon is one that came back. <span className="band" /> violation written.</> : 'None came back within 7 days.'}{!proven && violations > 0 && ` The city wrote ${num(violations)} heat or hot water ${violations === 1 ? 'violation' : 'violations'} here.`}</p>
                   </>
                 )}
               </div>
@@ -324,13 +347,25 @@ export default function Page() {
                   aria-label="Street address in New York City"
                   placeholder="Street address"
                   autoComplete="off"
+                  onKeyDown={(e) => {
+                    const first = e.currentTarget.parentElement?.querySelector<HTMLElement>('[role=option]');
+                    if (e.key === 'ArrowDown' && first) { e.preventDefault(); first.focus(); }
+                    if (e.key === 'Escape') setOpen(false);
+                  }}
                   onChange={(e) => { setTyped(e.target.value); setOpen(true); setNote(''); }}
                 />
                 {options.length > 0 && (
                   <ul className="list" role="listbox" aria-label="Addresses that fit">
                     {options.map((a) => (
                       <li key={a} role="option" aria-selected="false" tabIndex={0}
-                        onClick={() => show(a)} onKeyDown={(e) => { if (e.key === 'Enter') show(a); }}>
+                        onClick={() => show(a)} onKeyDown={(e) => {
+                          if (e.key === 'Enter') show(a);
+                          if (e.key === 'Escape') { setOpen(false); box.current?.focus(); }
+                          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+                          e.preventDefault();
+                          const to = e.key === 'ArrowDown' ? e.currentTarget.nextElementSibling : e.currentTarget.previousElementSibling || box.current;
+                          (to as HTMLElement | null)?.focus();
+                        }}>
                         {a}
                       </li>
                     ))}
@@ -341,8 +376,8 @@ export default function Page() {
             </form>
             {heat && (
               <p className="more">
-                {shown ? <button type="button" className="plain" onClick={wholeCity}>Back to the whole city</button>
-                  : left != null ? <button type="button" className="plain" onClick={wholeCity}>Put them all back</button>
+                {shown ? <button type="button" className="plain" onClick={() => wholeCity()}>Back to the whole city</button>
+                  : left != null ? <button type="button" className="plain" onClick={() => wholeCity()}>Put them all back</button>
                   : null}
                 {!shown && <a href={`/?q=${encodeURIComponent(EXAMPLE)}`} data-testid="example" onClick={(e) => { e.preventDefault(); go(EXAMPLE); }}><span className="long">No address?&nbsp;</span>Try {EXAMPLE}</a>}
                 <a href="#worst" onClick={() => { const d = document.getElementById('worst') as HTMLDetailsElement | null; if (d) d.open = true; }}>
@@ -469,11 +504,11 @@ export default function Page() {
         <footer>
           <details id="worst">
             <summary>Buildings with the most</summary>
-            <p>Most closures that an inspector then found true, closed from {heat.window.from} to {heat.window.to}. Only buildings with 10 or more closed heat complaints.</p>
+            <p>Most closings that came days before a violation in the same apartment, closed from {heat.window.from} to {heat.window.to}. Only buildings with 10 or more closed heat complaints. One violation can follow several closings, so open a building to see how many there are. This is a record, not a forecast.</p>
             <Worst heat={heat} open={(i) => { const b = heat.buildings[i]; for (const [label, p] of places) if (p.rows.includes(i) && label.startsWith(b[0])) show(label); window.scrollTo({ top: 0 }); }} />
           </details>
           <details id="how">
-            <summary>How we know it is not just a busy building</summary>
+            <summary>What a case counts, and what it does not show</summary>
             <p>
               Tenants file about 203,920 heat complaints a year (<a href="https://comptroller.nyc.gov/reports/turn-up-the-heat-2025-update/" target="_blank" rel="noopener noreferrer">NYC
               Comptroller</a>, 2022 to 2024 heat seasons).
@@ -483,17 +518,24 @@ export default function Page() {
               violation&rdquo;. The same apartment complained again within {heat.days} days. The city closed that one with &ldquo;Violations were
               issued&rdquo;, and the no heat or no hot water violation for that apartment is in its violation file.
             </p>
-            {heat.test && (
-              <p>
-                We then asked the same of the neighbors: other apartments in the building that had also complained in the 30 days before.
-                In November 2026, the apartment that was told &ldquo;fixed&rdquo; was written up {heat.test.same_apartment_pct}% of the time and its
-                neighbors {heat.test.neighbour_pct}%. That is {heat.test.ratio} times as often (95% range {heat.test.ratio_95[0]} to {heat.test.ratio_95[1]},{' '}
-                {num(heat.test.compared)} closures). We wrote down the mark to beat, 1.5, before we counted. A busy building explains part of it, not all.
+            <p>
+              The {num(heat.totals.proven)} closings lead to {num(heat.totals.violations)} violations in {num(heat.totals.apartments)} apartments, because one
+              violation can follow several closings.
+            </p>
+            {heat.test && heat.timing && (
+              <p data-testid="fair-test">
+                <b>A cold building can explain a case.</b> We tested it. Our first test compared each apartment with neighbors who had complained in the 30 days
+                before. In November 2026 it was written up {heat.test.same_apartment_pct}% of the time and they were {heat.test.neighbour_pct}%, {heat.test.ratio} times as
+                often, over the mark of 1.5 we had set. But their complaints were older, so it was not a fair test. Against neighbors who complained within the
+                same {heat.timing.hours} hours it is {heat.timing.test_month.told_fixed.same_apartment_pct}% and {heat.timing.test_month.told_fixed.neighbour_pct}%:{' '}
+                {heat.timing.test_month.told_fixed.ratio} times (95% range {heat.timing.test_month.told_fixed.ratio_95[0]} to {heat.timing.test_month.told_fixed.ratio_95[1]}),
+                and {heat.timing.all.told_fixed.ratio} over the year. So we cannot say that being told &ldquo;fixed&rdquo; makes a violation more likely. A case shows what the
+                tenant was told, and what the inspector wrote days later.
               </p>
             )}
             {heat.repeats && (
               <p>
-                Plain repeats do not pass this. Across all problems, reports closed as fixed or &ldquo;not seen&rdquo; came back {heat.repeats.claimed_pct}% of the time,
+                A plain repeat says even less. Across all problems, reports closed as fixed or &ldquo;not seen&rdquo; came back {heat.repeats.claimed_pct}% of the time,
                 and reports closed with no such claim came back {heat.repeats.claimed_nothing_pct}%. That is why they are only background here.
               </p>
             )}
@@ -503,8 +545,8 @@ export default function Page() {
               The difference is what the tenant was told.
             </p>
             <p>
-              Heat can also fail twice. A case here means the inspector found it within days of the close. It does not prove the first closure was
-              false. The same check on mold, leaks and pests did not separate an apartment from its neighbors, so only heat and hot water are shown this way.
+              Heat can also fail twice, so a case does not prove the first closing was false. In 248 of the 1,077 the first complaint was about heat and the
+              violation about hot water, or the other way around. Only heat and hot water are covered.
             </p>
           </details>
           {data && (
@@ -529,7 +571,8 @@ export default function Page() {
             <summary>What is loaded</summary>
             <p>
               Heat and hot water: all five boroughs, {num(heat.totals.closures)} complaints from single apartments at {num(heat.totals.buildings)} buildings,
-              closed from {heat.window.from} up to {heat.window.to}. Complaints with no apartment on file are left out. {num(heat.totals.proven_filed_for_whole_building)} of
+              closed from {heat.window.from} up to {heat.window.to}. Left out, with the same closing words: {num(heat.totals.left_out.duplicates)} the city marks
+              as more than one complaint about the same problem, and {num(heat.totals.left_out.no_apartment)} with no apartment on file. {num(heat.totals.proven_filed_for_whole_building)} of
               the {num(heat.totals.proven)} cases began as an &ldquo;entire building&rdquo; complaint filed from a named apartment, and the violation was written for that apartment.
             </p>
             {data && <p>

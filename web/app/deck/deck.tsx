@@ -127,13 +127,13 @@ function Rule() {
   return (
     <div className="pad">
       <p className="a part" style={d(0)}>2. Proposed solution: the rule</p>
-      <h2 className="a" style={d(1)}>A repeat is not proof. The city&rsquo;s own inspector has to confirm it.</h2>
+      <h2 className="a" style={d(1)}>A repeat is not enough. The city&rsquo;s own inspector has to write it up.</h2>
       <div className="split">
         <ol className="rules">{rules.map((r, i) => <li key={r} className="a" style={d(3 + i * 2)}><span>{i + 1}</span>{r}</li>)}</ol>
         <div className="funnel">
           <div className="a f1" style={d(4)}><b><N to={56190} d={4} /></b> closings in a year</div>
           <div className="a f2" style={d(7)}><b><N to={10383} d={7} /></b> came back in 7 days</div>
-          <div className="a f3" style={d(10)}><b><N to={1077} d={10} /></b> confirmed by an inspector</div>
+          <div className="a f3" style={d(10)}><b><N to={1077} d={10} /></b> then a violation</div>
           <Flock shoo />
         </div>
       </div>
@@ -181,31 +181,34 @@ function Arch() {
 }
 
 function Test() {
+  const rows: [string, string, number, number, number, boolean][] = [
+    ['First test: neighbors from the 30 days before', 'It passed the mark of 1.5 I had set.', 2.78, 1.67, 1.66, false],
+    ['Fair test: neighbors from the same 24 hours', 'The first group\u2019s complaints were older. That made the gap.', 2.66, 2.88, 0.92, true],
+  ];
   return (
     <div className="pad">
-      <p className="a part" style={d(0)}>4. Implementation: is it only a busy building?</p>
-      <h2 className="a" style={d(1)}>DuckDB asks the same question of the neighbors who had also complained.</h2>
+      <p className="a part" style={d(0)}>4. Implementation: does being told &ldquo;fixed&rdquo; make it worse?</p>
+      <h2 className="a" style={d(1)}>My first test said yes. The fair one says no difference.</h2>
       <div className="split">
-        <div className="bars">
-          <div className="a bar" style={d(3)}><span>Apartment told &ldquo;fixed&rdquo; or &ldquo;no violation&rdquo;</span><i style={{ '--w': '100%' } as CSSProperties} className="hot" /><b><N to={2.78} dp={2} d={3} />%</b></div>
-          <div className="a bar" style={d(5)}><span>Its neighbors, same building, same 7 days</span><i style={{ '--w': '60%' } as CSSProperties} /><b><N to={1.67} dp={2} d={5} />%</b></div>
-          <p className="a foot" style={d(7)}>November 2026, 4,180 closings with a neighbor to compare. <code>outcomes()</code> and <code>neighbour_test()</code> in pipeline/proven.py.</p>
-        </div>
-        <div className="a big" style={d(8)}>
-          <b><N to={1.66} dp={2} d={8} /> times</b>
-          <p>as often. 95% range 1.36 to 2.04, from 2,000 bootstrap draws of whole buildings.</p>
-          <p>The mark to beat was 1.5, written down before the count.</p>
-        </div>
+        {rows.map(([name, why, own, near, ratio, fair], i) => (
+          <div key={name} className={`a big${fair ? '' : ' old'}`} style={d(3 + i * 6)}>
+            <p><strong>{name}</strong></p>
+            <b><N to={ratio} dp={2} d={3 + i * 6} /> times</b>
+            <p>Told &ldquo;fixed&rdquo; or &ldquo;no violation&rdquo;: {own}% got a violation. Their neighbors: {near}%.</p>
+            <p>{why}</p>
+          </div>
+        ))}
       </div>
+      <p className="a foot" style={d(14)}>DuckDB, November 2026. <code>neighbour_test()</code> and <code>timing()</code> in pipeline/proven.py. The page doesn&rsquo;t blame the closing.</p>
     </div>
   );
 }
 
 function Honest() {
   const rows: [string, string][] = [
-    ['78 tests', 'pytest and Node. Seven more scripts click through the page and look cases up again in the live city files.'],
-    ['It says no', '2803 Gunther Avenue: 17 came back, 0 violations. "That can be a busy building, not a wrong closure."'],
-    ['October 2026: 0.93', 'One month shows no difference. All 12 months together give 2.05, but the rule was chosen on most of them.'],
+    ['80 tests', 'pytest and Node. Seven more scripts click through the page and look cases up again in the live city files.'],
+    ['No false all-clear', '1155 East 35 Street: no case, so the page says the city wrote 62 heat or hot water violations there anyway.'],
+    ['1,077 closings, 951 violations', 'One violation can follow several closings. 159,262 more closings are duplicates in the city\u2019s file, and 61,843 name no apartment.'],
     ['310 of 1,077', 'began as an "entire building" complaint filed from a named apartment. The page marks them.'],
     ['Not proof of a false closing', 'Heat can fail twice in a week. The page says that on every building.'],
   ];
@@ -225,7 +228,7 @@ function Next() {
       <h2 className="a" style={d(1)}>Next, not built yet.</h2>
       <ol className="rules wide">
         <li className="a" style={d(3)}><span>1</span><div><b>A list for each council district, every month.</b> HPD&rsquo;s file already carries the district.</div></li>
-        <li className="a" style={d(5)}><span>2</span><div><b>The next test is named already.</b> December 2026 closings, same command, same mark of 1.5, counted once, on or after January 12.</div></li>
+        <li className="a" style={d(5)}><span>2</span><div><b>The next test is named already.</b> December 2026 closings, against neighbors from the same day, counted once, on or after January 12.</div></li>
         <li className="a" style={d(7)}><span>3</span><div><b>Another city</b> needs three things in its open data: the apartment, the closing words, and what the inspector wrote.</div></li>
       </ol>
     </div>

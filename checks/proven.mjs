@@ -6,6 +6,7 @@ import { fail, getJson, openBrowser, pass, search, soda, squash } from './lib.mj
 const heat = await getJson('/data/heat.json');
 const label = (r) => `${r[0]}, ${r[1]} ${r[2]}`;
 const one = heat.buildings.findIndex((r) => r[5] >= 2 && r[3] >= 10);
+const clear = heat.buildings.map((r, i) => [r, i]).filter(([r]) => r[5] === 0).sort((a, b) => b[0][6] - a[0][6])[0][1];
 const busy = heat.buildings.map((r, i) => [r, i]).filter(([r]) => r[5] === 0).sort((a, b) => b[0][4] - a[0][4])[0][1];
 
 const live = async () => {
@@ -43,6 +44,25 @@ const look = async () => {
     await page.locator('[data-testid=verdict][data-proven="0"]').waitFor({ state: 'visible' });
     if (!(await next.isVisible()) || await page.locator('[data-testid=copy]').count()) fail('a next step and no case to copy at a building without one', 'not so');
     if (await page.locator('[data-testid=case]').count()) fail('no case at a busy building without a violation', 'a case is shown');
+    // No case is not the same as no problem: a building with violations and no case has to say how many.
+    await search(page, label(heat.buildings[clear]));
+    const n = heat.buildings[clear][6];
+    await page.locator('[data-testid=violations]', { hasText: `${n} heat or hot water violations` }).waitFor({ state: 'visible' })
+      .catch(async () => fail(`${n} violations named at ${label(heat.buildings[clear])}`, squash(await verdict.innerText())));
+    // The address is in the link, and Back goes to the building before it, then forward again.
+    const at = () => new URL(page.url()).searchParams.get('q');
+    if (at() !== label(heat.buildings[clear])) fail('the address in the link', page.url());
+    await page.goBack();
+    await page.locator('h2', { hasText: heat.buildings[busy][0] }).waitFor({ state: 'visible' }).catch(() => fail('Back shows the building before', page.url()));
+    await page.goForward();
+    await page.locator('h2', { hasText: heat.buildings[clear][0] }).waitFor({ state: 'visible' }).catch(() => fail('Forward shows the next one', page.url()));
+    // Keyboard only: down into the list, Enter opens it.
+    const box = page.getByRole('textbox').first();
+    await box.fill('2364 TIEBOUT');
+    await page.getByRole('option').first().waitFor({ state: 'visible' });
+    await box.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await page.locator('h2', { hasText: '2364 TIEBOUT AVENUE' }).waitFor({ state: 'visible' }).catch(() => fail('arrow down and Enter open an address', page.url()));
     return cases;
   } finally {
     await browser.close();
@@ -51,4 +71,4 @@ const look = async () => {
 
 const [n, shown] = await Promise.all([live(), look()]);
 const b = heat.buildings[busy];
-pass(`${n} cases found again in the city's live files, same apartment each time; ${shown} cases shown at ${label(heat.buildings[one])}; ${label(b)} has ${b[4]} repeats and is told none was contradicted`);
+pass(`${n} cases found again in the city's live files, same apartment each time; ${shown} cases shown at ${label(heat.buildings[one])}; ${label(b)} has ${b[4]} repeats and has no case; ${label(heat.buildings[clear])} has no case and its ${heat.buildings[clear][6]} violations are named; links, Back and arrow keys work`);

@@ -191,6 +191,17 @@ tbody th { font-weight: 700; }
   input, .ask button { height: 50px; }
 }
 
+/* A phone on its side: a low sky, so the address box is on the first screen. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .sky { height: 170px; }
+  .words { padding-top: 10px; }
+  h1 { font-size: 26px; }
+  .line { margin-top: 4px; font-size: 15px; }
+  .coop { width: 72px; }
+  .inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-top: 8px; gap: 0 24px; }
+  .count { font-size: 26px; }
+}
+
 /* Night, for a visitor whose device is set to dark: a dark sky, a moon, lit windows, moonlit pigeons. */
 @media (prefers-color-scheme: dark) {
   :root { --sky: linear-gradient(#08121C, #10223A 55%, #1B3650); --head: #F2F8FC; --cloud: #1A3046; --far1: #16293B; --far2: #0E1D2B; }

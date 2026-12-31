@@ -6,7 +6,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Came Back: 311 complaints that flew back to your building',
-  description: 'Type a New York address and see each heat complaint the city closed, then its own inspector found true.',
+  description: 'Type a New York address and see each heat complaint the city closed as fixed, days before its own inspector wrote a violation in the same apartment.',
 };
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };

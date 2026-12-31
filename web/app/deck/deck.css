@@ -90,16 +90,13 @@
 .deck .arch .wire circle { fill: var(--accent); stroke: var(--light); stroke-width: 2; }
 @keyframes dk-draw { to { stroke-dashoffset: 0; } }
 
-.deck .bar { margin-top: 30px; }
-.deck .bar > span { display: block; font-size: 28px; }
-.deck .bar i { display: inline-block; height: 54px; width: calc(var(--w) * .72); background: var(--slate); border-radius: 4px; vertical-align: middle; transform-origin: 0 50%; animation: dk-grow 1.2s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--d, 0) * 140ms + 400ms); }
-.deck .bar i.hot { background: var(--accent); }
-.deck .bar b { font-size: 54px; margin-left: 18px; vertical-align: middle; }
 @keyframes dk-grow { from { transform: scaleX(0); } to { transform: none; } }
-.deck .bars .foot { position: static; margin-top: 40px; }
 .deck .big { background: var(--light); border-radius: 12px; padding: 34px 40px; align-self: start; }
 .deck .big b { display: block; font-size: 120px; line-height: 1; letter-spacing: -.03em; color: var(--accent); }
 .deck .big p { font-size: 28px; margin-top: 16px; }
+.deck .big > p:first-child { margin: 0 0 14px; }
+/* The first test's number, taken back by the fair one beside it. */
+.deck .big.old b { color: var(--slate); text-decoration: line-through; text-decoration-thickness: 7px; }
 
 .deck .rows { margin: 40px 0 0; }
 .deck .rows > div { display: grid; grid-template-columns: 440px 1fr; gap: 30px; padding: 17px 0; border-top: 2px solid rgba(242, 248, 252, .3); }
@@ -110,7 +107,7 @@
 .deck.print { position: static; background: none; overflow: visible; cursor: default; }
 .deck.print .slide { position: relative; inset: auto; width: 1600px; height: 900px; animation: none; break-after: page; }
 .deck.print .slide:last-child { break-after: auto; }
-.deck.print .a, .deck.print .bar i, .deck.print .flock.fly span, .deck.print .flock span { opacity: 1; animation: none; }
+.deck.print .a, .deck.print .flock.fly span, .deck.print .flock span { opacity: 1; animation: none; }
 .deck.print .arch .wire path { animation: none; stroke-dashoffset: 0; }
 .deck.print .arch .wire circle { display: none; }
 @page { size: 1600px 900px; margin: 0; }

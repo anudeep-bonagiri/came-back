@@ -107,3 +107,32 @@ def test_a_case_filed_for_the_entire_building_is_kept_and_marked(tmp_path):
     proven.load(con, str(tmp_path))
     got = proven.page(con, datetime(2026, 1, 1), datetime(2026, 2, 1), None, None, None)
     assert got["totals"]["proven_filed_for_whole_building"] == 1 and got["cases"][0]["whole"] == 1
+
+
+def test_the_fair_comparison_takes_only_neighbours_who_complained_at_the_same_time(tmp_path):
+    rows = [FIRST, AGAIN,
+            problem("6", "2A", "2026-01-02T08:00:00", "2026-01-03T10:00:00", NO_ACCESS),   # three days before: only in the 30 day group
+            problem("7", "2C", "2026-01-05T20:00:00", "2026-01-06T09:00:00", NO_ACCESS),   # twelve hours after, before the close
+            problem("8", "3D", "2026-01-06T07:00:00", "2026-01-06T12:00:00", NO_ACCESS)]   # 23 hours after, before the close
+    assert run(tmp_path, rows, [COLD])["1"] == (1, 3, 0)
+    con = duckdb.connect()
+    proven.load(con, str(tmp_path))
+    proven.closures(con, datetime(2026, 1, 1), datetime(2026, 2, 1))
+    proven.outcomes(con, proven.NEAR_HOURS)
+    assert con.execute("SELECT neighbours FROM o WHERE k = '1'").fetchone() == (2,)
+
+
+def test_the_page_counts_violations_apart_from_closings_and_says_what_is_left_out(tmp_path):
+    twice = "More than one complaint was received for this building-wide condition. This complaint status is for the initial complaint." + FIXED
+    rows = [FIRST, problem("1b", "4B", "2026-01-05T09:00:00", "2026-01-06T11:00:00", FIXED), AGAIN,   # two closings, one violation
+            problem("20", "9Z", "2026-01-05T08:00:00", "2026-01-06T10:00:00", FIXED, b="8"),           # no case at building 8
+            problem("21", "", "2026-01-05T08:00:00", "2026-01-06T10:00:00", FIXED),
+            problem("22", "4C", "2026-01-05T08:00:00", "2026-01-06T10:00:00", twice, dup="Y")]
+    run(tmp_path, rows, [COLD, ["902", "8", "1A", "C", "2026-01-20T00:00:00", "666", "PROVIDE HOT WATER"]])
+    con = duckdb.connect()
+    proven.load(con, str(tmp_path))
+    got = proven.page(con, datetime(2026, 1, 1), datetime(2026, 2, 1), None, None, None)
+    t = got["totals"]
+    assert (t["proven"], t["violations"], t["apartments"], t["no_case_but_violations"]) == (2, 1, 1, 1)
+    assert t["left_out"] == {"duplicates": 1, "no_apartment": 1}
+    assert sorted(b[5:] for b in got["buildings"]) == [[0, 1], [2, 1]]

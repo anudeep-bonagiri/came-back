@@ -1,8 +1,10 @@
 """Came Back, the proven rule: closed as fine, then the city's own inspector found it, in the same apartment.
 
   .venv/bin/python pipeline/proven.py test --raw data/raw/heat --from 2026-11-01 --to 2026-12-01 --out docs/proven_november.json
+  .venv/bin/python pipeline/proven.py timing --raw data/raw/heat --from 2025-12-01 --to 2026-12-01 \\
+      --test docs/proven_november.json --out docs/timing.json
   .venv/bin/python pipeline/proven.py page --raw data/raw/heat --from 2025-12-01 --to 2026-12-01 \\
-      --test docs/proven_november.json --facts docs/facts.json --out web/public/data
+      --test docs/proven_november.json --timing docs/timing.json --facts docs/facts.json --out web/public/data
 
 Needs the files from pipeline/pull_housing.py. Both datasets come from the city's housing department (HPD).
 
@@ -17,6 +19,10 @@ A closure is PROVEN when all of this is on file:
 THE NEIGHBOUR TEST asks if a busy building alone explains it. For every closure it takes the other apartments
 in the same building that also reported no heat or hot water in the 30 days up to the close, and asks steps 2 to 4
 of them, over the same 7 days. If the building were the whole story, both rates would be the same.
+
+THE TIMING TEST is the fair one, and it came later. A neighbour's complaint in those 30 days is older than the closed
+one, and a fresh complaint is more likely to end in a violation whatever anyone was told. So it compares only with
+neighbours who complained within 24 hours of the closed complaint. Then the difference is gone (docs/timing.json).
 """
 import argparse
 import glob
@@ -34,11 +40,13 @@ from closing import CLAIMED, group_of  # noqa: E402
 
 DAYS = 7           # a new complaint has to come this soon after the close
 NEIGHBOUR_DAYS = 30  # a neighbour counts when it complained this recently before the close
+NEAR_HOURS = 24    # the timing test: a neighbour counts when it complained this close in time to the closed complaint
 DRAWS = 2000
 RATIO_MARK = 1.5   # written down in docs/TEST_PLAN.md before the November run
 NOT_REQUIRED = re.compile(r"heat was not required", re.I)
 VIOLATION = re.compile(r"(?<!no )violations were issued", re.I)
 OTHER_COMPLAINT = re.compile(r"^more than one complaint was received", re.I)
+OTHER_COMPLAINT_NOTE = re.compile(r"^more than one complaint was received.*?initial complaint\.\s*", re.I)
 
 
 def stop(message):
@@ -94,19 +102,36 @@ def closures(con, start, end, kind="claimed"):
                    AND closed >= created AND closed >= ? AND closed < ?""" % ("=" if kind == "claimed" else "<>"), [start, end])
 
 
-def outcomes(con):
-    """One row per closure: y is 1 when proven, z is the share of its recent neighbours that were (null without one)."""
+def left_out(con, start, end):
+    """Closings with the same wording that the count does not use: duplicates of another complaint, and no apartment on file."""
+    bare = lambda t: OTHER_COMPLAINT_NOTE.sub("", t)  # noqa: E731
+    texts = [(t,) for (t,) in con.execute("SELECT t FROM kinds").fetchall() if OTHER_COMPLAINT.search(t) and kind_of(bare(t)) == "claimed"]
+    con.execute("CREATE OR REPLACE TABLE twice (t VARCHAR)")
+    if texts:
+        con.executemany("INSERT INTO twice VALUES (?)", texts)
+    inside = "closed >= created AND closed >= ? AND closed < ?"
+    dup = con.execute("SELECT count(*) FROM p0 WHERE words IN (SELECT t FROM twice) AND " + inside, [start, end]).fetchone()[0]
+    none = con.execute("""SELECT count(*) FROM p0 JOIN kinds ON t = words WHERE kind = 'claimed' AND NOT dup
+                          AND (b IS NULL OR apt IN ('', 'BLDG', 'BUILDING')) AND """ + inside, [start, end]).fetchone()[0]
+    return {"duplicates": dup, "no_apartment": none}
+
+
+def outcomes(con, near=None):
+    """One row per closure: y is 1 when proven, z is the share of its recent neighbours that were (null without one).
+    near: only neighbours who complained within this many hours of the closed complaint, not any in the 30 days before."""
+    recent = ("abs(date_diff('second', m.created, c.created)) <= %d" % (near * 3600) if near
+              else "m.created > c.closed - INTERVAL %d DAY" % NEIGHBOUR_DAYS)
     con.execute("""CREATE OR REPLACE TABLE o AS
         WITH y AS (SELECT DISTINCT c.k FROM c JOIN hit h ON h.b = c.b AND h.apt = c.apt
                    AND h.created2 > c.closed AND h.created2 <= c.closed + INTERVAL %d DAY),
         n AS (SELECT DISTINCT c.k, m.apt FROM c JOIN x m ON m.b = c.b AND m.apt <> c.apt
-              AND m.created > c.closed - INTERVAL %d DAY AND m.created <= c.closed),
+              AND %s AND m.created <= c.closed),
         nh AS (SELECT DISTINCT n.k, n.apt FROM n JOIN c ON c.k = n.k JOIN hit h ON h.b = c.b AND h.apt = n.apt
                AND h.created2 > c.closed AND h.created2 <= c.closed + INTERVAL %d DAY),
         s AS (SELECT n.k, count(*) AS neighbours, count(nh.apt) AS neighbours_hit FROM n LEFT JOIN nh USING (k, apt) GROUP BY 1)
         SELECT c.*, (y.k IS NOT NULL)::INT AS y, coalesce(neighbours, 0) AS neighbours,
                coalesce(neighbours_hit, 0) AS neighbours_hit, neighbours_hit / neighbours AS z
-        FROM c LEFT JOIN y USING (k) LEFT JOIN s USING (k)""" % (DAYS, NEIGHBOUR_DAYS, DAYS))
+        FROM c LEFT JOIN y USING (k) LEFT JOIN s USING (k)""" % (DAYS, recent, DAYS))
 
 
 def neighbour_test(con, seed=311):
@@ -156,6 +181,28 @@ def test(con, start, end):
     return t
 
 
+def timing(con, windows):
+    """The neighbour test with neighbours who complained at the same time, for closings that claimed a fix and for those that did not."""
+    keep = ("compared", "same_apartment_pct", "neighbour_pct", "ratio", "ratio_95", "difference_points", "difference_95")
+    out = {"hours": NEAR_HOURS}
+    for name, (start, end) in windows.items():
+        got = {"closed_from": start.date().isoformat(), "closed_to": end.date().isoformat()}
+        for label, kind, near in (("told_fixed", "claimed", NEAR_HOURS), ("told_fixed_48_hours", "claimed", 2 * NEAR_HOURS),
+                                  ("claimed_nothing", "other", NEAR_HOURS), ("claimed_nothing_30_days", "other", None)):
+            closures(con, start, end, kind)
+            outcomes(con, near)
+            t = neighbour_test(con)
+            got[label] = {k: t[k] for k in keep if k in t}
+        # How old the complaints were at the close, in days: the apartment's own, and the latest one of each neighbour in the 30 days.
+        closures(con, start, end)
+        got["days_before_close"] = dict(zip(("own", "neighbours"), con.execute("""SELECT round(median(own), 1), round(median(theirs), 1) FROM (
+            SELECT date_diff('minute', any_value(c.created), any_value(c.closed)) / 1440.0 AS own, date_diff('minute', max(m.created), any_value(c.closed)) / 1440.0 AS theirs
+            FROM c JOIN x m ON m.b = c.b AND m.apt <> c.apt AND m.created > c.closed - INTERVAL %d DAY AND m.created <= c.closed
+            GROUP BY c.k, m.apt)""" % NEIGHBOUR_DAYS).fetchone()))
+        out[name] = got
+    return out
+
+
 def tidy(words):
     """The violation's own words, without where in the apartment it was, so no apartment number is printed."""
     t = " ".join((words or "").split())
@@ -163,17 +210,21 @@ def tidy(words):
     return re.split(r"\s+(?:IN THE|LOCATED AT|FOR THE (?:APARTMENT|FIXTURES)|AT ALL|AT APT)\b", t, maxsplit=1, flags=re.I)[0].strip(" .:,")
 
 
-def page(con, start, end, last, tested, facts):
+def page(con, start, end, last, tested, facts, timed=None):
     """What the page loads: every building with a claimed closure, and the proven cases in full."""
     closures(con, start, end)
     outcomes(con)
     con.execute("""CREATE OR REPLACE TABLE again AS SELECT DISTINCT c.k FROM c JOIN x ON x.b = c.b AND x.apt = c.apt
                    AND x.created > c.closed AND x.created <= c.closed + INTERVAL %d DAY""" % DAYS)
-    rows = con.execute("""SELECT b, mode(address ORDER BY address), mode(borough ORDER BY borough), mode(zip ORDER BY zip), count(*), count(again.k), sum(y)
-                          FROM o LEFT JOIN again USING (k) GROUP BY b ORDER BY 2, 4, b""").fetchall()
+    # Every heat or hot water violation at the building in the same months, so an address with no case is never told all is well.
+    con.execute("""CREATE OR REPLACE TABLE wrote AS SELECT b, count(DISTINCT vid) AS n FROM v
+                   WHERE day >= CAST(? AS DATE) AND day < CAST(? AS DATE) GROUP BY b""", [start, end])
+    rows = con.execute("""SELECT b, mode(address ORDER BY address), mode(borough ORDER BY borough), mode(zip ORDER BY zip), count(*), count(again.k), sum(y),
+                          coalesce(any_value(wrote.n), 0)
+                          FROM o LEFT JOIN again USING (k) LEFT JOIN wrote USING (b) GROUP BY b ORDER BY 2, 4, b""").fetchall()
     place = {b: i for i, (b, *_) in enumerate(rows)}
     cases = con.execute("""SELECT o.b, o.uk, o.created, o.closed, o.words, h.uk2, h.created2, h.closed2, h.vid, h.vday, h.class,
-            h.vwords, o.neighbours, o.neighbours_hit, o.whole
+            h.vwords, o.neighbours, o.neighbours_hit, o.whole, o.apt
         FROM o JOIN hit h ON h.b = o.b AND h.apt = o.apt AND h.created2 > o.closed AND h.created2 <= o.closed + INTERVAL %d DAY
         QUALIFY row_number() OVER (PARTITION BY o.k ORDER BY h.created2) = 1 ORDER BY o.b, o.closed, o.k""" % DAYS).fetchall()
     said = sorted({c[4] for c in cases})
@@ -186,16 +237,20 @@ def page(con, start, end, last, tested, facts):
         "window": {"from": start.date().isoformat(), "to": end.date().isoformat(), "by": "close date", "read_to": iso(last)},
         "days": DAYS,
         "totals": {"closures": sum(r[4] for r in rows), "again": sum(r[5] for r in rows), "proven": len(cases),
-                   "proven_filed_for_whole_building": sum(bool(c[14]) for c in cases), "buildings": len(rows), "buildings_proven": sum(r[6] > 0 for r in rows)},
+                   "proven_filed_for_whole_building": sum(bool(c[14]) for c in cases), "buildings": len(rows), "buildings_proven": sum(r[6] > 0 for r in rows),
+                   # One violation can follow several closings, and one apartment can have several.
+                   "violations": len({c[8] for c in cases}), "apartments": len({(c[0], c[15]) for c in cases}),
+                   "no_case_but_violations": sum(r[6] == 0 and r[7] > 0 for r in rows), "left_out": left_out(con, start, end)},
         "test": tested,
+        "timing": timed,
         # The same outcome after closures that claimed neither a fix nor "no violation" (no access, violation issued).
         "no_claim": dict(zip(("closures", "proven", "pct"), no_claim)),
         # The first rule, for the note that says why a plain repeat is not proof.
         "repeats": facts and {"window": facts["window"]["from"] + " to " + facts["window"]["to"],
                               "claimed_pct": facts["came_back"]["rate_pct"],
                               "claimed_nothing_pct": facts["came_back"]["closures_that_claimed_nothing"]["rate_pct"]},
-        # address, borough, ZIP, closures, reported again by the same apartment, proven
-        "buildings": [[r[1], (r[2] or "").title(), r[3], r[4], r[5], int(r[6])] for r in rows],
+        # address, borough, ZIP, closures, reported again by the same apartment, proven, heat or hot water violations of any kind of case
+        "buildings": [[r[1], (r[2] or "").title(), r[3], r[4], r[5], int(r[6]), r[7]] for r in rows],
         "said": said,
         "cases": [{"at": place[c[0]], "first": c[1], "made": iso(c[2]), "closed": iso(c[3]), "said": said.index(c[4]), "second": c[5],
                    "made2": iso(c[6]), "violation": c[8], "seen": iso(c[9]), "class": c[10], "wrote": tidy(c[11]),
@@ -205,11 +260,12 @@ def page(con, start, end, last, tested, facts):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("what", choices=["test", "page"])
+    p.add_argument("what", choices=["test", "timing", "page"])
     p.add_argument("--raw", required=True)
     p.add_argument("--from", dest="start", required=True, help="first day a complaint was closed")
     p.add_argument("--to", dest="end", required=True, help="day after the last day")
-    p.add_argument("--test", help="page: the saved test result to show")
+    p.add_argument("--test", help="page: the saved test result to show. timing: the same, for its window")
+    p.add_argument("--timing", help="page: docs/timing.json, the fairer comparison")
     p.add_argument("--facts", help="page: docs/facts.json, for the first rule's two rates")
     p.add_argument("--out", help="test: a file to save the result in. page: the page's data folder")
     a = p.parse_args()
@@ -223,10 +279,20 @@ def main():
         if a.out:
             json.dump(got, open(a.out, "w"), indent=1)
         return
+    tested = json.load(open(a.test)) if a.test else None
+    if a.what == "timing":
+        windows = {"all": (start, end)}
+        if tested:
+            windows["test_month"] = tuple(datetime.fromisoformat(tested[k]) for k in ("closed_from", "closed_to"))
+        got = timing(con, windows)
+        print(json.dumps(got, indent=1))
+        if a.out:
+            json.dump(got, open(a.out, "w"), indent=1)
+        return
     if not a.out:
         stop("page needs --out")
-    data = page(con, start, end, last, json.load(open(a.test)) if a.test else None,
-                json.load(open(a.facts)) if a.facts else None)
+    data = page(con, start, end, last, tested, json.load(open(a.facts)) if a.facts else None,
+                json.load(open(a.timing)) if a.timing else None)
     os.makedirs(a.out, exist_ok=True)
     path = os.path.join(a.out, "heat.json")
     json.dump(data, open(path, "w"), separators=(",", ":"))
@@ -235,6 +301,9 @@ def main():
           % (t["closures"], t["buildings"], t["again"], DAYS, t["proven"], t["buildings_proven"]))
     print("%d of the %d proven began as a complaint filed for the entire building, from a named apartment."
           % (t["proven_filed_for_whole_building"], t["proven"]))
+    print("The %d are %d violations in %d apartments. %d buildings have no such case and do have a heat or hot water violation."
+          % (t["proven"], t["violations"], t["apartments"], t["no_case_but_violations"]))
+    print("Left out, with the same closing words: %(duplicates)d marked as duplicates, %(no_apartment)d with no apartment." % t["left_out"])
     print("Wrote %s (%d KB)" % (path, os.path.getsize(path) // 1024))
 
 
