@@ -53,7 +53,10 @@ export default function Page() {
   const [note, setNote] = useState('');
   const [shown, setShown] = useState<{ address: string; chains: Chain[] } | null>(null);
   const [flight, setFlight] = useState(0);
+  const [pending, setPending] = useState<string | null>(null);
   const results = useRef<HTMLElement>(null);
+  // The box keeps its own text, so words typed before the page's script has loaded are not wiped.
+  const box = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     load<ZipFile>(`/data/zip/${ZIP}.json`)
@@ -61,7 +64,18 @@ export default function Page() {
       .catch(() => setLoadState('failed'));
     // The survey is a second file. If it does not load, the chains still show and the bar is hidden.
     load<Survey>('/data/survey.json').then(setSurvey).catch(() => setSurvey(null));
+    // Pick up an address sent by the plain form (?q=), or typed before the script was ready.
+    const sent = new URLSearchParams(window.location.search).get('q');
+    if (sent && box.current) { box.current.value = sent; setTyped(sent); setPending(sent); }
+    else if (box.current?.value) { setTyped(box.current.value); setOpen(true); }
   }, []);
+
+  // A search made while the records were still loading runs as soon as they arrive.
+  useEffect(() => {
+    if (pending == null || loadState === 'loading') return;
+    setPending(null);
+    go(pending);
+  }, [pending, loadState]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const addresses = useMemo(
     () => Array.from(new Set((data?.chains || []).map((c) => c.address).filter((a): a is string => !!a))),
@@ -81,6 +95,7 @@ export default function Page() {
   function show(address: string) {
     const chains = (data?.chains || []).filter((c) => c.address && sameAddress(c.address, address));
     setTyped(address);
+    if (box.current) box.current.value = address;
     setOpen(false);
     setNote('');
     setShown({ address, chains });
@@ -91,7 +106,7 @@ export default function Page() {
   function go(text: string) {
     setOpen(false);
     if (!text.trim()) { setShown(null); setNote('Type a street address first, like 1955 Grand Concourse.'); return; }
-    if (loadState === 'loading') { setNote('The records are still loading. Try again in a few seconds.'); return; }
+    if (loadState === 'loading') { setNote('Loading the records.'); setPending(text); return; }
     if (loadState === 'failed' || !data) { setShown(null); setNote('The records could not be loaded. Check your connection and try again.'); return; }
     const fits = suggest(addresses, text);
     if (fits.length && (fits.length === 1 || sameAddress(fits[0], text))) { show(fits[0]); return; }
@@ -111,15 +126,16 @@ export default function Page() {
         <div className="top">
           <h1>311 complaints that flew back to your building</h1>
           <p className="line">Public 311 records, checked for reports that were closed and then filed again.</p>
-          <form className="ask" onSubmit={(e) => { e.preventDefault(); go(typed); }}>
+          <form className="ask" action="/" method="get" onSubmit={(e) => { e.preventDefault(); go(box.current?.value ?? typed); }}>
             <div className="field">
               <input
                 type="text"
+                name="q"
+                ref={box}
                 aria-label="Street address in the Bronx"
                 placeholder="Type a Bronx address"
                 autoComplete="off"
-                value={typed}
-                onChange={(e) => { setTyped(e.target.value); setOpen(true); }}
+                onChange={(e) => { setTyped(e.target.value); setOpen(true); setNote(''); }}
               />
               {options.length > 0 && (
                 <ul className="list" role="listbox" aria-label="Addresses that fit">
