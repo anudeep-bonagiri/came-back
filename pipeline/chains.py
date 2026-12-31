@@ -98,6 +98,7 @@ def find_chains(rows, start, end):
             chains.append({
                 "bbl": bbl,
                 "address": " ".join((first.get("incident_address") or "").split()) or None,
+                "borough": first.get("borough"),
                 "matched_by": first["matched_by"],
                 "agency": first.get("agency"),
                 "complaint_type": complaint_type,
@@ -105,5 +106,6 @@ def find_chains(rows, start, end):
                 "first_gap_hours": round((steps[1]["created"] - first["closed"]).total_seconds() / 3600, 1),
                 "steps": [step(r) for r in steps],
             })
-    chains.sort(key=lambda c: (not c["headline"], -len(c["steps"]), c["steps"][0]["created_date"]))
+    # The request number settles ties, so the same rows give the same file whatever order they came in.
+    chains.sort(key=lambda c: (not c["headline"], -len(c["steps"]), c["steps"][0]["created_date"], c["steps"][0]["unique_key"]))
     return chains

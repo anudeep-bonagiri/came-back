@@ -27,7 +27,7 @@ from closing import CLAIMED  # noqa: E402
 DATASET = "erm2-nwe9"
 URL = "https://data.cityofnewyork.us/resource/%s.json" % DATASET
 FIELDS = ("unique_key,created_date,closed_date,agency,complaint_type,descriptor,bbl,"
-          "incident_address,incident_zip,status,resolution_description")
+          "incident_address,incident_zip,borough,status,resolution_description")
 PAGE = 50000
 # A report can close late and come back up to 30 days after that, so read past the window.
 FOLLOW_DAYS = 60
@@ -125,47 +125,37 @@ def count(rows, start, end):
         by_agency = [
             {"agency": a, "claimed_closures": n, "came_back": b, "came_back_pct": round(100.0 * b / n, 1)}
             for a, n, b in con.execute(
-                "SELECT agency, count(*), count(back_at) FROM c WHERE headline GROUP BY 1 ORDER BY 2 DESC").fetchall()]
+                "SELECT agency, count(*), count(back_at) FROM c WHERE headline GROUP BY 1 ORDER BY 2 DESC, 1").fetchall()]
+        by_group = dict(sorted(by_group.items()))
         return {"all": one("true"), "headline": one("headline"), "headline_by_agency": by_agency,
                 "closures_by_group": by_group}
     finally:
         os.unlink(path)
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("--zip", required=True)
-    p.add_argument("--from", dest="start", required=True, help="first day, YYYY-MM-DD")
-    p.add_argument("--to", dest="end", required=True, help="day after the last day, YYYY-MM-DD")
-    p.add_argument("--out", required=True)
-    a = p.parse_args()
-    if not (a.zip.isdigit() and len(a.zip) == 5):
-        stop("--zip must be five digits, got %r" % a.zip)
+def day(text):
     try:
-        start, end = datetime.fromisoformat(a.start), datetime.fromisoformat(a.end)
+        return datetime.fromisoformat(text)
     except ValueError:
         stop("--from and --to must be dates like 2026-10-01")
-    if end <= start:
-        stop("--to must be after --from")
-    now = datetime.now().replace(microsecond=0)
-    read_to = min(end + timedelta(days=FOLLOW_DAYS), now)
 
-    rows = prepare(fetch(a.zip, start, read_to))
+
+def build(zip_code, start, end, now, read=fetch):
+    """One ZIP, from the city's rows to the finished file. Returns the file and how each closing text was sorted."""
+    read_to = min(end + timedelta(days=FOLLOW_DAYS), now)
+    rows = prepare(read(zip_code, start, read_to))
     window = [r for r in rows if r["closed"] and start <= r["created"] < end]
     if not window:
-        stop("no closed 311 rows for ZIP %s from %s to %s. Nothing was written." % (a.zip, a.start, a.end))
-    chains = find_chains(rows, start, end)
-
+        stop("no closed 311 rows for ZIP %s from %s to %s. Nothing was written." % (zip_code, start.date(), end.date()))
     texts = {}
     for r in window:
         t = " ".join((r.get("resolution_description") or "").split())
         texts.setdefault(t, {"text": t, "group": r["group"], "rows": 0})["rows"] += 1
-
-    data = {
-        "zip": a.zip,
+    return {
+        "zip": zip_code,
         "source": "NYC Open Data, 311 Service Requests (erm2-nwe9)",
         "pulled_at": now.isoformat(),
-        "window": {"from": a.start, "to": a.end, "later_reports_read_to": read_to.isoformat(),
+        "window": {"from": start.date().isoformat(), "to": end.date().isoformat(), "later_reports_read_to": read_to.isoformat(),
                    # False when the 30 days after the window have not all passed yet.
                    "complete": end + timedelta(days=30) <= now},
         "rule": "Closed as %s, then reported again at the same address, on the same lot, for the same problem type "
@@ -177,16 +167,36 @@ def main():
             "unmatched": sum(r["matched_by"] is None for r in window),
         },
         "counts": count(rows, start, end),
-        "chains": chains,
-    }
+        "chains": find_chains(rows, start, end),
+    }, texts
+
+
+def save_texts(out, texts):
+    with open(os.path.join(out, "closing_texts.json"), "w") as f:
+        json.dump(sorted(texts.values(), key=lambda t: (-t["rows"], t["text"])), f, indent=1)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("--zip", required=True)
+    p.add_argument("--from", dest="start", required=True, help="first day, YYYY-MM-DD")
+    p.add_argument("--to", dest="end", required=True, help="day after the last day, YYYY-MM-DD")
+    p.add_argument("--out", required=True)
+    a = p.parse_args()
+    if not (a.zip.isdigit() and len(a.zip) == 5):
+        stop("--zip must be five digits, got %r" % a.zip)
+    start, end = day(a.start), day(a.end)
+    if end <= start:
+        stop("--to must be after --from")
+
+    data, texts = build(a.zip, start, end, datetime.now().replace(microsecond=0))
     os.makedirs(os.path.join(a.out, "zip"), exist_ok=True)
     path = os.path.join(a.out, "zip", a.zip + ".json")
     with open(path, "w") as f:
         json.dump(data, f, indent=1)
-    with open(os.path.join(a.out, "closing_texts.json"), "w") as f:
-        json.dump(sorted(texts.values(), key=lambda t: -t["rows"]), f, indent=1)
+    save_texts(a.out, texts)
 
-    cov, head = data["coverage"], data["counts"]["headline"]
+    chains, cov, head = data["chains"], data["coverage"], data["counts"]["headline"]
     print("%d closed rows in %s, %s to %s. %d by lot number, %d by address, %d with neither."
           % (cov["rows"], a.zip, a.start, a.end, cov["with_bbl"], cov["by_address"], cov["unmatched"]))
     print("%d chains (%d in the headline, without noise and parking)."

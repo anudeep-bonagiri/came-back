@@ -38,7 +38,7 @@ What the rule does not say:
 - It covers heat and hot water only. On mold, leaks, pests and repairs a neighbor was written up 0.72 to 0.85 times as often as the apartment itself, so those are not shown this way.
 - Complaints filed for a whole building name no apartment, so they are left out.
 
-## Plain repeats, one ZIP
+## Plain repeats
 
 This was the first rule. It is background on the page now, because it does not pass the busy building test: over 12 months, closures that said fixed or did not observe came back 28.78% of the time, and closures that claimed nothing came back 33.06%. At the same building, for the same problem type, closed in the same month, it was 61.37% against 62.21%.
 
@@ -53,6 +53,7 @@ How it works:
 
 - `pipeline/closing.py` sorts each closing text into one of seven plain groups with a short list of rules. Only "says fixed" and "did not observe" can start a chain. A wording no rule knows goes to "other".
 - `pipeline/chains.py` matches reports by the city's lot number (BBL). Where the lot number is empty it falls back to the address plus ZIP. The output states how many rows matched each way.
+- A stalled or dropped connection is tried again, three times in all, 20 seconds each.
 - `pipeline/run.py` pulls the rows, builds the chains, and recounts the come-back share with a DuckDB self-join as a second count.
 - Noise, illegal parking and blocked driveway reports are kept but marked as not in the headline. They are new events, not unfinished repairs.
 - Each step keeps the agency's own closing words and the minutes from report to close. Closes under 10 minutes are flagged.
@@ -65,24 +66,24 @@ The run also writes `data/closing_texts.json`: every distinct closing text it sa
 
 - If the city closed a heat complaint there and its inspector then found it, each case shows both reports, the agency's own closing words, the inspector's date, the violation's own words, and links to the city records. A box beside it says if other apartments in the building were written up in the same 7 days. The apartment number is not printed. The city's violation record, which is public, does show it.
 - If not, the page says so, and says how many came back without a violation.
-- For ZIP 10453 it also lists plain repeats of any problem in October 2026, marked as not proof.
+- For any address in the Bronx it also lists plain repeats of any problem in October 2026, marked as not proof: 8,025 chains at 4,115 addresses in 25 ZIP codes. In the other boroughs it says, next to the result, that these are not loaded.
 
 Beside each chain is a survey bar. It comes from the city's 311 Customer Satisfaction Survey (NYC Open Data, dataset 5ijn-vbdv). For the chain's agency and problem type, it is the share of all survey answers, across the city, whose dissatisfaction reason starts with "The Agency did not correct the issue". The survey has no link to a single request or building, so the bar is about that kind of report, not about that address. Groups with fewer than 30 answers show no bar.
 
 To run the page:
 
 ```sh
-.venv/bin/python pipeline/run.py --zip 10453 --from 2026-10-01 --to 2026-11-01 --out web/public/data
+.venv/bin/python pipeline/bronx.py --from 2026-10-01 --to 2026-11-01 --out web/public/data
 .venv/bin/python pipeline/survey.py --out web/public/data
 cd web && npm install && npm run build && npm start
 ```
 
-Then open http://localhost:3000. Needs Node 22.6 or newer. The two data files from the last run are in the repo, so the page also works without the first two lines.
+Then open http://localhost:3000. Needs Node 22.6 or newer. The data files from the last run are in the repo, so the page also works without the first two lines. `pipeline/bronx.py` is the one-ZIP run for all 25 Bronx ZIP codes. With `--raw data/raw` it reads the months that `scripts/facts.sh` saved instead of the live service. Both gave the same 8,025 chains on 2026-12-31.
 
 What the page does not do yet:
 
-- Plain repeats are loaded for ZIP 10453 only, for reports filed from 2026-10-01 to 2026-11-01.
-- The address search knows the 22,513 buildings with a closed heat complaint, plus the ZIP 10453 list. It does not look up other addresses with a geocoder, and says none is on file.
+- Plain repeats are loaded for the Bronx only, for reports filed from 2026-10-01 to 2026-11-01.
+- The address search knows the 22,513 buildings with a closed heat complaint, plus the 4,115 Bronx addresses with a plain repeat. It does not look up other addresses with a geocoder, and says none is on file.
 - There is no map.
 - The agency's words are shown as the city has them, with one repair: a degree sign that the city's file stores encoded twice is shown as a degree sign. Some city records stop in the middle of a word. The page says so where that happens.
 
@@ -117,5 +118,5 @@ What these numbers do not say:
 ## What is not built yet
 
 - The page is not deployed. It runs on your own machine.
-- Plain repeats still show one ZIP and one month.
+- Plain repeats show one borough and one month.
 - A read of the 100 chains by a person.

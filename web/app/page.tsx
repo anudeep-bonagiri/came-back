@@ -9,8 +9,6 @@ import type { LedgeHandle } from './ledge';
 import { Building, Worst } from './proven';
 import type { Heat } from './proven';
 
-const ZIP = '10453';
-
 type Step = {
   unique_key: string;
   created_date: string;
@@ -31,13 +29,15 @@ type Chain = {
   steps: Step[];
 };
 type Count = { claimed_closures: number; came_back: number; came_back_pct: number };
-type ZipFile = {
-  zip: string;
+// The whole Bronx in one small file: the totals, and which address has chains. The chains sit in one file per ZIP.
+type Repeats = {
   window: { from: string; to: string };
+  zips: string[];
   coverage: { rows: number; with_bbl: number; by_address: number; unmatched: number };
   counts: { headline: Count; headline_by_agency: (Count & { agency: string })[] };
-  chains: Chain[];
+  places: [address: string, borough: string, zip: string, chains: number][];
 };
+type Place = { label: string; zip: string; rows: number[]; chains: number };
 type SurveyGroup = { agency: string; complaint_type: string; answers: number; not_corrected: number; not_corrected_pct: number };
 type Survey = { years: { from: string; to: string }; groups: SurveyGroup[] };
 
@@ -84,13 +84,16 @@ async function load<T>(path: string): Promise<T> {
 
 export default function Page() {
   const [heat, setHeat] = useState<Heat | null>(null);
-  const [data, setData] = useState<ZipFile | null>(null);
+  const [data, setData] = useState<Repeats | null>(null);
   const [survey, setSurvey] = useState<Survey | null>(null);
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [typed, setTyped] = useState('');
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
-  const [shown, setShown] = useState<{ address: string; rows: number[]; chains: Chain[] } | null>(null);
+  const [shown, setShown] = useState<Place | null>(null);
+  // The chains at the address on screen: a list, or on their way, or not to be had.
+  const [chains, setChains] = useState<Chain[] | 'loading' | 'failed'>([]);
+  const asked = useRef('');
   const said = useRef<HTMLParagraphElement>(null);
   const [room, setRoom] = useState(0);
   const [round, setRound] = useState(0);
@@ -104,9 +107,9 @@ export default function Page() {
   const box = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    // The whole city's heat complaints are the page. The repeats in one ZIP and the survey are extra: without
+    // The whole city's heat complaints are the page. The repeats in the Bronx and the survey are extra: without
     // them the page still answers.
-    Promise.all([load<Heat>('/data/heat.json'), load<ZipFile>(`/data/zip/${ZIP}.json`).catch(() => null)])
+    Promise.all([load<Heat>('/data/heat.json'), load<Repeats>('/data/repeats.json').catch(() => null)])
       .then(([h, z]) => { setHeat(h); setData(z); setLoadState('ready'); })
       .catch(() => setLoadState('failed'));
     // The survey is a second file. If it does not load, the chains still show and the bar is hidden.
@@ -130,14 +133,14 @@ export default function Page() {
 
   // Every building the page can answer for, under one name: "35 EAST 176 STREET, Bronx 10453".
   const places = useMemo(() => {
-    const byKey = new Map<string, { label: string; rows: number[]; chains: Chain[] }>();
+    const byKey = new Map<string, Place>();
     const at = (address: string, borough: string, zip: string) => {
       const key = `${normalize(address)}|${zip}`;
-      if (!byKey.has(key)) byKey.set(key, { label: `${address}, ${borough} ${zip}`, rows: [], chains: [] });
+      if (!byKey.has(key)) byKey.set(key, { label: `${address}, ${borough} ${zip}`, zip, rows: [], chains: 0 });
       return byKey.get(key)!;
     };
     heat?.buildings.forEach((b, i) => at(b[0], b[1], b[2]).rows.push(i));
-    if (heat) data?.chains.forEach((c) => { if (c.address) at(c.address, 'Bronx', ZIP).chains.push(c); });
+    if (heat) data?.places.forEach(([address, borough, zip, n]) => { at(address, borough, zip).chains += n; });
     return new Map(Array.from(byKey.values(), (p) => [p.label, p]));
   }, [heat, data]);
   const addresses = useMemo(() => Array.from(places.keys()), [places]);
@@ -154,7 +157,8 @@ export default function Page() {
     if (box.current) box.current.value = address;
     setOpen(false);
     setNote('');
-    setShown({ address, rows: place.rows, chains: place.chains });
+    setShown(place);
+    fetchChains(place);
     setRound((n) => n + 1);
     setLeft(null);
     setShoos(0);
@@ -163,6 +167,17 @@ export default function Page() {
     window.clearTimeout(scroll.current);
     scroll.current = window.setTimeout(
       () => results.current?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }), calm ? 50 : 2600);
+  }
+
+  // One ZIP's chains, fetched when an address in it is opened. The browser keeps the file for the next one.
+  function fetchChains(place: Place) {
+    asked.current = place.label;
+    if (!place.chains) { setChains([]); return; }
+    setChains('loading');
+    load<{ chains: Chain[] }>(`/data/zip/${place.zip}.json`)
+      .then((f) => f.chains.filter((c) => c.address && normalize(c.address) === normalize(place.label)))
+      .catch(() => 'failed' as const)
+      .then((got) => { if (asked.current === place.label) setChains(got); });
   }
 
   function shoo(x?: number) {
@@ -196,18 +211,20 @@ export default function Page() {
     setShown(null);
     if (fits.length) { setOpen(true); setNote(fits.length === 1 ? 'Is it this one? Pick it from the list.' : 'More than one address fits. Pick one from the list.'); return; }
     setNote(`No apartment at "${text.trim()}" has a heat or hot water complaint that was closed as fixed or "no violation" `
-      + `between ${heat.window.from} and ${heat.window.to}. Offices, shops and most small houses have none.`);
+      + `between ${heat.window.from} and ${heat.window.to}. Offices, shops and most small houses have none. `
+      + (data ? `If it is in the Bronx, nothing else there was closed and filed again in ${windowWords(data.window)} either.` : ''));
   }
 
   // At one address: a pigeon for each complaint the same apartment filed again, banded when an inspector proved it.
+  // An address with no heat complaint on file gets a pigeon for each repeat of another problem, none of them banded.
   const sum = (k: 3 | 4 | 5) => (shown && heat ? shown.rows.reduce((n, i) => n + heat.buildings[i][k], 0) : 0);
   const [closures, again, proven] = [sum(3), sum(4), sum(5)];
   const flock = useMemo(
-    () => (!room || !heat ? [] : shown ? Array.from({ length: Math.max(again, proven) }, (_, i) => i < proven).slice(0, room) : cityFlock(heat.totals)),
+    () => (!room || !heat ? [] : shown ? Array.from({ length: shown.rows.length ? Math.max(again, proven) : shown.chains }, (_, i) => i < proven).slice(0, room) : cityFlock(heat.totals)),
     [room, shown, heat], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const banded = flock.filter(Boolean).length;
-  const flockKey = `${shown ? shown.address : 'city'}:${flock.length}:${round}`;
+  const flockKey = `${shown ? shown.label : 'city'}:${flock.length}:${round}`;
   const when = data ? windowWords(data.window) : '';
   const rate = heat ? rateFor(heat.totals.again) : 0;
   const canShoo = flock.length > 0 && (left == null || left > 0);
@@ -244,7 +261,13 @@ export default function Page() {
                     </p>
                   </>
                 )}
-                {shown && heat && (
+                {shown && heat && !closures && (
+                  <>
+                    <p><b className="count">No heat case</b> on file for an apartment here. <a href="#chains">See the repeats</a></p>
+                    <p className="key">Each pigeon is a report that was closed and filed again.</p>
+                  </>
+                )}
+                {shown && heat && closures > 0 && (
                   <>
                     <p>
                       <b className="count">{num(proven)} of {num(closures)}</b>{' '}
@@ -305,18 +328,34 @@ export default function Page() {
       </section>
       {shown && (
         <section className="results" id="chains" ref={results}>
-          <h2>{shown.address}</h2>
+          <h2>{shown.label}</h2>
           {heat && shown.rows.length > 0 && <Building heat={heat} rows={shown.rows} />}
-          {shown.chains.length > 0 && data && (
-            <div className="repeats">
-              <h3>All repeats, {when}: not proof</h3>
-              <p>
-                {num(shown.chains.length)} 311 {shown.chains.length === 1 ? 'report was' : 'reports were'} closed here and filed again within 30 days,
-                any problem. The 311 records do not say which apartment, so a busy building gets a long list even when nothing was closed wrongly.
-              </p>
-            </div>
-          )}
-          {shown.chains.map((c) => {
+          <div className="repeats" data-testid="repeats">
+            {!data ? <><h3>Repeats of any problem</h3><p>The list could not be loaded, so none are shown here. Reload the page to try again.</p></>
+              : !data.zips.includes(shown.zip) ? (
+                <>
+                  <h3>Repeats of other problems are not loaded here</h3>
+                  <p>
+                    This page lists them, with the city&rsquo;s survey beside each, for the Bronx only ({when}). For ZIP {shown.zip} it has heat and hot
+                    water complaints and nothing else, so this is not a sign that nothing else came back.
+                  </p>
+                </>
+              ) : !shown.chains ? (
+                <><h3>No other repeats, {when}</h3><p>No 311 report of any problem at this address was closed as fixed or not seen in {when} and filed again within 30 days.</p></>
+              ) : (
+                <>
+                  <h3>All repeats, {when}: not proof</h3>
+                  <p>
+                    {shown.chains === 1 ? 'Once' : `${num(shown.chains)} times`}, a report of any problem was closed here and filed again within 30 days. The 311 records do not say which apartment, so a busy building gets a long list even when nothing was closed wrongly.
+                  </p>
+                  {chains === 'loading' && <p role="status">Reading them now.</p>}
+                  {chains === 'failed' && (
+                    <p role="status">They could not be loaded. <button type="button" className="plain" onClick={() => fetchChains(shown)}>Try again</button></p>
+                  )}
+                </>
+              )}
+          </div>
+          {Array.isArray(chains) && chains.map((c) => {
             const s = surveyFor(c);
             return (
               <article className="chain" data-testid="chain" key={c.steps[0].unique_key}>
@@ -432,7 +471,7 @@ export default function Page() {
           </details>
           {data && (
           <details id="agencies">
-            <summary>Plain repeats in ZIP {data.zip} by agency, {when}</summary>
+            <summary>Plain repeats in the Bronx by agency, {when}</summary>
             <p>These shares mostly show how busy an address is. They do not show that a closure was wrong.</p>
             <table>
               <thead><tr><th scope="col">Agency</th><th scope="col">Closed as fixed or not seen</th><th scope="col">Reported again</th><th scope="col">Share</th></tr></thead>
@@ -455,7 +494,7 @@ export default function Page() {
               closed from {heat.window.from} up to {heat.window.to}. Complaints filed for a whole building are left out, because they name no apartment.
             </p>
             {data && <p>
-              Plain repeats, any problem: ZIP {data.zip} in the Bronx, reports filed from {data.window.from} up to {data.window.to}. {num(data.coverage.rows)} closed
+              Plain repeats, any problem: the {data.zips.length} ZIP codes of the Bronx, reports filed from {data.window.from} up to {data.window.to}. No other borough. {num(data.coverage.rows)} closed
               reports: {num(data.coverage.with_bbl)} matched by building lot number, {num(data.coverage.by_address)} by address,{' '}
               {num(data.coverage.unmatched)} with neither.
             </p>}

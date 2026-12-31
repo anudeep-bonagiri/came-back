@@ -144,3 +144,12 @@ def test_a_repeat_needs_the_same_address_and_the_same_detail():
     assert pair(descriptor="PESTS") == []
     assert pair(complaint_type="PLUMBING") == []
     assert pair(bbl="2028080052") == []
+
+
+def test_the_same_rows_in_another_order_give_the_same_list():
+    fixed = "The Department of Housing Preservation and Development inspected the following conditions. The condition was corrected."
+    rows = []
+    for n in range(4):  # four buildings, reported and closed at the very same times
+        rows += [row("%d1" % n, "2026-10-02T09:00:00", "2026-10-03T09:00:00", fixed, bbl="202826007%d" % n),
+                 row("%d2" % n, "2026-10-05T09:00:00", "2026-10-06T09:00:00", fixed, bbl="202826007%d" % n)]
+    assert len(chains(rows)) == 4 and chains(rows) == chains(rows[::-1])

@@ -86,3 +86,17 @@ test('on every loaded address: it opens itself, and no shortened number opens an
     });
   }
 });
+
+test('the Bronx list: every address opens itself, points at a file that is there, and that file has its chains', () => {
+  const at = (name: string) => JSON.parse(readFileSync(new URL(`../public/data/${name}`, import.meta.url), 'utf8'));
+  const list = at('repeats.json');
+  assert.equal(list.zips.length, 25);
+  const labels: string[] = list.places.map((p: [string, string, string, number]) => `${p[0]}, ${p[1]} ${p[2]}`);
+  labels.filter((_, i) => i % 20 === 0).forEach((l) => assert.equal(pick(labels, l), l, l));
+  for (const zip of list.zips) {
+    const got = new Map<string, number>();
+    for (const c of at(`zip/${zip}.json`).chains) if (c.address) got.set(c.address, (got.get(c.address) ?? 0) + 1);
+    const said = list.places.filter((p: [string, string, string, number]) => p[2] === zip);
+    assert.equal(said.reduce((n: number, p: [string, string, string, number]) => n + p[3], 0), [...got.values()].reduce((a, b) => a + b, 0), zip);
+  }
+});
