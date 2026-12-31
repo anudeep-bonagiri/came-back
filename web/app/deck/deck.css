@@ -1,0 +1,117 @@
+/* The deck, in the Roof Ledge look: sky #BFD9EA, ink #14222E, roof wall #1F3344, one red band #B02A06, Familjen Grotesk.
+   A fixed 1600 x 900 stage scaled to the window. Build order on each slide comes from --d (one step = 140 ms). */
+.deck { position: fixed; inset: 0; z-index: 1000; background: #0C151D; overflow: hidden; cursor: pointer; user-select: none; }
+.deck .stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 50% 50%; overflow: hidden; }
+.deck .slide { position: absolute; inset: 0; overflow: hidden; font-size: 28px; line-height: 1.3; animation: dk-wipe 0.5s cubic-bezier(0.7, 0, 0.2, 1) both; }
+@keyframes dk-wipe { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+.deck .t-sky { color: var(--ink); background: linear-gradient(#CBE1EF, #BFD9EA 55%, #B3D1E4); }
+.deck .t-wall { color: var(--light); background-color: var(--roof);
+  background-image: linear-gradient(90deg, rgba(20, 34, 46, .45) 2px, transparent 2px), linear-gradient(90deg, rgba(20, 34, 46, .45) 2px, transparent 2px), linear-gradient(rgba(20, 34, 46, .45) 2px, transparent 2px);
+  background-size: 112px 72px, 112px 72px, 100% 36px; background-position: 0 0, 56px 36px, 0 0; }
+.deck .count { position: absolute; right: 40px; bottom: 22px; font-size: 16px; opacity: .7; }
+.deck .progress { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(20, 34, 46, .25); }
+.deck .progress span { display: block; height: 100%; background: var(--accent); transition: width .5s; }
+.deck .cnt { font-variant-numeric: tabular-nums; }
+.deck code { font-family: ui-monospace, Menlo, monospace; font-size: .9em; }
+
+.deck .a { opacity: 0; animation: dk-rise .7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--d, 0) * 140ms + 250ms); }
+@keyframes dk-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+
+.deck .pad { position: absolute; inset: 0; padding: 70px 80px 0; }
+.deck .part { font-size: 24px; font-weight: 700; color: var(--accent); }
+.deck .t-wall .part { color: var(--paper); }
+.deck h1 { font-size: 190px; line-height: .95; letter-spacing: -.04em; max-width: none; }
+.deck h2 { font-size: 58px; line-height: 1.05; letter-spacing: -.02em; margin-top: 14px; max-width: 24em; }
+.deck .foot { position: absolute; left: 80px; right: 80px; bottom: 44px; font-size: 22px; }
+.deck .band { display: inline-block; width: 26px; height: 16px; margin-right: 12px; background: var(--accent); border-radius: 3px; }
+
+.deck .cover { padding-top: 110px; }
+.deck .kicker { font-size: 26px; font-weight: 500; }
+.deck .cover h1 { margin-top: 12px; }
+.deck .sub { font-size: 44px; line-height: 1.15; max-width: 22em; margin-top: 26px; }
+.deck .url { font-size: 34px; font-weight: 700; margin-top: 30px; }
+.deck .url.small { font-size: 26px; font-weight: 500; margin-top: 8px; }
+.deck .cover .kicker:last-of-type { margin-top: 22px; }
+
+/* The ledge. On a slide that shoos, nine fly off and the banded one hops and stays. */
+.deck .flock { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; display: flex; justify-content: center; gap: 22px; align-items: flex-end; padding-bottom: 46px; }
+.deck .flock .bird { width: 86px; height: auto; display: block; }
+.deck .flock .ledge { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; background: linear-gradient(#7FA3BD 0 6px, var(--slate) 6px 18px, var(--ink) 18px); }
+.deck .flock.fly .go { animation: dk-off 1.5s cubic-bezier(.5, 0, .8, .4) both; animation-delay: calc(2.6s + var(--i) * 70ms); }
+.deck .flock.fly .stay { animation: dk-loop 2.2s ease-in-out both; animation-delay: 2.9s; }
+@keyframes dk-off { to { transform: translate(calc((var(--i) - 4.5) * 190px), -900px) rotate(-18deg); opacity: 0; } }
+@keyframes dk-loop { 0%, 100% { transform: none; } 30% { transform: translate(160px, -330px) rotate(-14deg); } 60% { transform: translate(-140px, -260px) rotate(10deg); } }
+.deck .funnel .flock { position: relative; height: 110px; margin-top: 34px; gap: 8px; padding-bottom: 14px; justify-content: flex-start; }
+.deck .funnel .flock .bird { width: 52px; }
+.deck .funnel .flock .ledge { height: 14px; background: var(--ink); }
+
+.deck .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 50px; margin-top: 80px; }
+.deck .stat b { display: block; font-size: 120px; line-height: 1; letter-spacing: -.03em; }
+.deck .stat p { font-size: 32px; margin-top: 16px; }
+.deck .stat small { display: block; font-size: 20px; margin-top: 14px; color: var(--paper); }
+
+.deck .line4 { list-style: none; margin: 46px 0 0; padding: 0; border-left: 6px solid var(--ink); }
+.deck .line4 li { display: grid; grid-template-columns: 250px 1fr; gap: 0 30px; padding: 12px 0 12px 34px; }
+.deck .line4 li > * { grid-column: 2; }
+.deck .line4 .day { font-size: 30px; font-weight: 700; grid-column: 1; grid-row: 1 / span 2; }
+.deck .line4 b { font-size: 38px; line-height: 1.15; }
+.deck .line4 .said { font-size: 26px; min-height: 12px; }
+.deck .line4 .red { background: var(--light); margin-left: -6px; border-left: 6px solid var(--accent); }
+
+.deck .two { position: absolute; inset: 0; display: grid; grid-template-columns: 600px 1fr; gap: 40px; padding: 70px 60px 60px 80px; }
+.deck .two h2 { font-size: 50px; }
+.deck .body { font-size: 30px; margin-top: 28px; }
+.deck .screen { position: relative; overflow: hidden; border-radius: 12px; border: 4px solid var(--ink); background: var(--paper); height: 720px; }
+.deck .screen iframe { width: 1280px; height: 1040px; border: 0; transform: scale(.695); transform-origin: 0 0; pointer-events: none; }
+
+.deck .split { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; margin-top: 50px; }
+.deck .rules { list-style: none; margin: 0; padding: 0; }
+.deck .rules li { display: flex; gap: 22px; align-items: flex-start; font-size: 32px; line-height: 1.2; padding: 16px 0; }
+.deck .rules li span { flex: 0 0 52px; height: 52px; border-radius: 50%; background: var(--ink); color: var(--light); font-weight: 700; display: grid; place-items: center; font-size: 26px; }
+.deck .rules.wide { margin-top: 40px; max-width: 1300px; }
+.deck .rules.wide li { font-size: 34px; padding: 20px 0; }
+.deck .funnel > div:not(.flock) { font-size: 30px; padding: 12px 22px; margin-bottom: 12px; border-radius: 8px; background: var(--light); }
+.deck .funnel b { font-size: 62px; letter-spacing: -.02em; margin-right: 14px; }
+.deck .funnel > div.f2 { width: 74%; }
+.deck .funnel > div.f3 { width: 62%; background: var(--accent); color: var(--light); }
+
+.deck .arch { width: 1440px; margin-top: 40px; overflow: visible; }
+.deck .arch rect { fill: var(--ink); stroke: var(--haze); stroke-width: 2; }
+.deck .arch text { fill: var(--light); font-size: 22px; }
+.deck .arch .bn { font-size: 28px; font-weight: 700; }
+.deck .arch .bt { fill: var(--paper); }
+.deck .arch .sent { font-size: 19px; fill: var(--paper); }
+.deck .arch foreignObject p { color: var(--light); font-size: 18px; line-height: 1.25; }
+.deck .arch .wire path { fill: none; stroke: var(--light); stroke-width: 4; stroke-dasharray: 1; stroke-dashoffset: 1; animation: dk-draw .6s ease-out both; animation-delay: calc(var(--d) * 140ms + 250ms); }
+.deck .arch .wire polygon { fill: var(--light); }
+.deck .arch .wire circle { fill: var(--accent); stroke: var(--light); stroke-width: 2; }
+@keyframes dk-draw { to { stroke-dashoffset: 0; } }
+
+.deck .bar { margin-top: 30px; }
+.deck .bar > span { display: block; font-size: 28px; }
+.deck .bar i { display: inline-block; height: 54px; width: calc(var(--w) * .72); background: var(--slate); border-radius: 4px; vertical-align: middle; transform-origin: 0 50%; animation: dk-grow 1.2s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--d, 0) * 140ms + 400ms); }
+.deck .bar i.hot { background: var(--accent); }
+.deck .bar b { font-size: 54px; margin-left: 18px; vertical-align: middle; }
+@keyframes dk-grow { from { transform: scaleX(0); } to { transform: none; } }
+.deck .bars .foot { position: static; margin-top: 40px; }
+.deck .big { background: var(--light); border-radius: 12px; padding: 34px 40px; align-self: start; }
+.deck .big b { display: block; font-size: 120px; line-height: 1; letter-spacing: -.03em; color: var(--accent); }
+.deck .big p { font-size: 28px; margin-top: 16px; }
+
+.deck .rows { margin: 40px 0 0; }
+.deck .rows > div { display: grid; grid-template-columns: 440px 1fr; gap: 30px; padding: 17px 0; border-top: 2px solid rgba(242, 248, 252, .3); }
+.deck .rows dt { font-size: 32px; font-weight: 700; }
+.deck .rows dd { margin: 0; font-size: 26px; }
+
+/* /deck?print=1: every slide on its own 1600 x 900 sheet, already built. */
+.deck.print { position: static; background: none; overflow: visible; cursor: default; }
+.deck.print .slide { position: relative; inset: auto; width: 1600px; height: 900px; animation: none; break-after: page; }
+.deck.print .slide:last-child { break-after: auto; }
+.deck.print .a, .deck.print .bar i, .deck.print .flock.fly span, .deck.print .flock span { opacity: 1; animation: none; }
+.deck.print .arch .wire path { animation: none; stroke-dashoffset: 0; }
+.deck.print .arch .wire circle { display: none; }
+@page { size: 1600px 900px; margin: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .deck .a, .deck .slide, .deck .bar i, .deck .flock span { animation: none; opacity: 1; }
+  .deck .arch .wire path { animation: none; stroke-dashoffset: 0; }
+}
