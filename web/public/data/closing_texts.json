@@ -1,0 +1,672 @@
+[
+ {
+  "text": "The New York City Police Department responded to the complaint and with the information available observed no evidence of a criminal violation at that time. If the problem persists, please contact 311 to create another complaint. If possible, provide contact information so responding officers may reach out to you for more details. If necessary, your complaint may be referred to your local precinct's special operations units (Quality of Life, etc.). We count on New Yorkers like yourself to maintain a safe City, so please let us know if you see other conditions that require our attention.",
+  "group": "did_not_observe",
+  "rows": 604
+ },
+ {
+  "text": "HPD inspected this condition so the complaint has been closed. Violations were issued. The law provides the property owner time to correct the condition(s). Violation descriptions and the dates for the property owner to correct any violations are available at HPDONLINE. If the owner has not corrected the condition by the date provided, you may wish to bring a case in housing court seeking the correction of these conditions.To find out more about how to start a housing court case, visit HPD's w",
+  "group": "still_going",
+  "rows": 396
+ },
+ {
+  "text": "HPD conducted an inspection of this complaint. The conditions observed by the inspector did not violate the housing laws enforced by HPD. The complaint has been closed.",
+  "group": "did_not_observe",
+  "rows": 346
+ },
+ {
+  "text": "The New York City Police Department responded to the complaint and their investigation determined that no criminal violation existed. The condition was corrected without the need to issue a summons or effect an arrest. If the problem persists, please contact 311 to create another complaint. If possible, provide contact information so responding officers may reach out to you for more details. If necessary, your complaint may be referred to your local precinct's special operations units (Quality of Life, etc.). Thank you for your attention to this matter. We count on New Yorkers like yourself to maintain a safe City, so please let us know if you see other conditions that require our attention.",
+  "group": "says_fixed",
+  "rows": 339
+ },
+ {
+  "text": "HPD attempted to conduct an inspection in response to this complaint, but was unable to complete the inspection. Please submit a new service request with 311 if the condition still exists. For more information on the reason why HPD was unable to inspect, contact HPD at the Tenant Information Messaging Service at 212-863-4951.",
+  "group": "no_action",
+  "rows": 259
+ },
+ {
+  "text": "The New York City Police Department responded to the complaint and observed no criminal violation upon their arrival. If the problem persists, please contact 311 to create another complaint. If possible, provide contact information so responding officers may reach out to you for more details. We count on New Yorkers like yourself to maintain a safe City, so please let us know if you see other conditions that require our attention.",
+  "group": "did_not_observe",
+  "rows": 204
+ },
+ {
+  "text": "The New York City Police Department responded to the complaint and their investigation determined that a violation of law occurred. Police issued a summons in response to the complaint. Thank you for attention to this matter. We count on New Yorkers like yourself to maintain a safe City, so please let us know if you see other conditions that require our attention.",
+  "group": "other",
+  "rows": 147
+ },
+ {
+  "text": "An HPD Inspector was not able to gain access to inspect this complaint. The Inspector left a card at the time of the inspection and a letter was sent from HPD after the inspection attempt to encourage you to call to schedule an inspection. HPD did not receive a timely response from you and the complaint has been closed. Please submit a new service request with 311 if the condition still exists.",
+  "group": "no_action",
+  "rows": 143
+ },
+ {
+  "text": "The Department of Housing Preservation and Development inspected the following conditions. No violations were issued. The complaint has been closed.",
+  "group": "did_not_observe",
+  "rows": 108
+ },
+ {
+  "text": "The New York City Police Department responded to the complaint and their investigation determined that police action was not necessary. If the problem persists, please contact 311 to create another complaint. If possible, provide contact information so responding officers may reach out to you for more details. We count on New Yorkers like yourself to maintain a safe City, so please let us know if you see other conditions that require our attention.",
+  "group": "no_action",
+  "rows": 90
+ },
+ {
+  "text": "HPD called the telephone number on file for this complaint. Someone at that number indicated that the condition was corrected. The complaint has been closed. Please submit a new service request with 311 if the condition still exists.",
+  "group": "says_fixed",
+  "rows": 87
+ },
+ {
+  "text": "HPD responded to a complaint of no heat or hot water in the building. An occupant of the building confirmed heat and hot water had been restored when the Inspector attempted to conduct the inspection or contacted you at the phone number associated with the complaint. The complaint has been closed. Please submit a new service request with 311 if the condition still exists.",
+  "group": "says_fixed",
+  "rows": 76
+ },
+ {
+  "text": "The Department of Sanitation cleaned the location.",
+  "group": "says_fixed",
+  "rows": 65
+ },
+ {
+  "text": "The New York City Police Department responded to the complaint but officers were unable to gain entry into the premises. If the problem persists, please contact 311 to create another complaint and ensure that contact information (e.g., buzzer number, phone number, etc.) is available to assist the responding officers in gaining entry to properly investigate the complaint. We count on New Yorkers like yourself to maintain a safe City, so please let us know if you see other conditions that require our attention.",
+  "group": "no_action",
+  "rows": 64
+ },
+ {
+  "text": "The Department of Housing Preservation and Development was not able to gain access to your apartment or others in the building to inspect for a lack of heat or hot water. The complaint has been closed. If the condition still exists, please file a new complaint.",
+  "group": "no_action",
+  "rows": 58
+ },
+ {
+  "text": "This complaint is a duplicate of a building-wide condition already reported by another tenant. The original complaint is still open, and HPD may only need to confirm that the condition exists by inspecting one apartment. If we cannot contact the tenant from the original complaint or get access to that apartment, HPD may attempt to contact the person who filed this complaint to verify the correction of the condition or may conduct an inspection of your unit. You can check HPDONLINE to see if a",
+  "group": "still_going",
+  "rows": 54
+ },
+ {
+  "text": "The Department of Housing Preservation and Development was unable to access the rooms where the following conditions were reported. No violations were issued. The complaint has been closed.",
+  "group": "no_action",
+  "rows": 46
+ },
+ {
+  "text": "Service Request status for this request is available on the Department of Transportation\u00e2\u0080\u0099s website. Please click the \u00e2\u0080\u009cLearn More\u00e2\u0080\u009d link below.",
+  "group": "other",
+  "rows": 43
+ },
+ {
+  "text": "HPD responded to a complaint of no heat or hot water. Heat was not required at the time of the inspection because the outside temperature was above 55\u00c3\u0082\u00c2\u00b0 F; by law, violations can only be issued if the outside temperature is below 55 degrees. No violations were issued. If the temperature inside of your apartment is below 68 degrees when it is below 55 degrees outside between 6 am and 10pm OR the temperature inside of your apartment is below 62 degrees between 10 pm and 6 am, please file a new co",
+  "group": "did_not_observe",
+  "rows": 42
+ },
+ {
+  "text": "The Department of Housing Preservation and Development contacted a tenant in the building and verified that the following conditions were corrected. The complaint has been closed. If the condition still exists, please file a new complaint.",
+  "group": "says_fixed",
+  "rows": 29
+ },
+ {
+  "text": "Your complaint has been received but does not fall under the jurisdiction of the New York City Police Department. Please contact your local precinct for more information, including which City agency your request was referred to. We count on New Yorkers like yourself to maintain a safe City, so please let us know if you see other conditions that require our attention.",
+  "group": "passed_on",
+  "rows": 26
+ },
+ {
+  "text": "The Department of Buildings investigated this complaint and determined that no further action was necessary.",
+  "group": "no_action",
+  "rows": 26
+ },
+ {
+  "text": "The Department of Sanitation investigated this complaint and found no condition at the location.",
+  "group": "did_not_observe",
+  "rows": 25
+ },
+ {
+  "text": "The Department of Buildings investigated this complaint and issued an Office of Administrative Trials and Hearings (OATH) summons.",
+  "group": "other",
+  "rows": 23
+ },
+ {
+  "text": "The Department of Housing Preservation and Development inspected the following conditions. Violations were previously issued for these conditions. Information about specific violations is available at www.nyc.gov/hpd.",
+  "group": "still_going",
+  "rows": 21
+ },
+ {
+  "text": "The owner claimed the vehicle.\u00c2 Your request is now closed and no further action will be taken.",
+  "group": "no_action",
+  "rows": 18
+ },
+ {
+  "text": "The Department of Housing Preservation and Development conducted or attempted to conduct an inspection. More information about inspection results can be found through HPD's website at www.nyc.gov/hpd by using HPDONLINE (enter your address on the home page) and entering your SR number under the complaint status option.",
+  "group": "other",
+  "rows": 18
+ },
+ {
+  "text": "Thank you for submitting your service request. The NYC Department of Homeless Services (DHS) reviewed the condition you reported. What happens next: DHS will send outreach workers to offer shelter and support to people staying on or near the site. Some sites take a few weeks to address, but DHS will keep track of this area until the problem is resolved. If the conditions pose a health or safety risk, DHS will work with other City agencies to clean the area. DHS counts on New Yorkers like you to keep our city safe and livable. If you notice a new condition at the site or if it gets much worse, please file a new request.",
+  "group": "work_scheduled",
+  "rows": 17
+ },
+ {
+  "text": "The Department of Transportation inspected this complaint and repaired the problem.",
+  "group": "says_fixed",
+  "rows": 17
+ },
+ {
+  "text": "Service Request status for this request is available on the Department of Transportation's website. Please click the \"Learn More\" link below.",
+  "group": "other",
+  "rows": 15
+ },
+ {
+  "text": "The Department of Buildings reviewed this complaint and closed it. If the problem still exists, please call 311 and file a new complaint. If you are outside of New York City, please call (212) NEW-YORK (212-639-9675).",
+  "group": "other",
+  "rows": 15
+ },
+ {
+  "text": "The Department of Environmental Protection (DEP) didn't observe a violation of the NYC Air or Noise Code at the time of inspection and couldn't issue a summons. If the problem still exists, please go to nyc.gov/311 or call 311 to file a new Service Request. If you're outside of New York City, please call (212) NEW-YORK (212-639-9675).",
+  "group": "did_not_observe",
+  "rows": 15
+ },
+ {
+  "text": "The Department of Sanitation investigated this complaint and issued a Notice of Violation.",
+  "group": "still_going",
+  "rows": 13
+ },
+ {
+  "text": "The Department of Sanitation investigated this complaint and found no violation at the location.",
+  "group": "did_not_observe",
+  "rows": 11
+ },
+ {
+  "text": "The NYC Health Department has responded to your service request. For inspection results, please call (212) 676-1600 or email infobfscs@health.nyc.gov to request an inspection report. This service request has been closed.",
+  "group": "other",
+  "rows": 11
+ },
+ {
+  "text": "The Department of Environment Protection inspected your complaint but could not find the problem you reported. If the condition persists, please call 311 (or 212-639-9675 if calling from a non-New York City area code) with more detailed information to submit a new complaint.",
+  "group": "did_not_observe",
+  "rows": 11
+ },
+ {
+  "text": "The Department of Transportation inspected and has requested the Department of Environmental Protection address the issue. The condition will be re-inspected in 60 days.",
+  "group": "passed_on",
+  "rows": 10
+ },
+ {
+  "text": "NYC Parks has completed the requested work order and corrected the problem.",
+  "group": "says_fixed",
+  "rows": 10
+ },
+ {
+  "text": "The Department of Housing Preservation and Development inspected the following conditions. Violations were issued. Information about specific violations is available at www.nyc.gov/hpd",
+  "group": "still_going",
+  "rows": 10
+ },
+ {
+  "text": "The vehicle you reported exceeds the monetary value eligible for collection as junk. The Department of Sanitation has forwarded the request to the NYPD for further action.",
+  "group": "passed_on",
+  "rows": 10
+ },
+ {
+  "text": "N/A",
+  "group": "other",
+  "rows": 10
+ },
+ {
+  "text": "The following complaint conditions are still open. HPD has already attempted to notify the property owner that the condition exists; the tenant should provide access for the owner to make the repair. HPD may attempt to contact the tenant by phone to verify the correction of the condition or an HPD Inspector may attempt to conduct an inspection.",
+  "group": "still_going",
+  "rows": 10
+ },
+ {
+  "text": "",
+  "group": "other",
+  "rows": 10
+ },
+ {
+  "text": "The Department of Health and Mental Hygiene tried to inspect the property you reported but could not access the site. If you have information that will help the inspector access the site, please go online to nyc.gov/311 or call 311 and refile your complaint with contact information.",
+  "group": "no_action",
+  "rows": 9
+ },
+ {
+  "text": "The Department of Health and Mental Hygiene found violations on the property you reported. Follow-up inspections will be scheduled.",
+  "group": "still_going",
+  "rows": 9
+ },
+ {
+  "text": "The Department of Environmental Protection investigated this complaint and shut the running hydrant.",
+  "group": "says_fixed",
+  "rows": 8
+ },
+ {
+  "text": "The Department of Environmental Protection investigated this complaint and found it to be a temporary condition.",
+  "group": "other",
+  "rows": 8
+ },
+ {
+  "text": "The Department of Housing Preservation and Development was not able to gain access to your apartment to inspect for a lack of heat or hot water. However, HPD was able to verify that heat or hot water was inadequate by inspecting another apartment and a violation was issued. Information about specific violations is available at www.nyc.gov/hpd.",
+  "group": "still_going",
+  "rows": 8
+ },
+ {
+  "text": "The Department of Environmental Protection determined that this complaint is a duplicate of a previously filed complaint. The original complaint is being addressed.",
+  "group": "still_going",
+  "rows": 8
+ },
+ {
+  "text": "The Department of Sanitation has removed illegal postings from the location. The Department will issue a Notice of Violation to the responsible party once it is identified.",
+  "group": "says_fixed",
+  "rows": 7
+ },
+ {
+  "text": "The NYC Health Department has investigated your complaint. You can get the status by calling 311 or (646) 632-6101 on weekdays between 9 AM and 5 PM. This service request has been closed.",
+  "group": "other",
+  "rows": 7
+ },
+ {
+  "text": "The Department of Sanitation does NOT have jurisdiction over vehicles (abandoned or otherwise) that have license plates affixed to them. Your request will be referred to the NYPD for further action.",
+  "group": "passed_on",
+  "rows": 6
+ },
+ {
+  "text": "The Department of Transportation determined that this complaint is a duplicate of a previously filed complaint. The original complaint is being addressed.",
+  "group": "still_going",
+  "rows": 6
+ },
+ {
+  "text": "The owner or manager of the property was sent an advisory to correct the condition. If the condition persists, please call 311 or go online to www.nyc.gov/311 and submit another complaint.",
+  "group": "other",
+  "rows": 5
+ },
+ {
+  "text": "The Department of Sanitation collected the requested items.",
+  "group": "says_fixed",
+  "rows": 5
+ },
+ {
+  "text": "The Department of Transportation inspected the condition you reported. You can find additional information in the \"Notes to Customer\" field.",
+  "group": "other",
+  "rows": 5
+ },
+ {
+  "text": "The mobile outreach response team offered services to the individual, but the individual did not accept assistance.",
+  "group": "no_action",
+  "rows": 5
+ },
+ {
+  "text": "The Department of Housing Preservation and Development (HPD) conducted an inspection of this complaint. The condition observed did not violate the housing laws enforced by HPD, so no violations were issued. This service request is closed.",
+  "group": "did_not_observe",
+  "rows": 5
+ },
+ {
+  "text": "The Police Department reviewed your complaint and provided additional information below.",
+  "group": "other",
+  "rows": 5
+ },
+ {
+  "text": "The Department of Sanitation investigated this complaint and no DSNY related conditions/violations were observed. Location will be referred to the appropriate agency for further action.",
+  "group": "passed_on",
+  "rows": 4
+ },
+ {
+  "text": "The Department of Health and Mental Hygiene inspected the property you reported and did not find any violations at the time of the inspection. The property passed inspection.",
+  "group": "did_not_observe",
+  "rows": 4
+ },
+ {
+  "text": "The mobile outreach response team went to the location provided but could not find the individual that you reported.",
+  "group": "did_not_observe",
+  "rows": 4
+ },
+ {
+  "text": "The Department of Sanitation (DSNY) couldn't find the condition. Please file a new Service Request with more details about the location.",
+  "group": "did_not_observe",
+  "rows": 4
+ },
+ {
+  "text": "Thank you for submitting your service request. The NYC Department of Homeless Services (DHS) reviewed the condition you reported. DHS has received reports about this site before. Outreach teams are working to address the problem. What happens next: DHS will keep sending outreach workers to offer shelter and support to people staying on or near the site. Some sites take a few weeks to address, but DHS will keep track of this area until the problem is resolved. If the conditions pose a health or safety risk, DHS will work with other City agencies to clean the area. DHS counts on New Yorkers like you to keep our city safe and livable. If you notice a new condition at the site or if it gets much worse, please file a new request.",
+  "group": "still_going",
+  "rows": 4
+ },
+ {
+  "text": "Your Service Request has been submitted to the Department of Buildings. Please check back later for status.",
+  "group": "still_going",
+  "rows": 4
+ },
+ {
+  "text": "A letter was sent to the owner or manager of the property you reported instructing them to correct the condition. If the condition persists, please call 311 or go online to www.nyc.gov/311 and submit another complaint.",
+  "group": "other",
+  "rows": 4
+ },
+ {
+  "text": "This service request was closed because the Department of Health and Mental Hygiene received an earlier complaint about the same location. You can find inspection results for this address by going to the online Rat Portal at www.nyc.gov/rats.",
+  "group": "still_going",
+  "rows": 4
+ },
+ {
+  "text": "The Department of Environmental Protection has determined that this issue was previously reported by another customer The original complaint is being addressed. If the condition persists, please call 311 (or 212-639-9675 if calling from a non-New York City area code) to submit a new complaint.",
+  "group": "still_going",
+  "rows": 3
+ },
+ {
+  "text": "The Department of Environmental Protection researched this complaint and determined that it could be closed.",
+  "group": "other",
+  "rows": 3
+ },
+ {
+  "text": "The Department of Environmental Protection (DEP) mailed you the free lead test kit you requested. The kit includes instructions for collecting a water sample and contact information for DEP's Lead Program Unit if you have any questions. Please use the included pre-paid label to mail the sample to the lab for analysis. It may take the lab up to 30 days to complete their analysis and mail you the test results. This Service Request is closed and no further status will be available from 311.",
+  "group": "other",
+  "rows": 3
+ },
+ {
+  "text": "The NYC Health Department has responded to your service request. Restaurant inspection information can be found online at www.nyc.gov/health/abceats. This service request has been closed.",
+  "group": "other",
+  "rows": 3
+ },
+ {
+  "text": "The Department of Environmental Protection (DEP) sent the dog owner a warning letter. It includes recommendations on how to reduce their dog's barking. DEP also sent you a letter to acknowledge your complaint. DEP expects it may take about six weeks for the changes they recommend to take effect. If the excessive dog barking continues after that time, please file a new Service Request.",
+  "group": "other",
+  "rows": 3
+ },
+ {
+  "text": "The Department of Transportation has completed the request or corrected the condition.",
+  "group": "says_fixed",
+  "rows": 3
+ },
+ {
+  "text": "The Department of Buildings attempted to investigate this complaint twice but could not gain access to the location. If the problem still exists, please call 311 and file a new complaint with additional access information. If you are outside of New York City, please call (212) NEW-YORK (212-639-9675).",
+  "group": "no_action",
+  "rows": 3
+ },
+ {
+  "text": "The Department of Housing Preservation and Development inspected the following conditions. A Section 8 Failure was issued. Both the tenant and the property owner will receive a notice in the mail regarding the details of the Failure and the resulting action by the Agency.",
+  "group": "still_going",
+  "rows": 3
+ },
+ {
+  "text": "DSNY already has a request to investigate this reportedly abandoned vehicle and cannot open multiple service requests for the same vehicle at once. Your request is being closed while we action the prior report.",
+  "group": "still_going",
+  "rows": 3
+ },
+ {
+  "text": "Property owners must maintain, repair, and install the sidewalks next to their property. This rule is in Section 19-152 of the New York City Administrative Code. The Department of Transportation (DOT) will inspect the location you reported. If the sidewalk is defective, DOT will notify the property owner that they must fix it. This service request is closed. There won't be any more updates through 311.",
+  "group": "work_scheduled",
+  "rows": 3
+ },
+ {
+  "text": "The Department of Sanitation removed the items.",
+  "group": "says_fixed",
+  "rows": 3
+ },
+ {
+  "text": "The Department of Sanitation (DSNY) investigated your report. DSNY uses a split body truck to collect your trash and composting on your recycling day. Large items cannot always fit in these types of trucks. Please set out large items on your non-recycling day.",
+  "group": "other",
+  "rows": 3
+ },
+ {
+  "text": "The Department of Housing Preservation and Development (HPD) was unable to gain access to the apartment. The service request is closed. If the condition still exists and access can be provided, please file a new request.",
+  "group": "no_action",
+  "rows": 3
+ },
+ {
+  "text": "The Department of Housing Preservation and Development (HPD) attempted to inspect this complaint but cancelled the inspection. For more information about why the inspection could not be completed, contact HPD\u00e2\u0080\u0099s Tenant Information Messaging Service at (212) 863-4951. This service request is closed. If the condition still exists, please file a new complaint.",
+  "group": "no_action",
+  "rows": 3
+ },
+ {
+  "text": "The Department of Environmental Protection has determined that this issue was previously reported by another customer The original complaint is being addressed. If the condition persists, please call 311 (or 212-639-9675 if calling from a non-New York City area code) with more detailed information to submit a new complaint.",
+  "group": "still_going",
+  "rows": 2
+ },
+ {
+  "text": "The Department of Sanitation has investigated the complaint and addressed the issue. If the problem persists, call 311 to enter a new complaint. If you are outside of New York City, please call (212) NEW-YORK (212-639-9675).",
+  "group": "says_fixed",
+  "rows": 2
+ },
+ {
+  "text": "The Department of Consumer and Worker Protection (DCWP) closed your complaint. It was closed because you didn't submit a completed complaint form or requested documents within 30 days of DCWP's request.",
+  "group": "no_action",
+  "rows": 2
+ },
+ {
+  "text": "The request submitted did not have sufficient information for the Department of Transportation to respond.",
+  "group": "no_action",
+  "rows": 2
+ },
+ {
+  "text": "The Department of Transportation inspected the condition and issued a Corrective Action Repair (CAR) to the contractor or utility company. The responsible party has a maximum of 30 days to correct the condition. If the condition still exists, a summons will be issued. In some cases, the Department of Transportation will make the repairs and charge the responsible party for the costs.",
+  "group": "still_going",
+  "rows": 2
+ },
+ {
+  "text": "The Department of Environmental Protection has investigated this complaint. Upon investigation, there was no indication of a city sewer issue and there is a suspected sewer backup due to an internal plumbing issue.",
+  "group": "did_not_observe",
+  "rows": 2
+ },
+ {
+  "text": "The Department of Buildings attempted to investigate this complaint but could not gain access to the location. Please schedule an appointment for a follow up inspection by contacting the appropriate unit at Department of Buildings. You can find contact information at https://www1.nyc.gov/site/buildings/dob/contact-us.page",
+  "group": "no_action",
+  "rows": 2
+ },
+ {
+  "text": "The Department of Transportation inspected the location more than six months ago and has notified the property owner of any defective sidewalk conditions. The property owner is responsible for maintaining, repairing and installing sidewalks adjoining their property, according to Section 19-152 of the New York City Administrative Code.",
+  "group": "other",
+  "rows": 2
+ },
+ {
+  "text": "The Department of Consumer and Worker Protection (DCWP) Enforcement Division is reviewing your NYC311 Service Request. If the Enforcement Division needs to conduct an inspection, it may take 35 days to complete. Please wait 35 days from the date of this update before calling DCWP for status. You can get status by calling DCWP Consumer Services at (212) 487-4110. You must provide your NYC311 Service Request number.",
+  "group": "still_going",
+  "rows": 2
+ },
+ {
+  "text": "The Department of Housing Preservation and Development was not able to gain access to inspect the following conditions. The complaint has been closed. If the condition still exists, please file a new complaint.",
+  "group": "no_action",
+  "rows": 2
+ },
+ {
+  "text": "The Department of Environmental Protection investigated this complaint and determined that no further action is required.",
+  "group": "no_action",
+  "rows": 2
+ },
+ {
+  "text": "The Department of Transportation inspected the condition you reported. It has been entered into the maintenance system. It will be repaired within 30 days.",
+  "group": "work_scheduled",
+  "rows": 2
+ },
+ {
+  "text": "The Department of Sanitation (DSNY) cleaned the location.",
+  "group": "says_fixed",
+  "rows": 2
+ },
+ {
+  "text": "NYC Parks reviewed your complaint and determined that the issue needs to be handled by the Department of Transportation (DOT). Please report it to DOT by contacting 311.",
+  "group": "passed_on",
+  "rows": 2
+ },
+ {
+  "text": "The Department of Transportation inspected the condition you reported and determined that it requires general maintenance. The details have been processed into another system and it is expected to be repaired in a future project.",
+  "group": "work_scheduled",
+  "rows": 2
+ },
+ {
+  "text": "The Department of Housing Preservation and Development (HPD) couldn't get access to inspect the condition. This service request is closed. If the condition still exists and you need an inspection, please file a new request.",
+  "group": "no_action",
+  "rows": 2
+ },
+ {
+  "text": "Upon inspection the reported condition was not found, and, therefore, no action was taken.",
+  "group": "did_not_observe",
+  "rows": 2
+ },
+ {
+  "text": "NYC Parks visited the site and inspected the condition. No work is necessary at this time.",
+  "group": "no_action",
+  "rows": 1
+ },
+ {
+  "text": "The Office of Technology and Innovation investigated the complaint and the issue has been resolved.",
+  "group": "says_fixed",
+  "rows": 1
+ },
+ {
+  "text": "The City inspected the property for cleaning, but no graffiti was found.",
+  "group": "did_not_observe",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Consumer and Worker Protection (DCWP) closed your NYC311 Service Request. DCWP couldn't take action on your complaint because it didn't include important details, such as your contact information or the business's name or location. If you would like to pursue this complaint, you can file a new NYC311 Service Request. Please provide more information about the complaint so DCWP can help you.",
+  "group": "no_action",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Environmental Protection has inspected your complaint and determined that further investigation is required. More information will be available once the condition is resolved. Please visit nyc.gov/311 or call 311 at a later time to check the status of your complaint.",
+  "group": "still_going",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Buildings reviewed this complaint and referred it to the Department of Environmental Protection for further action.",
+  "group": "passed_on",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Environmental Protection investigated this complaint and resolved the leak.",
+  "group": "says_fixed",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Sanitation investigated and found this complaint to be out of jurisdiction. The Department of Sanitation reviewed this and found it not to be meeting the criteria for a complaint or service request.",
+  "group": "no_action",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Buildings investigated this complaint and removed the stop work order.",
+  "group": "other",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Transportation will inspect the condition to determine if the location can be added to a curb contract (3-5 years). The property owner will be notified if there are sidewalk defects. Property owners are responsible for repairing and installing sidewalks adjoining their property, according to Section 19-152 of the NYC Administrative Code. Community Boards and elected officials may contribute funding for curb, affecting timeframe for construction.",
+  "group": "work_scheduled",
+  "rows": 1
+ },
+ {
+  "text": "The vehicle you reported has been removed by the Department of Sanitation.",
+  "group": "says_fixed",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Consumer and Worker Protection (DCWP) is reviewing your complaint. DCWP may contact you directly if it needs additional information.",
+  "group": "still_going",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Environmental Protection has investigated this complaint and found that debris was obstructing the catch basin.",
+  "group": "other",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Environmental Protection inspected your complaint and cleaned the catch basin or inlet. If the condition returns, please call 311 (or 212-639-9675 if calling from a non-New York City area code) to submit a new complaint.",
+  "group": "says_fixed",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Environmental Protection investigated this complaint and installed caps and chains.",
+  "group": "says_fixed",
+  "rows": 1
+ },
+ {
+  "text": "The New York City Police Department responded to the complaint and their investigation determined that a violation of law occurred. Police made an arrest in response to the complaint. Thank you for attention to this matter. We count on New Yorkers like yourself to maintain a safe City, so please let us know if you see other conditions that require our attention.",
+  "group": "other",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Transportation inspected the condition you reported and found that the condition meets its standards and/or there is a valid permit to conduct work.",
+  "group": "did_not_observe",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Buildings has investigated this complaint and found evidence of conditions that present an imminent danger duing occupancy of the entire property. A full vacate order has been issued.",
+  "group": "other",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Consumer and Worker Protection (DCWP) finished reviewing your complaint. DCWP will contact you directly to report its status.",
+  "group": "other",
+  "rows": 1
+ },
+ {
+  "text": "This Service Request is not within the Department of Sanitation\u00e2\u0080\u0099s jurisdiction and/or was found to be unsubstantiated.",
+  "group": "no_action",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Transportation inspected the location for the condition you reported and could not find the problem. It you would like to pursue the complaint, please call 311 or (212) 639-9675 with additional information.",
+  "group": "did_not_observe",
+  "rows": 1
+ },
+ {
+  "text": "The City has removed the graffiti from this property.",
+  "group": "says_fixed",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Environmental Protection investigated this complaint and determined it is an inside condition within the complainant's property.",
+  "group": "no_action",
+  "rows": 1
+ },
+ {
+  "text": "Please call 311 for further information. If you are outside of New York City, please call (212) NEW-YORK (212-639-9675).",
+  "group": "other",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Buildings determined that the conditions described in this complaint were addressed under another service request number. Click on \"Learn More\" in the \"Did You Know\" section below for more information.",
+  "group": "still_going",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Transportation contacted the customer and resolved the Service Request or provided the information requested.",
+  "group": "says_fixed",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Environmental Protection resolved this complaint by speaking to the complainant on the phone.",
+  "group": "says_fixed",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Homeless Services has reviewed your Service Request and determined that the issue is not within its jurisdiction.",
+  "group": "no_action",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Environmental Protection has investigated this complaint. Surcharge conditions have been confirmed and attributed to grease. Work was performed to relieve the blockage.",
+  "group": "says_fixed",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Buildings has made a second attempt to conduct an inspection of this premises and was denied access. No further attempts will be made.",
+  "group": "no_action",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Sanitation (DSNY) visited the business. They didn't find the condition you reported. Your Service Request has been closed.",
+  "group": "did_not_observe",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Sanitation will address the situation at the location by providing educational outreach about proper sanitation procedures.",
+  "group": "work_scheduled",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Transportation inspected this complaint and did not find the reported problem.",
+  "group": "did_not_observe",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Environmental Protection (DEP) found asbestos during the inspection. DEP issued a violation.",
+  "group": "still_going",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Transportation inspected this complaint and found that the problem was fixed.",
+  "group": "says_fixed",
+  "rows": 1
+ },
+ {
+  "text": "The Department of Housing Preservation and Development (HPD) inspected the condition you reported. No violations were issued. This service request is closed.",
+  "group": "did_not_observe",
+  "rows": 1
+ }
+]

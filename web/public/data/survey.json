@@ -1,0 +1,1643 @@
+{
+ "source": "NYC Open Data, 311 Customer Satisfaction Survey (5ijn-vbdv)",
+ "pulled_at": "2026-12-31T00:25:40",
+ "years": {
+  "from": "2022",
+  "to": "2026"
+ },
+ "answers": 588662,
+ "rule": "Share of all survey answers for the agency and problem type whose dissatisfaction reason starts with 'The Agency did not correct the issue'.",
+ "groups": [
+  {
+   "agency": "NYPD",
+   "complaint_type": "ILLEGAL PARKING",
+   "answers": 145716,
+   "not_corrected": 36288,
+   "not_corrected_pct": 24.9
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "NOISE - RESIDENTIAL",
+   "answers": 36962,
+   "not_corrected": 15579,
+   "not_corrected_pct": 42.1
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "BLOCKED DRIVEWAY",
+   "answers": 32193,
+   "not_corrected": 6708,
+   "not_corrected_pct": 20.8
+  },
+  {
+   "agency": "HPD",
+   "complaint_type": "HEAT/HOT WATER",
+   "answers": 31319,
+   "not_corrected": 11991,
+   "not_corrected_pct": 38.3
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "MISSED COLLECTION",
+   "answers": 20748,
+   "not_corrected": 3501,
+   "not_corrected_pct": 16.9
+  },
+  {
+   "agency": "HPD",
+   "complaint_type": "UNSANITARY CONDITION",
+   "answers": 14278,
+   "not_corrected": 6028,
+   "not_corrected_pct": 42.2
+  },
+  {
+   "agency": "DEP",
+   "complaint_type": "WATER MAINTENANCE",
+   "answers": 13130,
+   "not_corrected": 3736,
+   "not_corrected_pct": 28.5
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "NOISE - STREET/SIDEWALK",
+   "answers": 12879,
+   "not_corrected": 4979,
+   "not_corrected_pct": 38.7
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "DIRTY CONDITION",
+   "answers": 12348,
+   "not_corrected": 5114,
+   "not_corrected_pct": 41.4
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "NOISE - COMMERCIAL",
+   "answers": 12008,
+   "not_corrected": 6845,
+   "not_corrected_pct": 57.0
+  },
+  {
+   "agency": "DEP",
+   "complaint_type": "NOISE",
+   "answers": 11783,
+   "not_corrected": 6040,
+   "not_corrected_pct": 51.3
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "ABANDONED VEHICLE",
+   "answers": 11465,
+   "not_corrected": 6161,
+   "not_corrected_pct": 53.7
+  },
+  {
+   "agency": "DEP",
+   "complaint_type": "SEWER MAINTENANCE",
+   "answers": 9587,
+   "not_corrected": 3586,
+   "not_corrected_pct": 37.4
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "ILLEGAL DUMPING",
+   "answers": 9383,
+   "not_corrected": 2380,
+   "not_corrected_pct": 25.4
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "STREET CONDITION",
+   "answers": 9246,
+   "not_corrected": 3682,
+   "not_corrected_pct": 39.8
+  },
+  {
+   "agency": "HPD",
+   "complaint_type": "PLUMBING",
+   "answers": 8513,
+   "not_corrected": 3185,
+   "not_corrected_pct": 37.4
+  },
+  {
+   "agency": "HPD",
+   "complaint_type": "PAINT/PLASTER",
+   "answers": 8226,
+   "not_corrected": 3375,
+   "not_corrected_pct": 41.0
+  },
+  {
+   "agency": "DPR",
+   "complaint_type": "DAMAGED TREE",
+   "answers": 7389,
+   "not_corrected": 2595,
+   "not_corrected_pct": 35.1
+  },
+  {
+   "agency": "DOF",
+   "complaint_type": "DOF LITERATURE REQUEST",
+   "answers": 7084,
+   "not_corrected": 120,
+   "not_corrected_pct": 1.7
+  },
+  {
+   "agency": "HPD",
+   "complaint_type": "WATER LEAK",
+   "answers": 6672,
+   "not_corrected": 2514,
+   "not_corrected_pct": 37.7
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "ABANDONED VEHICLE",
+   "answers": 6336,
+   "not_corrected": 2944,
+   "not_corrected_pct": 46.5
+  },
+  {
+   "agency": "HPD",
+   "complaint_type": "DOOR/WINDOW",
+   "answers": 5938,
+   "not_corrected": 2671,
+   "not_corrected_pct": 45.0
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "SIDEWALK CONDITION",
+   "answers": 5818,
+   "not_corrected": 1571,
+   "not_corrected_pct": 27.0
+  },
+  {
+   "agency": "DPR",
+   "complaint_type": "MAINTENANCE OR FACILITY",
+   "answers": 5495,
+   "not_corrected": 2175,
+   "not_corrected_pct": 39.6
+  },
+  {
+   "agency": "DPR",
+   "complaint_type": "OVERGROWN TREE/BRANCHES",
+   "answers": 5399,
+   "not_corrected": 2889,
+   "not_corrected_pct": 53.5
+  },
+  {
+   "agency": "DOF",
+   "complaint_type": "DOF PARKING - PAYMENT ISSUE",
+   "answers": 5292,
+   "not_corrected": 1275,
+   "not_corrected_pct": 24.1
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "ENCAMPMENT",
+   "answers": 5237,
+   "not_corrected": 3209,
+   "not_corrected_pct": 61.3
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "RODENT",
+   "answers": 5224,
+   "not_corrected": 2273,
+   "not_corrected_pct": 43.5
+  },
+  {
+   "agency": "HPD",
+   "complaint_type": "GENERAL",
+   "answers": 4816,
+   "not_corrected": 2422,
+   "not_corrected_pct": 50.3
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "NOISE - VEHICLE",
+   "answers": 4304,
+   "not_corrected": 2075,
+   "not_corrected_pct": 48.2
+  },
+  {
+   "agency": "HPD",
+   "complaint_type": "ELECTRIC",
+   "answers": 3569,
+   "not_corrected": 1393,
+   "not_corrected_pct": 39.0
+  },
+  {
+   "agency": "HPD",
+   "complaint_type": "FLOORING/STAIRS",
+   "answers": 3560,
+   "not_corrected": 1630,
+   "not_corrected_pct": 45.8
+  },
+  {
+   "agency": "DPR",
+   "complaint_type": "ROOT/SEWER/SIDEWALK CONDITION",
+   "answers": 3478,
+   "not_corrected": 1747,
+   "not_corrected_pct": 50.2
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "OBSTRUCTION",
+   "answers": 3465,
+   "not_corrected": 1846,
+   "not_corrected_pct": 53.3
+  },
+  {
+   "agency": "DCWP",
+   "complaint_type": "CONSUMER COMPLAINT",
+   "answers": 3362,
+   "not_corrected": 1066,
+   "not_corrected_pct": 31.7
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "SNOW OR ICE",
+   "answers": 3257,
+   "not_corrected": 1476,
+   "not_corrected_pct": 45.3
+  },
+  {
+   "agency": "DOF",
+   "complaint_type": "DOF PROPERTY - PAYMENT ISSUE",
+   "answers": 2894,
+   "not_corrected": 505,
+   "not_corrected_pct": 17.4
+  },
+  {
+   "agency": "DHS",
+   "complaint_type": "HOMELESS PERSON ASSISTANCE",
+   "answers": 2842,
+   "not_corrected": 1109,
+   "not_corrected_pct": 39.0
+  },
+  {
+   "agency": "DPR",
+   "complaint_type": "DEAD/DYING TREE",
+   "answers": 2825,
+   "not_corrected": 1085,
+   "not_corrected_pct": 38.4
+  },
+  {
+   "agency": "HPD",
+   "complaint_type": "APPLIANCE",
+   "answers": 2748,
+   "not_corrected": 1109,
+   "not_corrected_pct": 40.4
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "ELEVATOR",
+   "answers": 2725,
+   "not_corrected": 1143,
+   "not_corrected_pct": 41.9
+  },
+  {
+   "agency": "DEP",
+   "complaint_type": "LEAD",
+   "answers": 2502,
+   "not_corrected": 95,
+   "not_corrected_pct": 3.8
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "RESIDENTIAL DISPOSAL COMPLAINT",
+   "answers": 2495,
+   "not_corrected": 1124,
+   "not_corrected_pct": 45.1
+  },
+  {
+   "agency": "DEP",
+   "complaint_type": "AIR QUALITY",
+   "answers": 2335,
+   "not_corrected": 1206,
+   "not_corrected_pct": 51.6
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "NON-EMERGENCY POLICE MATTER",
+   "answers": 2323,
+   "not_corrected": 1065,
+   "not_corrected_pct": 45.8
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "INDOOR AIR QUALITY",
+   "answers": 2091,
+   "not_corrected": 964,
+   "not_corrected_pct": 46.1
+  },
+  {
+   "agency": "DHS",
+   "complaint_type": "ENCAMPMENT",
+   "answers": 1987,
+   "not_corrected": 1266,
+   "not_corrected_pct": 63.7
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "DEAD ANIMAL",
+   "answers": 1908,
+   "not_corrected": 348,
+   "not_corrected_pct": 18.2
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "STREET SWEEPING COMPLAINT",
+   "answers": 1881,
+   "not_corrected": 888,
+   "not_corrected_pct": 47.2
+  },
+  {
+   "agency": "DPR",
+   "complaint_type": "NEW TREE REQUEST",
+   "answers": 1838,
+   "not_corrected": 706,
+   "not_corrected_pct": 38.4
+  },
+  {
+   "agency": "TLC",
+   "complaint_type": "FOR HIRE VEHICLE COMPLAINT",
+   "answers": 1824,
+   "not_corrected": 219,
+   "not_corrected_pct": 12.0
+  },
+  {
+   "agency": "DOF",
+   "complaint_type": "DOF PROPERTY - UPDATE ACCOUNT",
+   "answers": 1807,
+   "not_corrected": 67,
+   "not_corrected_pct": 3.7
+  },
+  {
+   "agency": "DPR",
+   "complaint_type": "ANIMAL IN A PARK",
+   "answers": 1744,
+   "not_corrected": 1060,
+   "not_corrected_pct": 60.8
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "ANIMAL-ABUSE",
+   "answers": 1711,
+   "not_corrected": 864,
+   "not_corrected_pct": 50.5
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "LITTER BASKET REQUEST",
+   "answers": 1693,
+   "not_corrected": 863,
+   "not_corrected_pct": 51.0
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "NO BUILDING PERMIT",
+   "answers": 1660,
+   "not_corrected": 715,
+   "not_corrected_pct": 43.1
+  },
+  {
+   "agency": "TLC",
+   "complaint_type": "TAXI COMPLAINT",
+   "answers": 1584,
+   "not_corrected": 331,
+   "not_corrected_pct": 20.9
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "DOT LITERATURE REQUEST",
+   "answers": 1520,
+   "not_corrected": 30,
+   "not_corrected_pct": 2.0
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "OUTDOOR DINING",
+   "answers": 1494,
+   "not_corrected": 636,
+   "not_corrected_pct": 42.6
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "TRAFFIC",
+   "answers": 1436,
+   "not_corrected": 796,
+   "not_corrected_pct": 55.4
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "SANITATION WORKER OR VEHICLE COMPLAINT",
+   "answers": 1384,
+   "not_corrected": 483,
+   "not_corrected_pct": 34.9
+  },
+  {
+   "agency": "HPD",
+   "complaint_type": "SAFETY",
+   "answers": 1356,
+   "not_corrected": 610,
+   "not_corrected_pct": 45.0
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "CURB CONDITION",
+   "answers": 1355,
+   "not_corrected": 571,
+   "not_corrected_pct": 42.1
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "NOISE - PARK",
+   "answers": 1279,
+   "not_corrected": 525,
+   "not_corrected_pct": 41.0
+  },
+  {
+   "agency": "TLC",
+   "complaint_type": "LOST PROPERTY",
+   "answers": 1170,
+   "not_corrected": 107,
+   "not_corrected_pct": 9.1
+  },
+  {
+   "agency": "DPR",
+   "complaint_type": "ILLEGAL TREE DAMAGE",
+   "answers": 1157,
+   "not_corrected": 519,
+   "not_corrected_pct": 44.9
+  },
+  {
+   "agency": "DOF",
+   "complaint_type": "DOF PROPERTY - REQUEST COPY",
+   "answers": 1138,
+   "not_corrected": 63,
+   "not_corrected_pct": 5.5
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "STREET SIGN - DAMAGED",
+   "answers": 1125,
+   "not_corrected": 277,
+   "not_corrected_pct": 24.6
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "CONSTRUCTION IN PROGRESS",
+   "answers": 1089,
+   "not_corrected": 474,
+   "not_corrected_pct": 43.5
+  },
+  {
+   "agency": "EDC",
+   "complaint_type": "NOISE - HELICOPTER",
+   "answers": 1088,
+   "not_corrected": 759,
+   "not_corrected_pct": 69.8
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "STREET SIGN - DANGLING",
+   "answers": 1051,
+   "not_corrected": 124,
+   "not_corrected_pct": 11.8
+  },
+  {
+   "agency": "DEP",
+   "complaint_type": "WATER CONSERVATION",
+   "answers": 1035,
+   "not_corrected": 247,
+   "not_corrected_pct": 23.9
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "HIGHWAY CONDITION",
+   "answers": 1022,
+   "not_corrected": 275,
+   "not_corrected_pct": 26.9
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "STREET SIGN - MISSING",
+   "answers": 979,
+   "not_corrected": 298,
+   "not_corrected_pct": 30.4
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "ILLEGAL FIREWORKS",
+   "answers": 962,
+   "not_corrected": 498,
+   "not_corrected_pct": 51.8
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "ILLEGAL CONVERSION",
+   "answers": 940,
+   "not_corrected": 437,
+   "not_corrected_pct": 46.5
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "PANHANDLING",
+   "answers": 903,
+   "not_corrected": 365,
+   "not_corrected_pct": 40.4
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "FOOD ESTABLISHMENT",
+   "answers": 886,
+   "not_corrected": 317,
+   "not_corrected_pct": 35.8
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "ILLEGAL POSTING",
+   "answers": 875,
+   "not_corrected": 173,
+   "not_corrected_pct": 19.8
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "ABANDONED BIKE",
+   "answers": 870,
+   "not_corrected": 456,
+   "not_corrected_pct": 52.4
+  },
+  {
+   "agency": "DPR",
+   "complaint_type": "VIOLATION OF PARK RULES",
+   "answers": 726,
+   "not_corrected": 396,
+   "not_corrected_pct": 54.5
+  },
+  {
+   "agency": "DOF",
+   "complaint_type": "DOF PROPERTY - REDUCTION ISSUE",
+   "answers": 725,
+   "not_corrected": 77,
+   "not_corrected_pct": 10.6
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "SCAFFOLD/SIDEWALK SHED",
+   "answers": 717,
+   "not_corrected": 269,
+   "not_corrected_pct": 37.5
+  },
+  {
+   "agency": "DOF",
+   "complaint_type": "DOF PROPERTY - OWNER ISSUE",
+   "answers": 704,
+   "not_corrected": 23,
+   "not_corrected_pct": 3.3
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "UNSTABLE BUILDING",
+   "answers": 626,
+   "not_corrected": 202,
+   "not_corrected_pct": 32.3
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "BROKEN PARKING METER",
+   "answers": 545,
+   "not_corrected": 112,
+   "not_corrected_pct": 20.6
+  },
+  {
+   "agency": "DOF",
+   "complaint_type": "DOF PARKING - TAX EXEMPTION",
+   "answers": 515,
+   "not_corrected": 94,
+   "not_corrected_pct": 18.3
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "DRUG ACTIVITY",
+   "answers": 484,
+   "not_corrected": 235,
+   "not_corrected_pct": 48.6
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "ILLEGAL USE",
+   "answers": 483,
+   "not_corrected": 294,
+   "not_corrected_pct": 60.9
+  },
+  {
+   "agency": "DOF",
+   "complaint_type": "DOF PARKING - REQUEST COPY",
+   "answers": 442,
+   "not_corrected": 48,
+   "not_corrected_pct": 10.9
+  },
+  {
+   "agency": "DOF",
+   "complaint_type": "DOF PARKING - REQUEST STATUS",
+   "answers": 420,
+   "not_corrected": 92,
+   "not_corrected_pct": 21.9
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "UNSANITARY ANIMAL PVT PROPERTY",
+   "answers": 418,
+   "not_corrected": 202,
+   "not_corrected_pct": 48.3
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "DUMPSTER COMPLAINT",
+   "answers": 418,
+   "not_corrected": 191,
+   "not_corrected_pct": 45.7
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "VENT/EXHAUST SYSTEM",
+   "answers": 411,
+   "not_corrected": 161,
+   "not_corrected_pct": 39.2
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "BOILER",
+   "answers": 409,
+   "not_corrected": 155,
+   "not_corrected_pct": 37.9
+  },
+  {
+   "agency": "OTI",
+   "complaint_type": "CABLE COMPLAINT",
+   "answers": 387,
+   "not_corrected": 100,
+   "not_corrected_pct": 25.8
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "BIKE/ROLLER/SKATE CHRONIC",
+   "answers": 375,
+   "not_corrected": 177,
+   "not_corrected_pct": 47.2
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "SMOKING",
+   "answers": 372,
+   "not_corrected": 232,
+   "not_corrected_pct": 62.4
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "DRINKING",
+   "answers": 365,
+   "not_corrected": 138,
+   "not_corrected_pct": 37.8
+  },
+  {
+   "agency": "DEP",
+   "complaint_type": "WATER QUALITY",
+   "answers": 365,
+   "not_corrected": 120,
+   "not_corrected_pct": 32.9
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "LITTER BASKET COMPLAINT",
+   "answers": 360,
+   "not_corrected": 92,
+   "not_corrected_pct": 25.6
+  },
+  {
+   "agency": "DOF",
+   "complaint_type": "DOF PROPERTY - RPIE ISSUE",
+   "answers": 351,
+   "not_corrected": 73,
+   "not_corrected_pct": 20.8
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "FOOD POISONING",
+   "answers": 349,
+   "not_corrected": 106,
+   "not_corrected_pct": 30.4
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "BUS STOP SHELTER COMPLAINT",
+   "answers": 345,
+   "not_corrected": 60,
+   "not_corrected_pct": 17.4
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "STANDING WATER",
+   "answers": 341,
+   "not_corrected": 187,
+   "not_corrected_pct": 54.8
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "DEBRIS",
+   "answers": 313,
+   "not_corrected": 133,
+   "not_corrected_pct": 42.5
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "UNSANITARY PIGEON CONDITION",
+   "answers": 299,
+   "not_corrected": 152,
+   "not_corrected_pct": 50.8
+  },
+  {
+   "agency": "DEP",
+   "complaint_type": "HAZARDOUS MATERIAL",
+   "answers": 285,
+   "not_corrected": 134,
+   "not_corrected_pct": 47.0
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "ELECTRICAL WIRING",
+   "answers": 277,
+   "not_corrected": 116,
+   "not_corrected_pct": 41.9
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "COMMERCIAL DISPOSAL COMPLAINT",
+   "answers": 271,
+   "not_corrected": 100,
+   "not_corrected_pct": 36.9
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "BUILDING EXIT",
+   "answers": 267,
+   "not_corrected": 112,
+   "not_corrected_pct": 41.9
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "WATER DRAINAGE",
+   "answers": 258,
+   "not_corrected": 100,
+   "not_corrected_pct": 38.8
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "DOB POSTED NOTICE OR ORDER",
+   "answers": 257,
+   "not_corrected": 126,
+   "not_corrected_pct": 49.0
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "URINATING IN PUBLIC",
+   "answers": 254,
+   "not_corrected": 131,
+   "not_corrected_pct": 51.6
+  },
+  {
+   "agency": "DCWP",
+   "complaint_type": "DCWP LITERATURE REQUEST",
+   "answers": 243,
+   "not_corrected": 11,
+   "not_corrected_pct": 4.5
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "GRAFFITI",
+   "answers": 239,
+   "not_corrected": 95,
+   "not_corrected_pct": 39.7
+  },
+  {
+   "agency": "DOF",
+   "complaint_type": "SCRIE",
+   "answers": 229,
+   "not_corrected": 9,
+   "not_corrected_pct": 3.9
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "FENCE",
+   "answers": 229,
+   "not_corrected": 99,
+   "not_corrected_pct": 43.2
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "CURB CUT/DRIVEWAY",
+   "answers": 226,
+   "not_corrected": 87,
+   "not_corrected_pct": 38.5
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "LIGHT FROM PARKING LOT",
+   "answers": 208,
+   "not_corrected": 154,
+   "not_corrected_pct": 74.0
+  },
+  {
+   "agency": "HPD",
+   "complaint_type": "OUTSIDE BUILDING",
+   "answers": 204,
+   "not_corrected": 109,
+   "not_corrected_pct": 53.4
+  },
+  {
+   "agency": "DPR",
+   "complaint_type": "DPR LITERATURE REQUEST",
+   "answers": 201,
+   "not_corrected": 45,
+   "not_corrected_pct": 22.4
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "ABANDONED BUILDING",
+   "answers": 200,
+   "not_corrected": 104,
+   "not_corrected_pct": 52.0
+  },
+  {
+   "agency": "DEP",
+   "complaint_type": "INDUSTRIAL WASTE",
+   "answers": 199,
+   "not_corrected": 63,
+   "not_corrected_pct": 31.7
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "LOT CONDITION",
+   "answers": 194,
+   "not_corrected": 85,
+   "not_corrected_pct": 43.8
+  },
+  {
+   "agency": "DEP",
+   "complaint_type": "GREEN INFRASTRUCTURE",
+   "answers": 193,
+   "not_corrected": 84,
+   "not_corrected_pct": 43.5
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "UNLEASHED DOG",
+   "answers": 192,
+   "not_corrected": 100,
+   "not_corrected_pct": 52.1
+  },
+  {
+   "agency": "DPR",
+   "complaint_type": "WOOD PILE REMAINING",
+   "answers": 190,
+   "not_corrected": 62,
+   "not_corrected_pct": 32.6
+  },
+  {
+   "agency": "DOE",
+   "complaint_type": "SCHOOL MAINTENANCE",
+   "answers": 188,
+   "not_corrected": 86,
+   "not_corrected_pct": 45.7
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "ZONING VIOLATION",
+   "answers": 172,
+   "not_corrected": 68,
+   "not_corrected_pct": 39.5
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "BIKE/ROLLER/SKATE",
+   "answers": 170,
+   "not_corrected": 129,
+   "not_corrected_pct": 75.9
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "CERTIFICATE OF OCCUPANCY",
+   "answers": 162,
+   "not_corrected": 88,
+   "not_corrected_pct": 54.3
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "NOISE - HOUSE OF WORSHIP",
+   "answers": 135,
+   "not_corrected": 81,
+   "not_corrected_pct": 60.0
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "BIKE RACK",
+   "answers": 132,
+   "not_corrected": 48,
+   "not_corrected_pct": 36.4
+  },
+  {
+   "agency": "HPD",
+   "complaint_type": "HPD LITERATURE REQUEST",
+   "answers": 132,
+   "not_corrected": 14,
+   "not_corrected_pct": 10.6
+  },
+  {
+   "agency": "DOF",
+   "complaint_type": "DOF PROPERTY - PROPERTY VALUE",
+   "answers": 124,
+   "not_corrected": 24,
+   "not_corrected_pct": 19.4
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "BUILDING SIGN",
+   "answers": 120,
+   "not_corrected": 67,
+   "not_corrected_pct": 55.8
+  },
+  {
+   "agency": "TLC",
+   "complaint_type": "GREEN TAXI COMPLAINT",
+   "answers": 119,
+   "not_corrected": 51,
+   "not_corrected_pct": 42.9
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "INDOOR SEWAGE",
+   "answers": 116,
+   "not_corrected": 51,
+   "not_corrected_pct": 44.0
+  },
+  {
+   "agency": "DPR",
+   "complaint_type": "UPROOTED STUMP",
+   "answers": 116,
+   "not_corrected": 44,
+   "not_corrected_pct": 37.9
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "E-SCOOTER",
+   "answers": 114,
+   "not_corrected": 40,
+   "not_corrected_pct": 35.1
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "ASBESTOS",
+   "answers": 113,
+   "not_corrected": 44,
+   "not_corrected_pct": 38.9
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "WALL /RETAINING WALL",
+   "answers": 110,
+   "not_corrected": 40,
+   "not_corrected_pct": 36.4
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "BUILDING CONDITION",
+   "answers": 101,
+   "not_corrected": 42,
+   "not_corrected_pct": 41.6
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "HIGHWAY CONDITION",
+   "answers": 94,
+   "not_corrected": 23,
+   "not_corrected_pct": 24.5
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "DRINKING WATER",
+   "answers": 94,
+   "not_corrected": 31,
+   "not_corrected_pct": 33.0
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "PRIVATELY OWNED PUBLIC SPACE",
+   "answers": 91,
+   "not_corrected": 41,
+   "not_corrected_pct": 45.1
+  },
+  {
+   "agency": "OOS",
+   "complaint_type": "CANNABIS RETAILER",
+   "answers": 89,
+   "not_corrected": 29,
+   "not_corrected_pct": 32.6
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "BRIDGE CONDITION",
+   "answers": 89,
+   "not_corrected": 36,
+   "not_corrected_pct": 40.4
+  },
+  {
+   "agency": "HPD",
+   "complaint_type": "ELEVATOR",
+   "answers": 86,
+   "not_corrected": 37,
+   "not_corrected_pct": 43.0
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "PLUMBING",
+   "answers": 83,
+   "not_corrected": 35,
+   "not_corrected_pct": 42.2
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "PLUMBING WORK IN PAST",
+   "answers": 82,
+   "not_corrected": 36,
+   "not_corrected_pct": 43.9
+  },
+  {
+   "agency": "DEP",
+   "complaint_type": "WASTE WATER TREATMENT PLANT",
+   "answers": 80,
+   "not_corrected": 37,
+   "not_corrected_pct": 46.2
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "GAS HOOKUP/ PIPING",
+   "answers": 78,
+   "not_corrected": 36,
+   "not_corrected_pct": 46.2
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "BUS STOP SHELTER PLACEMENT",
+   "answers": 76,
+   "not_corrected": 28,
+   "not_corrected_pct": 36.8
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "ADVERTISING SIGN",
+   "answers": 76,
+   "not_corrected": 20,
+   "not_corrected_pct": 26.3
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "SEASONAL COLLECTION",
+   "answers": 72,
+   "not_corrected": 5,
+   "not_corrected_pct": 6.9
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "BIKE RACK CONDITION",
+   "answers": 70,
+   "not_corrected": 14,
+   "not_corrected_pct": 20.0
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "FERRY INQUIRY",
+   "answers": 69,
+   "not_corrected": 6,
+   "not_corrected_pct": 8.7
+  },
+  {
+   "agency": "DCWP",
+   "complaint_type": "DCA LITERATURE REQUEST",
+   "answers": 66,
+   "not_corrected": 1,
+   "not_corrected_pct": 1.5
+  },
+  {
+   "agency": "DOF",
+   "complaint_type": "DRIE",
+   "answers": 64,
+   "not_corrected": 2,
+   "not_corrected_pct": 3.1
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "DEMOLITION",
+   "answers": 60,
+   "not_corrected": 24,
+   "not_corrected_pct": 40.0
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "FERRY COMPLAINT",
+   "answers": 57,
+   "not_corrected": 22,
+   "not_corrected_pct": 38.6
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "NON-RESIDENTIAL HEAT",
+   "answers": 45,
+   "not_corrected": 15,
+   "not_corrected_pct": 33.3
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "SAFETY NET",
+   "answers": 44,
+   "not_corrected": 15,
+   "not_corrected_pct": 34.1
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "UNLICENSED CONTRACTOR",
+   "answers": 41,
+   "not_corrected": 20,
+   "not_corrected_pct": 48.8
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "MOLD",
+   "answers": 41,
+   "not_corrected": 23,
+   "not_corrected_pct": 56.1
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "RETAILER COMPLAINT",
+   "answers": 38,
+   "not_corrected": 11,
+   "not_corrected_pct": 28.9
+  },
+  {
+   "agency": "TLC",
+   "complaint_type": "TAXI COMPLIMENT",
+   "answers": 37,
+   "not_corrected": 6,
+   "not_corrected_pct": 16.2
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "ILLEGAL ANIMAL KEPT AS PET",
+   "answers": 37,
+   "not_corrected": 25,
+   "not_corrected_pct": 67.6
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "RECYCLING BASKET COMPLAINT",
+   "answers": 35,
+   "not_corrected": 9,
+   "not_corrected_pct": 25.7
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "POSTING ADVERTISEMENT",
+   "answers": 34,
+   "not_corrected": 16,
+   "not_corrected_pct": 47.1
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "BEACH/POOL/SAUNA COMPLAINT",
+   "answers": 33,
+   "not_corrected": 12,
+   "not_corrected_pct": 36.4
+  },
+  {
+   "agency": "OTI",
+   "complaint_type": "LINKNYC",
+   "answers": 32,
+   "not_corrected": 13,
+   "not_corrected_pct": 40.6
+  },
+  {
+   "agency": "DOF",
+   "complaint_type": "DOF PARKING - DMV CLEARANCE",
+   "answers": 31,
+   "not_corrected": 8,
+   "not_corrected_pct": 25.8
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "SUSPENDED/HANGING SCAFFOLD",
+   "answers": 31,
+   "not_corrected": 12,
+   "not_corrected_pct": 38.7
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "EXCAVATION",
+   "answers": 30,
+   "not_corrected": 11,
+   "not_corrected_pct": 36.7
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "SINGLE ROOM OCCUPANCY",
+   "answers": 27,
+   "not_corrected": 17,
+   "not_corrected_pct": 63.0
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "AWNING/CANOPY/MARQUEE",
+   "answers": 25,
+   "not_corrected": 10,
+   "not_corrected_pct": 40.0
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "BENCH",
+   "answers": 24,
+   "not_corrected": 5,
+   "not_corrected_pct": 20.8
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "DISORDERLY YOUTH",
+   "answers": 22,
+   "not_corrected": 7,
+   "not_corrected_pct": 31.8
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "MUNICIPAL PARKING FACILITY",
+   "answers": 22,
+   "not_corrected": 9,
+   "not_corrected_pct": 40.9
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "PLUMBING WORK IN PROGRESS",
+   "answers": 22,
+   "not_corrected": 12,
+   "not_corrected_pct": 54.5
+  },
+  {
+   "agency": "DFTA",
+   "complaint_type": "HOME DELIVERED MEAL - MISSED DELIVERY",
+   "answers": 19,
+   "not_corrected": 3,
+   "not_corrected_pct": 15.8
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "HIGHWAY SIGN - DAMAGED",
+   "answers": 18,
+   "not_corrected": 3,
+   "not_corrected_pct": 16.7
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "LANDMARK BUILDING",
+   "answers": 17,
+   "not_corrected": 4,
+   "not_corrected_pct": 23.5
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "INCORRECT DATA",
+   "answers": 16,
+   "not_corrected": 6,
+   "not_corrected_pct": 37.5
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "HIGHWAY SIGN - MISSING",
+   "answers": 14,
+   "not_corrected": 3,
+   "not_corrected_pct": 21.4
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "LIFEGUARD",
+   "answers": 13,
+   "not_corrected": 10,
+   "not_corrected_pct": 76.9
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "ILLEGAL ANIMAL SOLD",
+   "answers": 13,
+   "not_corrected": 8,
+   "not_corrected_pct": 61.5
+  },
+  {
+   "agency": "DEP",
+   "complaint_type": "DEP LITERATURE REQUEST",
+   "answers": 13,
+   "not_corrected": 1,
+   "not_corrected_pct": 7.7
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "BUILDING SPRINKLER SYSTEM",
+   "answers": 13,
+   "not_corrected": 1,
+   "not_corrected_pct": 7.7
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "ANIMAL FACILITY - NO PERMIT",
+   "answers": 12,
+   "not_corrected": 7,
+   "not_corrected_pct": 58.3
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "CRANE",
+   "answers": 11,
+   "not_corrected": 5,
+   "not_corrected_pct": 45.5
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "SMOKING OR VAPING",
+   "answers": 11,
+   "not_corrected": 6,
+   "not_corrected_pct": 54.5
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "PUBLIC TOILET",
+   "answers": 10,
+   "not_corrected": 0,
+   "not_corrected_pct": 0.0
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "PET SALE",
+   "answers": 10,
+   "not_corrected": 7,
+   "not_corrected_pct": 70.0
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "BUILDING DRINKING WATER TANK",
+   "answers": 9,
+   "not_corrected": 4,
+   "not_corrected_pct": 44.4
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "INSTITUTION DISPOSAL COMPLAINT",
+   "answers": 9,
+   "not_corrected": 2,
+   "not_corrected_pct": 22.2
+  },
+  {
+   "agency": "DORIS",
+   "complaint_type": "DORIS LITERATURE REQUEST",
+   "answers": 8,
+   "not_corrected": 0,
+   "not_corrected_pct": 0.0
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "UNSANITARY ANIMAL FACILITY",
+   "answers": 7,
+   "not_corrected": 6,
+   "not_corrected_pct": 85.7
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "HARBORING BEES/WASPS",
+   "answers": 7,
+   "not_corrected": 7,
+   "not_corrected_pct": 100.0
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "PET SHOP",
+   "answers": 7,
+   "not_corrected": 3,
+   "not_corrected_pct": 42.9
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "POISON IVY",
+   "answers": 6,
+   "not_corrected": 3,
+   "not_corrected_pct": 50.0
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "ADULT ESTABLISHMENT",
+   "answers": 6,
+   "not_corrected": 1,
+   "not_corrected_pct": 16.7
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "SPECIAL NATURAL AREA DISTRICT",
+   "answers": 6,
+   "not_corrected": 2,
+   "not_corrected_pct": 33.3
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "DECK SAFETY",
+   "answers": 5,
+   "not_corrected": 0,
+   "not_corrected_pct": 0.0
+  },
+  {
+   "agency": "DFTA",
+   "complaint_type": "CASE MANAGEMENT AGENCY COMPLAINT",
+   "answers": 5,
+   "not_corrected": 4,
+   "not_corrected_pct": 80.0
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "DEP STREET CONDITION",
+   "answers": 5,
+   "not_corrected": 0,
+   "not_corrected_pct": 0.0
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "COOLING TOWER",
+   "answers": 4,
+   "not_corrected": 2,
+   "not_corrected_pct": 50.0
+  },
+  {
+   "agency": "TLC",
+   "complaint_type": "TAXI REPORT",
+   "answers": 4,
+   "not_corrected": 1,
+   "not_corrected_pct": 25.0
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "SNOW",
+   "answers": 3,
+   "not_corrected": 1,
+   "not_corrected_pct": 33.3
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "SMOKING",
+   "answers": 3,
+   "not_corrected": 1,
+   "not_corrected_pct": 33.3
+  },
+  {
+   "agency": "TLC",
+   "complaint_type": "TAXI LICENSEE COMPLAINT",
+   "answers": 3,
+   "not_corrected": 0,
+   "not_corrected_pct": 0.0
+  },
+  {
+   "agency": "DOB",
+   "complaint_type": "SINGLE OCCUPANCY BATHROOM",
+   "answers": 3,
+   "not_corrected": 1,
+   "not_corrected_pct": 33.3
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "HIGHWAY SIGN - DANGLING",
+   "answers": 3,
+   "not_corrected": 1,
+   "not_corrected_pct": 33.3
+  },
+  {
+   "agency": "DFTA",
+   "complaint_type": "LEGAL SERVICES PROVIDER COMPLAINT",
+   "answers": 3,
+   "not_corrected": 1,
+   "not_corrected_pct": 33.3
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "WAYFINDING",
+   "answers": 3,
+   "not_corrected": 1,
+   "not_corrected_pct": 33.3
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "DEP SIDEWALK CONDITION",
+   "answers": 2,
+   "not_corrected": 0,
+   "not_corrected_pct": 0.0
+  },
+  {
+   "agency": "DPR",
+   "complaint_type": "DPR INTERNAL",
+   "answers": 2,
+   "not_corrected": 1,
+   "not_corrected_pct": 50.0
+  },
+  {
+   "agency": "NYPD",
+   "complaint_type": "SQUEEGEE",
+   "answers": 2,
+   "not_corrected": 1,
+   "not_corrected_pct": 50.0
+  },
+  {
+   "agency": "OTI",
+   "complaint_type": "PUBLIC PAYPHONE COMPLAINT",
+   "answers": 2,
+   "not_corrected": 0,
+   "not_corrected_pct": 0.0
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "RADIOACTIVE MATERIAL",
+   "answers": 2,
+   "not_corrected": 0,
+   "not_corrected_pct": 0.0
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "DEP HIGHWAY CONDITION",
+   "answers": 1,
+   "not_corrected": 1,
+   "not_corrected_pct": 100.0
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "TUNNEL CONDITION",
+   "answers": 1,
+   "not_corrected": 0,
+   "not_corrected_pct": 0.0
+  },
+  {
+   "agency": "TLC",
+   "complaint_type": "FOUND PROPERTY",
+   "answers": 1,
+   "not_corrected": 0,
+   "not_corrected_pct": 0.0
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "X-RAY MACHINE/EQUIPMENT",
+   "answers": 1,
+   "not_corrected": 0,
+   "not_corrected_pct": 0.0
+  },
+  {
+   "agency": "NYCEM",
+   "complaint_type": "OEM LITERATURE REQUEST",
+   "answers": 1,
+   "not_corrected": 0,
+   "not_corrected_pct": 0.0
+  },
+  {
+   "agency": "DOT",
+   "complaint_type": "BUILDING CONDITION",
+   "answers": 1,
+   "not_corrected": 0,
+   "not_corrected_pct": 0.0
+  },
+  {
+   "agency": "DSNY",
+   "complaint_type": "OIL OR GAS SPILL",
+   "answers": 1,
+   "not_corrected": 0,
+   "not_corrected_pct": 0.0
+  },
+  {
+   "agency": "DOHMH",
+   "complaint_type": "MOBILE FOOD VENDOR",
+   "answers": 1,
+   "not_corrected": 0,
+   "not_corrected_pct": 0.0
+  },
+  {
+   "agency": "TLC",
+   "complaint_type": "FOR HIRE VEHICLE REPORT",
+   "answers": 1,
+   "not_corrected": 0,
+   "not_corrected_pct": 0.0
+  },
+  {
+   "agency": "DEP",
+   "complaint_type": "DRY WEATHER DISCHARGE",
+   "answers": 1,
+   "not_corrected": 1,
+   "not_corrected_pct": 100.0
+  }
+ ]
+}
