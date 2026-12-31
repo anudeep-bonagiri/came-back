@@ -183,6 +183,20 @@ def leave_one_out(kinds):
     return {"lowest": low[0], "lowest_leaves_out": name(low[1]), "highest": high[0], "highest_leaves_out": name(high[1])}
 
 
+def gap_inside_agencies(kinds):
+    """The gap counted inside each agency that has kinds on both sides, then averaged by its came-back answers.
+
+    Agencies are liked and disliked for many reasons. If the gap is only "NYPD against the rest", it vanishes here."""
+    out = {}
+    for agency in sorted({k["agency"] for k in kinds}):
+        own = [k for k in kinds if k["agency"] == agency]
+        gap = gap_of(own)
+        if gap is not None:
+            out[agency] = {"gap_points": gap, "came_back_answers": sum(k["answers"] for k in own if k["side"] == "came_back_groups")}
+    n = sum(a["came_back_answers"] for a in out.values())
+    return {"points": round(sum(a["gap_points"] * a["came_back_answers"] for a in out.values()) / n, 2), "agencies": out} if n else None
+
+
 def by_agency_sides(kinds):
     """Survey answers each agency brings to each side, so a reader sees who the check covers."""
     out = {}
@@ -227,6 +241,7 @@ def survey_split(con, label_sql, claimed_only, cut, end):
     a, b = out["came_back_groups"]["pct"], out["other_groups"]["pct"]
     out["gap_points"] = round(a - b, 2) if a is not None and b is not None else None
     out["gap_without_one_kind"] = leave_one_out(kinds)
+    out["gap_inside_agencies"] = gap_inside_agencies(kinds)
     out["answers_by_agency"] = by_agency_sides(kinds)
     kinds.sort(key=lambda k: (-k["answers"], k["agency"], k["complaint_type"], k["closing_group"] or ""))
     out["kinds"] = kinds
@@ -459,6 +474,10 @@ def main():
     if loo:
         print("  With any one kind left out the gap runs from %s points (without %s) to %s points (without %s)."
               % (loo["lowest"], loo["lowest_leaves_out"], loo["highest"], loo["highest_leaves_out"]))
+    ins = sv.get("gap_inside_agencies")
+    if ins:
+        print("  Inside one agency at a time the gap is %s points: %s." % (ins["points"], ", ".join(
+            "%s %s on %d answers" % (ag, v["gap_points"], v["came_back_answers"]) for ag, v in ins["agencies"].items())))
     print("  Survey answers used, per agency (come back often / other): "
           + ", ".join("%s %d / %d" % (ag, v["came_back_groups"], v["other_groups"])
                       for ag, v in sv["answers_by_agency"].items()))

@@ -6,7 +6,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from closing import group_of  # noqa: E402
-from facts import by_agency_sides, gap_of, leave_one_out  # noqa: E402
+from facts import by_agency_sides, gap_inside_agencies, gap_of, leave_one_out  # noqa: E402
 from read import key_of, load, mark, next_unmarked, save  # noqa: E402
 
 HEAD = ["chain", "same_problem", "first_report", "second_report"]
@@ -53,6 +53,15 @@ def test_gap_and_the_gap_with_each_kind_left_out():
     assert out["lowest"] == 20.0 and out["lowest_leaves_out"].startswith("A")
     assert out["highest"] == 40.0 and out["highest_leaves_out"].startswith("B")
     assert by_agency_sides(kinds)["A"] == {"came_back_groups": 100, "other_groups": 0}
+
+
+def test_a_gap_that_is_only_one_agency_against_another_is_gone_inside_them():
+    kinds = [kind("A", "came_back_groups", 300, 180), kind("A", "other_groups", 100, 60),
+             kind("B", "came_back_groups", 100, 20), kind("B", "other_groups", 300, 30), kind("C", "other_groups", 50, 5)]
+    assert gap_of(kinds) > 25
+    out = gap_inside_agencies(kinds)
+    assert out["agencies"]["A"]["gap_points"] == 0 and out["agencies"]["B"]["gap_points"] == 10
+    assert out["points"] == 2.5 and "C" not in out["agencies"]
 
 
 def test_gap_is_empty_when_one_side_has_no_answers():

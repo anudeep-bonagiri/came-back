@@ -30,14 +30,14 @@ export function day(text: string): string {
   return `${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]}, ${h % 12 || 12}:${m[5]} ${h < 12 ? 'AM' : 'PM'}`;
 }
 
+// What the closing words say, in short. A wording no rule knows ("other") gets no label: the words themselves are shown.
 export const GROUPS: Record<string, string> = {
   says_fixed: 'says it was fixed',
   did_not_observe: 'says no problem was seen',
   no_action: 'says no action was taken',
   passed_on: 'passed it to another agency',
-  still_going: 'says the case is still going',
+  still_going: 'says a violation was issued or the case goes on',
   work_scheduled: 'says work is scheduled',
-  other: 'wording not sorted',
 };
 
 // Some city records carry a degree sign that was encoded twice and reads as "55\u00c3\u0082\u00c2\u00b0 F".

@@ -77,21 +77,23 @@ function cityFlock(t: Heat['totals']): boolean[] {
   return flags;
 }
 
-async function load<T>(path: string): Promise<T> {
-  const res = await fetch(path);
+// A file that has gone quiet counts as failed after a while, so nobody waits on it for ever.
+async function load<T>(path: string, seconds = 15): Promise<T> {
+  const res = await fetch(path, { signal: AbortSignal.timeout(seconds * 1000) });
   if (!res.ok) throw new Error(`${path} answered ${res.status}`);
   return res.json();
 }
 
 export default function Page() {
   const [heat, setHeat] = useState<Heat | null>(null);
-  const [data, setData] = useState<Repeats | null>(null);
+  // The Bronx list: undefined while it is on its way, null when it did not load.
+  const [data, setData] = useState<Repeats | null | undefined>(undefined);
   const [survey, setSurvey] = useState<Survey | null>(null);
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [typed, setTyped] = useState('');
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
-  const [shown, setShown] = useState<Place | null>(null);
+  const [openAt, setOpenAt] = useState<string | null>(null);
   // The chains at the address on screen: a list, or on their way, or not to be had.
   const [chains, setChains] = useState<Chain[] | 'loading' | 'failed'>([]);
   const asked = useRef('');
@@ -110,9 +112,8 @@ export default function Page() {
   useEffect(() => {
     // The whole city's heat complaints are the page. The repeats in the Bronx and the survey are extra: without
     // them the page still answers.
-    Promise.all([load<Heat>('/data/heat.json'), load<Repeats>('/data/repeats.json').catch(() => null)])
-      .then(([h, z]) => { setHeat(h); setData(z); setLoadState('ready'); })
-      .catch(() => setLoadState('failed'));
+    load<Heat>('/data/heat.json', 45).then((h) => { setHeat(h); setLoadState('ready'); }).catch(() => setLoadState('failed'));
+    load<Repeats>('/data/repeats.json').then(setData).catch(() => setData(null));
     // The survey is a second file. If it does not load, the chains still show and the bar is hidden.
     load<Survey>('/data/survey.json').then(setSurvey).catch(() => setSurvey(null));
     // Pick up an address sent by the plain form (?q=), or typed before the script was ready.
@@ -125,12 +126,12 @@ export default function Page() {
     return () => window.removeEventListener('resize', fit);
   }, []);
 
-  // A search made while the records were still loading runs as soon as they arrive.
+  // A search made while the records were still loading runs again as each file arrives, until it has its answer.
   useEffect(() => {
     if (pending == null || loadState === 'loading') return;
     setPending(null);
     go(pending);
-  }, [pending, loadState]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [loadState, data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Every building the page can answer for, under one name: "35 EAST 176 STREET, Bronx 10453".
   const places = useMemo(() => {
@@ -145,6 +146,9 @@ export default function Page() {
     return new Map(Array.from(byKey.values(), (p) => [p.label, p]));
   }, [heat, data]);
   const addresses = useMemo(() => Array.from(places.keys()), [places]);
+  // The address on screen. It is looked up again when the Bronx list arrives, so its repeats turn up by themselves.
+  const shown = (openAt && places.get(openAt)) || null;
+  useEffect(() => { if (shown) fetchChains(shown); }, [shown?.label, shown?.chains]); // eslint-disable-line react-hooks/exhaustive-deps
   const options = useMemo(() => (open ? suggest(addresses, typed) : []), [open, addresses, typed]);
   const surveyFor = (c: Chain) => {
     const g = survey?.groups.find((s) => s.agency === c.agency && s.complaint_type === c.complaint_type.toUpperCase());
@@ -158,8 +162,8 @@ export default function Page() {
     if (box.current) box.current.value = address;
     setOpen(false);
     setNote('');
-    setShown(place);
-    fetchChains(place);
+    setPending(null);
+    setOpenAt(address);
     setRound((n) => n + 1);
     setLeft(null);
     setShoos(0);
@@ -190,7 +194,7 @@ export default function Page() {
 
   function wholeCity() {
     window.clearTimeout(scroll.current);
-    setShown(null); setNote(''); setTyped(''); setOpen(false);
+    setOpenAt(null); setNote(''); setTyped(''); setOpen(false);
     if (box.current) box.current.value = '';
     setRound((n) => n + 1); setLeft(null); setShoos(0);
   }
@@ -205,11 +209,12 @@ export default function Page() {
       return;
     }
     if (loadState === 'loading') { setNote('Loading the records.'); setPending(text); return; }
-    if (loadState === 'failed' || !heat) { setShown(null); setNote('The records could not be loaded. Check your connection and try again.'); return; }
+    if (loadState === 'failed' || !heat) { setOpenAt(null); setNote('The records could not be loaded. Check your connection and try again.'); return; }
     const hit = pick(addresses, text);
     if (hit) { show(hit); return; }
+    if (data === undefined) { setNote('Loading the records.'); setPending(text); return; }
     const fits = suggest(addresses, text);
-    setShown(null);
+    setOpenAt(null);
     if (fits.length) {
       setOpen(true);
       // The street address is here, but under another borough or ZIP than the one typed. Say so and let the person choose.
@@ -234,7 +239,7 @@ export default function Page() {
   const [closures, again, proven] = [sum(3), sum(4), sum(5)];
   const flock = useMemo(
     () => (!room || !heat ? [] : shown ? Array.from({ length: shown.rows.length ? Math.max(again, proven) : shown.again }, (_, i) => i < proven).slice(0, room) : cityFlock(heat.totals)),
-    [room, shown, heat], // eslint-disable-line react-hooks/exhaustive-deps
+    [room, shown?.label, shown?.again, heat], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const banded = flock.filter(Boolean).length;
   const flockKey = `${shown ? shown.label : 'city'}:${flock.length}:${round}`;
@@ -251,7 +256,7 @@ export default function Page() {
         <Ledge ref={ledge} flags={flock} flockKey={flockKey} bandLate={!!shown} onSettle={setLeft}>
           <div className="words">
             <h1>311 complaints that flew back to your building</h1>
-            <p className="line">Heat complaints New York closed, then its own inspector found true.</p>
+            <p className="line">Heat complaints New York closed, then its inspector found true.</p>
           </div>
         </Ledge>
         <div className="wall">
@@ -269,7 +274,7 @@ export default function Page() {
                     </p>
                     <p className="key">
                       {left == null
-                        ? <>Each pigeon: about {num(rate)} repeats. <span className="band" /> violation written.{canShoo && <span className="tap"> Tap to shoo them.</span>}</>
+                        ? <>Each pigeon: about {num(rate)} repeats. <span className="band" /> violation written.{canShoo && <span className="tap"> Tap to shoo.</span>}</>
                         : <><span className="band" /> {left} of {flock.length} came back. Each is about {num(rate)} repeats.</>}
                     </p>
                   </>
@@ -304,7 +309,7 @@ export default function Page() {
                   name="q"
                   ref={box}
                   aria-label="Street address in New York City"
-                  placeholder="Type a New York address"
+                  placeholder="New York address"
                   autoComplete="off"
                   onChange={(e) => { setTyped(e.target.value); setOpen(true); setNote(''); }}
                 />
@@ -344,7 +349,8 @@ export default function Page() {
           <h2>{shown.label}</h2>
           {heat && shown.rows.length > 0 && <Building heat={heat} rows={shown.rows} />}
           <div className="repeats" data-testid="repeats">
-            {!data ? <><h3>Repeats of any problem</h3><p>The list could not be loaded, so none are shown here. Reload the page to try again.</p></>
+            {data === undefined ? <><h3>Repeats of any problem</h3><p role="status">Reading the list now.</p></>
+              : !data ? <><h3>Repeats of any problem</h3><p>The list could not be loaded, so none are shown here. Reload the page to try again.</p></>
               : !data.zips.includes(shown.zip) ? (
                 <>
                   <h3>Repeats of other problems are not loaded here</h3>
@@ -421,7 +427,7 @@ export default function Page() {
                           <>
                             <p className="closed">
                               {mins < 0 ? 'The record gives a close time before the report time.' : <b>Closed in {span(mins)}</b>}
-                              {st.group && mins >= 0 && <>. The agency {GROUPS[st.group] || 'closed it'}.</>}
+                              {st.group && mins >= 0 && GROUPS[st.group] && <>. The agency {GROUPS[st.group]}.</>}
                               {st.quick_close && <span className="quick" data-testid="quick-close">Closed in under 10 minutes</span>}
                             </p>
                             {st.resolution_description
