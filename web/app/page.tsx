@@ -79,7 +79,7 @@ function cityFlock(t: Heat['totals']): boolean[] {
 
 // A file that has gone quiet counts as failed after a while, so nobody waits on it for ever.
 async function load<T>(path: string, seconds = 15): Promise<T> {
-  const res = await fetch(path, { signal: AbortSignal.timeout(seconds * 1000) });
+  const res = await fetch(`/${path}`, { signal: AbortSignal.timeout(seconds * 1000) });
   if (!res.ok) throw new Error(`${path} answered ${res.status}`);
   return res.json();
 }
@@ -112,10 +112,10 @@ export default function Page() {
   useEffect(() => {
     // The whole city's heat complaints are the page. The repeats in the Bronx and the survey are extra: without
     // them the page still answers.
-    load<Heat>('/data/heat.json', 45).then((h) => { setHeat(h); setLoadState('ready'); }).catch(() => setLoadState('failed'));
-    load<Repeats>('/data/repeats.json').then(setData).catch(() => setData(null));
+    fetchHeat();
+    load<Repeats>('data/repeats.json').then(setData).catch(() => setData(null));
     // The survey is a second file. If it does not load, the chains still show and the bar is hidden.
-    load<Survey>('/data/survey.json').then(setSurvey).catch(() => setSurvey(null));
+    load<Survey>('data/survey.json').then(setSurvey).catch(() => setSurvey(null));
     // Pick up an address sent by the plain form (?q=), or typed before the script was ready.
     const sent = new URLSearchParams(window.location.search).get('q');
     if (sent && box.current) { box.current.value = sent; setTyped(sent); setPending(sent); }
@@ -126,10 +126,16 @@ export default function Page() {
     return () => window.removeEventListener('resize', fit);
   }, []);
 
+  function fetchHeat() {
+    setLoadState('loading');
+    load<Heat>('data/heat.json', 45).then((h) => { setHeat(h); setLoadState('ready'); }).catch(() => setLoadState('failed'));
+  }
+
   // A search made while the records were still loading runs again as each file arrives, until it has its answer.
   useEffect(() => {
     if (pending == null || loadState === 'loading') return;
     setPending(null);
+    if (loadState === 'failed') { setNote('The records could not be loaded. Check your connection and try again.'); return; }
     go(pending);
   }, [loadState, data]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -179,7 +185,7 @@ export default function Page() {
     asked.current = place.label;
     if (!place.chains) { setChains([]); return; }
     setChains('loading');
-    load<{ chains: Chain[] }>(`/data/zip/${place.zip}.json`)
+    load<{ chains: Chain[] }>(`data/zip/${place.zip}.json`)
       .then((f) => f.chains.filter((c) => c.address && normalize(c.address) === normalize(place.label)))
       .catch(() => 'failed' as const)
       .then((got) => { if (asked.current === place.label) setChains(got); });
@@ -209,7 +215,8 @@ export default function Page() {
       return;
     }
     if (loadState === 'loading') { setNote('Loading the records.'); setPending(text); return; }
-    if (loadState === 'failed' || !heat) { setOpenAt(null); setNote('The records could not be loaded. Check your connection and try again.'); return; }
+    // The records failed before. A press is a new try, and the search runs if it works.
+    if (loadState === 'failed' || !heat) { setOpenAt(null); setNote('Loading the records.'); setPending(text); fetchHeat(); return; }
     const hit = pick(addresses, text);
     if (hit) { show(hit); return; }
     if (data === undefined) { setNote('Loading the records.'); setPending(text); return; }
@@ -302,7 +309,7 @@ export default function Page() {
               )}
             </div>
             <div className="askbox">
-            <form className="ask" action="/" method="get" onSubmit={(e) => { e.preventDefault(); go(box.current?.value ?? typed); }}>
+            <form className="ask" method="get" onSubmit={(e) => { e.preventDefault(); go(box.current?.value ?? typed); }}>
               <div className="field">
                 <input
                   type="text"

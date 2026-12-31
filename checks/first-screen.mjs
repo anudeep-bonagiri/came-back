@@ -2,6 +2,7 @@
 // 1. On a phone, 60 words or fewer on the first screen with the hint in the empty box counted too, on a tall and a short phone.
 // 2. When the Bronx list hangs, a building with heat records still opens at once, and its repeats turn up when the list does.
 // 3. When the Bronx list never comes, an address that is not found is told so, and not left on "Loading".
+// 4. After a failed load, pressing the button again really tries again, and the search runs.
 import { BASE, fail, getJson, openBrowser, pass, squash } from './lib.mjs';
 
 const heat = await getJson('/data/heat.json');
@@ -64,6 +65,22 @@ const never = async () => {
   } finally { await browser.close(); }
 };
 
-const [tall, short, secs] = await Promise.all([words(844), words(664), slow(), never()]);
+const again = async () => {
+  const { browser, page } = await openBrowser({ width: 390, height: 844 });
+  try {
+    let down = true;
+    await page.route('**/data/heat.json', (r) => (down ? r.abort() : r.continue()));
+    await page.goto(BASE, { waitUntil: 'networkidle' });
+    await type(page, both[0]);
+    await page.locator('[data-testid=note]', { hasText: /could not be loaded/ }).waitFor({ state: 'visible' })
+      .catch(() => fail('a note that the records could not be loaded', 'none'));
+    down = false;
+    await type(page, `${both[0]}, ${both[1]} ${both[2]}`);
+    await page.locator('[data-testid=verdict]').waitFor({ state: 'visible' })
+      .catch(() => fail('the answer on the next press, once the connection is back', 'still no answer'));
+  } finally { await browser.close(); }
+};
+
+const [tall, short, secs] = await Promise.all([words(844), words(664), slow(), never(), again()]);
 for (const [n, h] of [[tall, 844], [short, 664]]) if (n > 60) fail(`60 words or fewer at 390 x ${h}, hint counted`, `${n} words`);
-pass(`${tall} words at 390 x 844 and ${short} at 390 x 664 with the hint counted; heat answer in ${secs} s while the Bronx list hangs, repeats follow; a list that never comes is said out loud`);
+pass(`${tall} words at 390 x 844 and ${short} at 390 x 664 with the hint counted; heat answer in ${secs} s while the Bronx list hangs, repeats follow; a list that never comes is said out loud; a press after a failed load tries again`);
