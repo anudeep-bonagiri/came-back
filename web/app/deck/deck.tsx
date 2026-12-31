@@ -107,7 +107,8 @@ function Product() {
         <p className="a part" style={d(0)}>2. Proposed solution</p>
         <h2 className="a" style={d(1)}>Type an address. Read the closing, the second report and the violation, in order.</h2>
         <p className="a body" style={d(3)}>This is the real page, running. It searches 22,513 buildings in the browser.</p>
-        <p className="a body" style={d(4)}>If nothing is on file, it says so.</p>
+        <p className="a body" style={d(4)}>One click copies the case with its record numbers, for 311 or a council office.</p>
+        <p className="a body" style={d(5)}>If nothing is on file, it says so.</p>
       </div>
       <div className="a screen" style={d(2)}>
         <iframe src={`/?q=10%20East%2028%20Street`} title="The Came Back page, open on 10 East 28 Street" tabIndex={-1} />
@@ -145,7 +146,7 @@ const BOXES: [number, string, string, string][] = [
   [345, 'Python', 'pipeline/pull_housing.py', 'One CSV per file and month. closing.py sorts the closing words'],
   [650, 'DuckDB', 'pipeline/proven.py', 'Joins on building, apartment and date. Asks the same of the neighbors'],
   [955, 'heat.json', '1.4 MB, static', '22,513 buildings and the 1,077 cases in full'],
-  [1260, 'Next.js on Vercel', 'React, TypeScript, Canvas', 'Searches the file in the browser. No database, no server code'],
+  [1260, 'Next.js on Vercel', 'React, TypeScript', 'Searches the file in the browser. No database, no server code'],
 ];
 const SENT = ['444,330 complaints', 'CSV files', '1,077 cases', 'one fetch'];
 function Arch() {
@@ -202,7 +203,7 @@ function Test() {
 
 function Honest() {
   const rows: [string, string][] = [
-    ['77 tests', 'pytest and Node. Seven more scripts click through the page and look cases up again in the live city files.'],
+    ['78 tests', 'pytest and Node. Seven more scripts click through the page and look cases up again in the live city files.'],
     ['It says no', '2803 Gunther Avenue: 17 came back, 0 violations. "That can be a busy building, not a wrong closure."'],
     ['October 2026: 0.93', 'One month shows no difference. All 12 months together give 2.05, but the rule was chosen on most of them.'],
     ['310 of 1,077', 'began as an "entire building" complaint filed from a named apartment. The page marks them.'],
@@ -223,10 +224,9 @@ function Next() {
       <p className="a part" style={d(0)}>5. Future scope</p>
       <h2 className="a" style={d(1)}>Next, not built yet.</h2>
       <ol className="rules wide">
-        <li className="a" style={d(3)}><span>1</span><div><b>A next step on every case.</b> What the tenant can do now, with the record numbers filled in.</div></li>
-        <li className="a" style={d(5)}><span>2</span><div><b>A list for each council district, every month.</b> HPD&rsquo;s file already carries the district.</div></li>
-        <li className="a" style={d(7)}><span>3</span><div><b>The next test is named already.</b> December 2026 closings, same command, same mark of 1.5, counted once on January 12.</div></li>
-        <li className="a" style={d(9)}><span>4</span><div><b>Another city</b> needs three things in its open data: the apartment, the closing words, and what the inspector wrote.</div></li>
+        <li className="a" style={d(3)}><span>1</span><div><b>A list for each council district, every month.</b> HPD&rsquo;s file already carries the district.</div></li>
+        <li className="a" style={d(5)}><span>2</span><div><b>The next test is named already.</b> December 2026 closings, same command, same mark of 1.5, counted once, on or after January 12.</div></li>
+        <li className="a" style={d(7)}><span>3</span><div><b>Another city</b> needs three things in its open data: the apartment, the closing words, and what the inspector wrote.</div></li>
       </ol>
     </div>
   );

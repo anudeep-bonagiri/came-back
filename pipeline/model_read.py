@@ -1,4 +1,5 @@
 """Came Back, the model read: two AI models from different companies read the 100 chains. The plan is docs/READ_PLAN.md.
+Reader a is Claude Sonnet 5.6 (Anthropic), reader b is GPT-6 Sol (OpenAI). This file makes no model call: it writes the packets and counts the answers.
 
   .venv/bin/python pipeline/model_read.py packets --raw data/raw --out DIR   write what each reader sees
   .venv/bin/python pipeline/model_read.py count --answers DIR                count once, fill data/hand_read.csv and data/model_read.csv

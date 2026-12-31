@@ -32,8 +32,16 @@ const look = async () => {
     const cases = await page.locator('[data-testid=case]').count();
     if (cases !== heat.buildings[one][5]) fail(`${heat.buildings[one][5]} cases at ${label(heat.buildings[one])}`, cases);
     if (/located at apt/i.test(await page.locator('body').innerText())) fail('no apartment number on the page', 'one is shown');
+    // The next step: the case in words, with the record numbers the city knows it by, and where to go.
+    const c = heat.cases.find((x) => x.at === one);
+    await page.locator('[data-testid=copy]').first().click();
+    const words = squash(await page.locator('[data-testid=copied]').first().innerText());
+    for (const k of [c.first, c.second, c.violation]) if (k && !words.includes(k)) fail(`record ${k} in the copied words`, words);
+    const next = page.locator('[data-testid=next]');
+    if (!/Call 311/.test(await next.innerText()) || !/Housing Court/.test(await next.innerText())) fail('what a tenant can do next', await next.innerText());
     await search(page, label(heat.buildings[busy]));
     await page.locator('[data-testid=verdict][data-proven="0"]').waitFor({ state: 'visible' });
+    if (!(await next.isVisible()) || await page.locator('[data-testid=copy]').count()) fail('a next step and no case to copy at a building without one', 'not so');
     if (await page.locator('[data-testid=case]').count()) fail('no case at a busy building without a violation', 'a case is shown');
     return cases;
   } finally {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GROUPS, day, degrees, minutesBetween, span, whyLeftOut } from './format.ts';
+import { GROUPS, caseInWords, day, degrees, minutesBetween, span, whyLeftOut } from './format.ts';
 
 test('span picks minutes, hours or days', () => {
   assert.equal(span(1), '1 minute');
@@ -30,4 +30,13 @@ test('the reason a chain is left out fits that chain', () => {
   assert.match(whyLeftOut({ complaint_type: 'Noise - Residential', matched_by: 'bbl' }), /^Noise and parking/);
   assert.match(whyLeftOut({ complaint_type: 'Illegal Parking', matched_by: 'address' }), /^Noise and parking/);
   assert.match(whyLeftOut({ complaint_type: 'Street Condition', matched_by: 'address' }), /lot number/);
+});
+
+test('a case in words carries both record numbers, the violation and the dates, and copes with a missing number', () => {
+  const c = { first: '67160912', made: '2025-12-12T21:34:24', closed: '2025-12-15T13:19:45', second: null, made2: '2025-12-19T23:15:20',
+    violation: '18530497', seen: '2025-12-23', wrote: 'PROVIDE HOT WATER' };
+  const text = caseInWords('10 EAST 28 STREET, Manhattan 10016', 'Corrected. ', c);
+  assert.match(text, /^10 EAST 28 STREET, Manhattan 10016\. .*\(311 record 67160912\) was reported on Dec 12, 2025 and closed on Dec 15, 2025\./);
+  assert.match(text, /"Corrected\." The same apartment filed another one on Dec 19, 2025\. .*violation 18530497 there on Dec 23, 2025: "PROVIDE HOT WATER"\. All of this/);
+  assert.doesNotMatch(text, /null|undefined/);
 });

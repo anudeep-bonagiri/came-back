@@ -1,7 +1,8 @@
 // One building's heat complaints: the closures the city's own inspector then contradicted, or a plain line
 // that says nothing here does. Everything comes from /data/heat.json, made by pipeline/proven.py.
 
-import { minutesBetween, day, degrees, span } from '../lib/format';
+import { useState } from 'react';
+import { caseInWords, minutesBetween, day, degrees, span } from '../lib/format';
 
 export type Row = [address: string, borough: string, zip: string, closures: number, again: number, proven: number];
 export type Case = {
@@ -37,6 +38,42 @@ function Neighbours({ c, days }: { c: Case; days: number }) {
     {c.neighbours_hit === 1 ? ' was' : ' were'} written up in the same {days} days.</>;
 }
 
+// Hands the case over in words. The text is shown as well, so it still works where a browser blocks copying.
+function CopyCase({ text }: { text: string }) {
+  const [said, setSaid] = useState('');
+  const copy = () => navigator.clipboard.writeText(text).then(() => setSaid('Copied:'), () => setSaid('Select and copy this:'));
+  return (
+    <div className="copy">
+      <button type="button" className="plain" data-testid="copy" onClick={copy}>Copy this case with its record numbers</button>
+      {said && <p className="small" role="status" data-testid="copied"><b>{said}</b> {text}</p>}
+    </div>
+  );
+}
+
+// What the city's own pages tell a tenant to do. Read on December 31, 2026.
+function NextStep({ proven }: { proven: number }) {
+  const out = { target: '_blank', rel: 'noopener noreferrer' };
+  return (
+    <div className="repeats next" id="next" data-testid="next">
+      <h3>What a tenant here can do next</h3>
+      <ol>
+        <li><b>Still no heat or hot water? Report it again.</b> Call 311 or use{' '}
+          <a href="https://portal.311.nyc.gov/article/?kanumber=KA-01036" {...out}>the city&rsquo;s heat complaint page</a>. The city&rsquo;s own
+          closing notes ask for a new report if the problem is still there.</li>
+        {proven > 0 && <li><b>Bring the record numbers.</b> &ldquo;Copy this case&rdquo; above puts both reports and the violation in a few sentences, for 311 or a council office.</li>}
+        <li><b>No repair from the owner?</b> A tenant can start an HP case in Housing Court, and does not need a lawyer for it. Housing
+          Court Answers explains how: <a href="tel:+12129624795">212-962-4795</a>. See <a
+            href="https://www.nyc.gov/site/hpd/services-and-information/housing-court.page" {...out}>HPD on Housing Court</a>.</li>
+      </ol>
+      <p className="small">
+        The law: hot water of at least 120&deg;F all year. From October 1 to May 31, at least 62&deg;F inside at night, and 68&deg;F by day when it is below
+        55&deg;F outside (<a href="https://www.nyc.gov/site/hpd/services-and-information/heat-and-hot-water-information.page" {...out}>HPD</a>). This is
+        general information, not legal advice.
+      </p>
+    </div>
+  );
+}
+
 export function Building({ heat, rows }: { heat: Heat; rows: number[] }) {
   const mine = rows.map((i) => heat.buildings[i]);
   const total = (k: 3 | 4 | 5) => mine.reduce((n, r) => n + r[k], 0);
@@ -45,6 +82,7 @@ export function Building({ heat, rows }: { heat: Heat; rows: number[] }) {
   const city = heat.totals;
   if (!proven) {
     return (
+      <>
       <div className="verdict" data-testid="verdict" data-proven="0">
         <h3>No closed heat complaint here was contradicted by an inspector.</h3>
         <p>
@@ -54,6 +92,8 @@ export function Building({ heat, rows }: { heat: Heat; rows: number[] }) {
             : <>None came back from the same apartment within {heat.days} days.</>}
         </p>
       </div>
+      <NextStep proven={0} />
+      </>
     );
   }
   return (
@@ -62,13 +102,15 @@ export function Building({ heat, rows }: { heat: Heat; rows: number[] }) {
         <h3>{proven === 1 ? 'Once' : `${num(proven)} times`}, the city closed it and its own inspector then found it.</h3>
         <p>
           {num(proven)} of {many(closures, 'closed heat or hot water complaint')} from apartments here. Across the city it is 1 in{' '}
-          {Math.round(city.closures / city.proven)}. Heat can fail twice, so this does not prove the first close was false.
+          {Math.round(city.closures / city.proven)}. Heat can fail twice, so this does not prove the first close was false.{' '}
+          <a href="#next">What a tenant can do next</a>
         </p>
       </div>
       {cases.map((c) => (
         <article className="chain case" data-testid="case" key={`${c.first}-${c.closed}-${c.violation}`}>
           <header><h3>Closed {day(c.closed).split(',').slice(0, 2).join(',')}</h3></header>
-          <aside><div className="survey"><p><Neighbours c={c} days={heat.days} /></p></div></aside>
+          <aside><div className="survey"><p><Neighbours c={c} days={heat.days} /></p></div>
+            <CopyCase text={caseInWords(`${heat.buildings[c.at][0]}, ${heat.buildings[c.at][1]} ${heat.buildings[c.at][2]}`, heat.said[c.said], c)} /></aside>
           <ol>
             <li>
               <p><b>Reported {day(c.made)}</b>: no heat or hot water</p>
@@ -95,6 +137,7 @@ export function Building({ heat, rows }: { heat: Heat; rows: number[] }) {
           </ol>
         </article>
       ))}
+      <NextStep proven={proven} />
     </>
   );
 }

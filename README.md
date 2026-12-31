@@ -107,6 +107,7 @@ The run also writes `data/closing_texts.json`: every distinct closing text it sa
 `web/` is a Next.js page. It loads `web/public/data/heat.json`, made by `pipeline/proven.py`. Type any New York City address:
 
 - If the city closed a heat complaint there and its inspector then found it, each case shows both reports, the agency's own closing words, the inspector's date, the violation's own words, and links to the city records. A box beside it says if other apartments in the building were written up in the same 7 days. The apartment number is not printed. The city's violation record, which is public, does show it.
+- "Copy this case" puts it in plain sentences with both 311 record numbers and the violation number (`caseInWords` in [`web/lib/format.ts`](web/lib/format.ts)). Under the cases the page says what a tenant can do next, from HPD's and 311's own pages, which it links.
 - If not, the page says so, and says how many came back without a violation.
 - For any address in the Bronx it also lists plain repeats of any problem in October 2026, marked as not proof: 8,025 chains at 4,115 addresses in 25 ZIP codes. In the other boroughs it says, next to the result, that these are not loaded.
 
@@ -151,7 +152,7 @@ From the run on 2026-12-31, for reports filed from 2025-11-01 to 2026-11-01:
 What these numbers do not say:
 
 - They do not say a problem was not fixed. They say it was closed and then reported again.
-- They do not say it was the same apartment. The 311 records carry no apartment number. Two AI models from different companies, not a person, each read 100 chains alone, seeing only the two city records ([the plan](docs/READ_PLAN.md), written before each round). Under the rule above, 47 of 100 were a repeat to both models, 52 left at least one of them unsure, and 1 was a no from one of them. That is under the pass mark of 80 we set beforehand. The usual reason is that the records do not say which apartment, vehicle or person it was.
+- They do not say it was the same apartment. The 311 records carry no apartment number. Two AI models from different companies, Claude Sonnet 5.6 (Anthropic) and GPT-6 Sol (OpenAI), and no person, each read 100 chains alone, seeing only the two city records ([the plan](docs/READ_PLAN.md), written before each round). Under the rule above, 47 of 100 were a repeat to both models, 52 left at least one of them unsure, and 1 was a no from one of them. That is under the pass mark of 80 we set beforehand. The usual reason is that the records do not say which apartment, vehicle or person it was.
 - The first rule was looser, and the same read caught it: 59 of 100 were a repeat to both, and 25 were a no from at least one, because one lot can hold several addresses and one problem type can hold mold and pests. A person can still read the same 100: `.venv/bin/python pipeline/read.py`.
 - The rules that sort closing words into groups were written by one reader and not yet checked by a second person. They were first written from ZIP 10453 texts for September to November 2026, which is inside the measured half. Leaving that ZIP out moves the measured half from 24.05% to 23.93%.
 - Reports closed more than 29 days after 2026-11-01 have fewer than 30 days of later reports to look at.

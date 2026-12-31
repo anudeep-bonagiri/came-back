@@ -30,3 +30,7 @@ Written and committed after round 1 and before any answer of round 2. December 3
 **The test.** 100 new chains made by the new rule, none from round 1, picked in the order of md5(record number + "came-back-read-2"). The same two models, the same question, the same way of counting, once.
 
 **The pass mark.** 80 or more of 100 called a repeat by both models. Under that, the page may not call these repeats of the same problem without saying how often they are not.
+
+---
+
+Added later on December 31, 2026, nothing above changed. **Which models.** Reader a was Claude Sonnet 5.6 (Anthropic). Reader b was GPT-6 Sol (OpenAI) at high reasoning effort. Both rounds used the same two. Each got only the packets from `pipeline/model_read.py`, with no tools and in an empty folder.

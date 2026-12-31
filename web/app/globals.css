@@ -136,6 +136,12 @@ blockquote { margin: 8px 0 0; padding: 10px 12px; background: #E1EDF5; border-ra
 .repeats { margin-top: 44px; padding-top: 18px; border-top: 2px solid var(--ink); max-width: 46em; }
 .repeats h3 { font-size: 24px; font-weight: 700; }
 .repeats p { margin-top: 6px; }
+.next { scroll-margin-top: 12px; }
+.next ol { margin: 10px 0 0; padding-left: 22px; }
+.next li { margin-top: 8px; }
+.copy { margin-top: 10px; }
+.copy .plain { min-height: 44px; text-align: left; font-weight: 700; }
+.copy .small { overflow-wrap: anywhere; user-select: all; }
 tbody th .plain { min-height: 44px; text-align: left; font-weight: 700; }
 
 footer { padding-bottom: 48px; font-size: 16px; }
@@ -199,6 +205,7 @@ tbody th { font-weight: 700; }
   .chain, .note { color: var(--ink); }
   .results h2 { color: var(--light); }
   .repeats { border-color: var(--haze); }
+  .next .small { color: var(--haze); }
   footer .small, thead th { color: var(--haze); }
   details, details:last-of-type { border-color: var(--haze); }
   .results > a:focus-visible, footer a:focus-visible, footer summary:focus-visible { outline-color: var(--light); }
