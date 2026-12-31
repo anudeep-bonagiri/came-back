@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { sameAddress, suggest } from '../lib/address';
-import { GROUPS, day, degrees, minutesBetween, span } from '../lib/format';
+import { pick, sameAddress, suggest } from '../lib/address';
+import { GROUPS, day, degrees, minutesBetween, span, whyLeftOut } from '../lib/format';
 import { Pigeon } from './pigeon';
 import { Ledge, capacity } from './ledge';
 import type { LedgeHandle } from './ledge';
@@ -171,10 +171,11 @@ export default function Page() {
     }
     if (loadState === 'loading') { setNote('Loading the records.'); setPending(text); return; }
     if (loadState === 'failed' || !data) { setShown(null); setNote('The records could not be loaded. Check your connection and try again.'); return; }
+    const hit = pick(addresses, text);
+    if (hit) { show(hit); return; }
     const fits = suggest(addresses, text);
-    if (fits.length && (fits.length === 1 || sameAddress(fits[0], text))) { show(fits[0]); return; }
     setShown(null);
-    if (fits.length) { setOpen(true); setNote('More than one address fits. Pick one from the list.'); return; }
+    if (fits.length) { setOpen(true); setNote(fits.length === 1 ? 'Is it this one? Pick it from the list.' : 'More than one address fits. Pick one from the list.'); return; }
     setNote(`No report that was closed and then reported again was found at "${text.trim()}" in the records loaded here. `
       + `Only ZIP ${data.zip} in the Bronx is loaded, for reports filed from ${data.window.from} to ${data.window.to}.`);
   }
@@ -306,7 +307,7 @@ export default function Page() {
                     {c.agency}. {num(c.steps.length)} reports, {day(c.steps[0].created_date).split(',').slice(0, 2).join(',')} to{' '}
                     {day(c.steps[c.steps.length - 1].created_date).split(',').slice(0, 2).join(',')}.{' '}
                     {c.matched_by === 'bbl' ? `Same building lot (BBL ${c.bbl}).` : 'Matched by address, the record has no lot number.'}
-                    {!c.headline && ' Noise and parking reports are new events, so this chain stays out of the main count.'}
+                    {!c.headline && ` ${whyLeftOut(c)}`}
                   </p>
                 </header>
                 <aside>
