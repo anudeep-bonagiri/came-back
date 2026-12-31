@@ -61,3 +61,15 @@ Added after the run. Nothing above this line was changed.
 **The other months, counted after the page was up.** The rule was chosen on closures up to October 23, so these are not a test. October 2026 above, 1.06, is October 1 to 23, and all of October gives 0.93 (95% range 0.57 to 1.48), so that month shows no difference. The others: December 2025 2.69, January 2026 2.05, February 2.62, March 2.83, April 1.80 (0.75 to 5.45), May to September together 1.80 (0.95 to 3.66). All 12 months together: 2.05 (1.80 to 2.34). Same command, with `--from` and `--to` changed.
 
 **Is the violation about what was first reported?** In 822 of the 1,077 cases, yes. In 248 the first complaint was about heat and the violation about hot water, or the reverse. Command: `.venv/bin/python pipeline/kinds.py`.
+
+---
+
+# Next test: December 2026
+
+Written 2026-12-31, before any December 2026 closing was counted with this rule. The November plan and its result were committed on this Mac 15 minutes apart and pushed later, so no outside clock saw their order. This one is pushed first.
+
+- Data: heat and hot water complaints closed from 2026-12-01 to 2026-12-31.
+- When: once, on or after 2027-01-12, so every closing has its 7 days and the violation file has caught up. The files on disk are pulled again first.
+- Command: `.venv/bin/python pipeline/proven.py test --raw data/raw/heat --from 2026-12-01 --to 2027-01-01`
+- Pass mark, the same two: a ratio of at least 1.5, and the low end of the 95% range of the difference above zero.
+- The result is added under this section whichever way it comes out.
