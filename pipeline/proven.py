@@ -173,6 +173,9 @@ def page(con, start, end, last, tested, facts):
         FROM o JOIN hit h ON h.b = o.b AND h.apt = o.apt AND h.created2 > o.closed AND h.created2 <= o.closed + INTERVAL %d DAY
         QUALIFY row_number() OVER (PARTITION BY o.k ORDER BY h.created2) = 1 ORDER BY o.b, o.closed""" % DAYS).fetchall()
     said = sorted({c[4] for c in cases})
+    closures(con, start, end, "other")
+    outcomes(con)
+    no_claim = con.execute("SELECT count(*), sum(y)::INT, round(100 * avg(y), 2) FROM o").fetchone()
     iso = lambda t: t.isoformat() if t else None  # noqa: E731
     return {
         "source": "NYC Open Data: Housing Maintenance Code Complaints and Problems (ygpa-z7cr) and Violations (wvxf-dwi5)",
@@ -181,6 +184,8 @@ def page(con, start, end, last, tested, facts):
         "totals": {"closures": sum(r[4] for r in rows), "again": sum(r[5] for r in rows), "proven": len(cases),
                    "buildings": len(rows), "buildings_proven": sum(r[6] > 0 for r in rows)},
         "test": tested,
+        # The same outcome after closures that claimed neither a fix nor "no violation" (no access, violation issued).
+        "no_claim": dict(zip(("closures", "proven", "pct"), no_claim)),
         # The first rule, for the note that says why a plain repeat is not proof.
         "repeats": facts and {"window": facts["window"]["from"] + " to " + facts["window"]["to"],
                               "claimed_pct": facts["came_back"]["rate_pct"],

@@ -421,6 +421,11 @@ export default function Page() {
               </p>
             )}
             <p>
+              A claimed fix is not worse than no claim. Within {heat.days} days the same thing followed {(100 * heat.totals.proven / heat.totals.closures).toFixed(2)}%
+              of closures that said fixed or &ldquo;no violation&rdquo;, and {heat.no_claim.pct}% of closures that said neither, such as &ldquo;no access&rdquo;.
+              The difference is what the tenant was told.
+            </p>
+            <p>
               Heat can also fail twice. A case here means the inspector found it within days of the close. It does not prove the first closure was
               false. The same check on mold, leaks and pests did not separate an apartment from its neighbors, so only heat and hot water are shown this way.
             </p>

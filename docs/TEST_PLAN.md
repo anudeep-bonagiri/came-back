@@ -43,3 +43,17 @@ It can fail. The same command gave 2.08 on all the earlier months, 1.57 on Novem
 - The same outcome after closures that claimed nothing, in other apartments of the same building closed the same month. Earlier months: 2.34% after a claimed fix, 1.83% after no claim.
 
 The reviewer suggested a different test: claimed closures against all other closures at the same building, problem and month. It leans toward a pass. A new complaint that ends in a violation is itself a closure that claimed no fix, so every hit adds a member to its own comparison group. The version above leaves the apartment itself out.
+
+---
+
+# Result
+
+Added after the run. Nothing above this line was changed.
+
+**November 2026, counted once: pass.** 4,180 closures with a neighbour to compare, at 1,918 buildings. Written up within the 7 days: 2.78% of the apartments that were told "fixed" or "no violation", 1.67% of their neighbours. Ratio 1.66 (95% range 1.36 to 2.04), over the mark of 1.5. Difference 1.11 points (95% range 0.65 to 1.61), above zero. The numbers are in `docs/proven_november.json`.
+
+**The page: pass.** A new reviewer, an AI model given the criteria, the page and the code, named a different reason: the page shows a past case and gives no next step.
+
+**Printed, not marked.** The old rule, counting any new heat complaint from any apartment, fires on 64.98% of the same closures. After closures that claimed nothing the rate was 2.44%, against 2.96%.
+
+**What the new reviewer added.** Over 12 months, without matching buildings, closures that claimed nothing are followed by a violation more often (3.97%) than closures that claimed a fix (1.92%). We counted it again and got the same. The page and the README now say so. A line that called the list "where to look first" was removed, because a plain count of past violations finds the next cold building more often.

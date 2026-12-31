@@ -33,7 +33,8 @@ For complaints closed from 2025-12-01 to 2026-11-30, in all five boroughs: 56,19
 What the rule does not say:
 
 - It does not prove the first closure was false. Heat can fail twice in a week.
-- It does not say a claimed fix is worse than no claim. In November the same thing followed 2.96% of closures that claimed a fix or no violation, and 2.44% of closures that claimed neither, in other apartments of the same building.
+- It does not say a claimed fix is worse than no claim. Over the 12 months the same thing followed 1.92% of closures that claimed a fix or no violation, and 3.97% of the 55,340 closures that claimed neither (no access, violation issued, heat not required). Inside the same building and month the two are close: 2.96% against 2.44% in November.
+- The list of buildings with the most cases is a record, not a forecast. Counting past heat violations finds the next cold building more often: of 75 buildings listed on December 1, 24 had a new violation by December 29, against 36 of 75 picked by past violations.
 - It covers heat and hot water only. On mold, leaks, pests and repairs a neighbor was written up 0.72 to 0.85 times as often as the apartment itself, so those are not shown this way.
 - Complaints filed for a whole building name no apartment, so they are left out.
 

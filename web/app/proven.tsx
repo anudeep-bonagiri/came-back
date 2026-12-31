@@ -14,6 +14,7 @@ export type Heat = {
   totals: { closures: number; again: number; proven: number; buildings: number; buildings_proven: number };
   test: { closed_from: string; closed_to: string; closures: number; compared: number; same_apartment_pct: number; neighbour_pct: number;
     ratio: number; ratio_95: [number, number] } | null;
+  no_claim: { closures: number; proven: number; pct: number };
   repeats: { window: string; claimed_pct: number; claimed_nothing_pct: number } | null;
   buildings: Row[];
   said: string[];
@@ -61,7 +62,7 @@ export function Building({ heat, rows }: { heat: Heat; rows: number[] }) {
         <h3>{proven === 1 ? 'Once' : `${num(proven)} times`}, the city closed it and its own inspector then found it.</h3>
         <p>
           {num(proven)} of {many(closures, 'closed heat or hot water complaint')} from apartments here. Across the city it is 1 in{' '}
-          {Math.round(city.closures / city.proven)}. Heat can fail twice, so this does not prove the first close was false. It is where to look first.
+          {Math.round(city.closures / city.proven)}. Heat can fail twice, so this does not prove the first close was false.
         </p>
       </div>
       {cases.map((c) => (
