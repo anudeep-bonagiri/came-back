@@ -261,7 +261,7 @@ export default function Page() {
                     </p>
                     <p className="key">
                       {left == null
-                        ? <>Each pigeon: about {num(rate)} repeats. <span className="band" /> violation written.</>
+                        ? <>Each pigeon: about {num(rate)} repeats. <span className="band" /> violation written.{canShoo && <span className="tap"> Tap to shoo them.</span>}</>
                         : <><span className="band" /> {left} of {flock.length} came back. Each is about {num(rate)} repeats.</>}
                     </p>
                   </>
