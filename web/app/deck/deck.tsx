@@ -79,8 +79,8 @@ function OneCase() {
   const steps: [string, string, string, boolean?][] = [
     ['Dec 12, 2025', 'An apartment reports no hot water', ''],
     ['Dec 15', 'Closed after 2.7 days', '"Someone at that number indicated that the condition was corrected."'],
-    ['Dec 19', 'The same apartment complains again', '4.4 days after the close'],
-    ['Dec 23', "The city's inspector writes a violation", 'PROVIDE HOT WATER. Class C, immediately hazardous.', true],
+    ['Dec 19', 'The same apartment complains again', '4.4 days after the close, this time no heat'],
+    ['Dec 23', "The city's inspector writes a violation", 'PROVIDE HOT WATER. That is an official finding: the building breaks the housing code.', true],
   ];
   return (
     <div className="pad">
@@ -107,7 +107,7 @@ function Product() {
         <p className="a part" style={d(0)}>2. Proposed solution</p>
         <h2 className="a" style={d(1)}>Type an address. Read the closing, the second report and the violation, in order.</h2>
         <p className="a body" style={d(3)}>This is the real page, running. It searches 22,513 buildings in the browser.</p>
-        <p className="a body" style={d(4)}>One click copies the case with its record numbers, and the page names the council member to send it to.</p>
+        <p className="a body" style={d(4)}>One click copies the case with its record numbers, and the page links the council member to send it to.</p>
         <p className="a body" style={d(5)}>A council office picks its district and gets its own map and list.</p>
         <p className="a body" style={d(5)}>If nothing is on file, it says so.</p>
       </div>
@@ -211,7 +211,7 @@ function Honest() {
     ['No false all-clear', '155 Linden Boulevard, the building City Limits wrote about: nothing matches, so the page says the city wrote 24 heat or hot water violations there.'],
     ['1,077 closings, 951 violations', 'One violation can follow several closings. 159,262 more closings are duplicates in the city\u2019s file, and 61,843 name no apartment.'],
     ['310 of 1,077', 'began as an "entire building" complaint filed from a named apartment. The page marks them.'],
-    ['Not proof of a false closing', 'Heat can fail twice in a week. The page says that on every building.'],
+    ['Not proof of a false closing', 'Heat can fail twice in a week. The page says that under the first case at a building.'],
   ];
   return (
     <div className="pad">
