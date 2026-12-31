@@ -213,8 +213,10 @@ export default function Page() {
     // Not finding what was typed is not proof that nothing was filed there, so the note never says so.
     setNote(`We could not find "${text.trim()}". Check the house number and the street name, and leave the apartment out. `
       + `The page holds buildings where a heat or hot water complaint was closed as fixed or "no violation" between ${heat.window.from} and ${heat.window.to}`
-      + (data ? `, and Bronx addresses with a report that was closed and filed again in ${windowWords(data.window)}. ` : '. ')
-      + 'An address in neither list is not here.');
+      + (data
+        ? `, and Bronx addresses with a report that was closed and filed again in ${windowWords(data.window)}. An address in neither list is not here.`
+        // Without the Bronx list the page cannot tell whether this address is on it, so it says that and not "not here".
+        : '. The list of Bronx addresses with a report that was closed and filed again did not load, so this address may be on it. Reload the page and try again.'));
   }
 
   // At one address: a pigeon for each complaint the same apartment filed again, banded when an inspector proved it.
