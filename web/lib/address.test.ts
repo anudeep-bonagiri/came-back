@@ -100,3 +100,39 @@ test('the Bronx list: every address opens itself, points at a file that is there
     assert.equal(said.reduce((n: number, p: [string, string, string, number]) => n + p[3], 0), [...got.values()].reduce((a, b) => a + b, 0), zip);
   }
 });
+
+test('everyday spellings land on the city\'s spelling, whichever way the city wrote it', () => {
+  const list = ['3055 3 AVENUE, Bronx 10451', '4615 THIRD AVENUE, Bronx 10458', '217 EAST MT EDEN AVENUE, Bronx 10457',
+    '56 EAST MOUNT EDEN AVENUE, Bronx 10452', '350 ST ANNS AVENUE, Bronx 10454', "820 SAINT ANN'S AVENUE, Bronx 10456",
+    '1345 DR M L KING JR BOULEVARD, Bronx 10452', '1001 DR MARTIN L KING BOULEVARD, Bronx 10452',
+    '1466 EAST GUNHILL ROAD, Bronx 10469', '1450 EAST GUN HILL ROAD, Bronx 10469', '2020 GRAND CONCOURSE, Bronx 10457',
+    '2021 THE GRAND CONCOURSE, Bronx 10453', '35 EAST 176 STREET, Bronx 10453', '10 FT WASHINGTON AVENUE, Manhattan 10032'];
+  const opens: [string, number][] = [
+    ['3055 third avenue', 0], ['3055 3rd Ave, Bronx NY', 0], ['4615 3 ave', 1], ['4615 Third Avenue', 1],
+    ['217 east mount eden ave', 2], ['217 E Mt. Eden Avenue', 2], ['56 e mt eden ave', 3],
+    ['350 saint anns avenue', 4], ["350 St. Ann's Ave, the Bronx", 4], ['820 st anns avenue', 5],
+    ['1345 dr martin luther king jr blvd', 6], ['1345 MLK Blvd', 6], ['1001 Martin Luther King Jr Boulevard', 7],
+    ['1466 E Gun Hill Rd', 8], ['1450 east gunhill road', 9],
+    ['2020 Grand Concourse Apt 4B', 10], ['2020 Grand Concourse #4B', 10], ['2020 grand concourse 4B the Bronx', 10],
+    ['2020 Grand Concourse, Apartment 12, Bronx NY 10457', 10], ['2020 Grand Concourse Unit 3 Bronx', 10],
+    ['2021 grand concourse', 11], ['35 E 176th St 3rd Floor', 12], ['10 fort washington ave', 13],
+  ];
+  for (const [typed, i] of opens) assert.equal(pick(list, typed), list[i], typed);
+  // Still strict about the number, and a street is still a street.
+  assert.equal(pick(list, '305 third avenue'), null);
+  assert.equal(pick(list, '2020 Grand Concourse Apt 4B, Queens'), null);
+  assert.equal(normalize('35 E 176 St'), '35 EAST 176 STREET');
+  assert.equal(normalize('100 Main St East'), '100 MAIN STREET EAST');
+  // Half typed, "350 st" may still be Saint Anns.
+  assert.ok(suggest(list, '350 st').includes(list[4]));
+});
+
+test('two spellings of one building in the page\'s data are one building', () => {
+  const at = (name: string) => JSON.parse(readFileSync(new URL(`../public/data/${name}`, import.meta.url), 'utf8'));
+  const labels: string[] = at('repeats.json').places.map((p: [string, string, string, number]) => `${p[0]}, ${p[1]} ${p[2]}`);
+  for (const [typed, city] of [['3055 third avenue', '3055 3 AVENUE'], ['350 saint anns avenue', '350 ST ANNS AVENUE'],
+    ['2020 Grand Concourse Apt 4B', '2020 GRAND CONCOURSE'], ['1466 E Gun Hill Rd', '1466 EAST GUNHILL ROAD']]) {
+    const got = pick(labels, typed);
+    assert.ok(got && sameAddress(got, city), `${typed} opened ${got}`);
+  }
+});

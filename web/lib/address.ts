@@ -3,11 +3,19 @@
 
 const WORDS: Record<string, string> = {
   ST: 'STREET', STR: 'STREET', AVE: 'AVENUE', AV: 'AVENUE', PL: 'PLACE', RD: 'ROAD',
-  BLVD: 'BOULEVARD', DR: 'DRIVE', PKWY: 'PARKWAY', TER: 'TERRACE', TERR: 'TERRACE', CT: 'COURT',
+  BLVD: 'BOULEVARD', BLV: 'BOULEVARD', DR: 'DRIVE', PKWY: 'PARKWAY', PKY: 'PARKWAY', TER: 'TERRACE', TERR: 'TERRACE',
+  CT: 'COURT', LN: 'LANE', HWY: 'HIGHWAY', EXPY: 'EXPRESSWAY', SQ: 'SQUARE', PLZ: 'PLAZA', TPKE: 'TURNPIKE',
   E: 'EAST', W: 'WEST', N: 'NORTH', S: 'SOUTH',
+  MT: 'MOUNT', FT: 'FORT', GUNHILL: 'GUN HILL', CLAYTONPOWELL: 'CLAYTON POWELL',
+  FIRST: '1', SECOND: '2', THIRD: '3', FOURTH: '4', FIFTH: '5', SIXTH: '6', SEVENTH: '7', EIGHTH: '8',
+  NINTH: '9', TENTH: '10', ELEVENTH: '11', TWELFTH: '12',
 };
+const WAY = /^(STREET|ST|AVENUE|AVE|AV|ROAD|RD|BOULEVARD|BLVD|PLACE|PL|PARKWAY|PKWY|DRIVE|DR|TERRACE|COURT|CT|LANE|CONCOURSE|BROADWAY)$/;
+const SIDE = /^(N|S|E|W|NORTH|SOUTH|EAST|WEST)$/;
 
 const known = new Map<string, string>();
+// One spelling for each address. Both what a person types and what the city wrote go through here, because the
+// city's own records spell the same street two ways (MT EDEN and MOUNT EDEN, 3 AVENUE and THIRD AVENUE).
 export function normalize(text: string): string {
   const hit = known.get(text);
   if (hit != null) return hit;
@@ -18,22 +26,38 @@ export function normalize(text: string): string {
 }
 
 function write(text: string): string {
-  const first = String(text || '').toUpperCase().split(',')[0];
+  const first = String(text || '').toUpperCase().replace(/['\u2019`]/g, '')
+    // The apartment is not part of the building's address: "Apt 4B", "#4B", "Unit 12", "3rd Floor".
+    .replace(/#\s*[A-Z0-9\-]+/g, ' ')
+    .replace(/\b(APT|APARTMENT|UNIT|SUITE|STE)\b\.?(\s*[A-Z0-9\-]+)?/g, ' ')
+    .replace(/\b\d+(ST|ND|RD|TH)? (FLOOR|FL)\b|\b(FLOOR|FL) \d+\b/g, ' ')
+    .split(',').map((part) => part.trim()).filter(Boolean)[0] || '';
   const tokens = first.replace(/[^A-Z0-9\- ]+/g, ' ').split(/\s+/).filter(Boolean);
   // Drop a trailing borough, city, state or ZIP typed without a comma.
   for (;;) {
     const n = tokens.length;
     if (n > 3 && tokens[n - 2] === 'NEW' && tokens[n - 1] === 'YORK') tokens.splice(-2);
     else if (n > 3 && tokens[n - 2] === 'STATEN' && tokens[n - 1] === 'ISLAND') tokens.splice(-2);
+    else if (n > 3 && tokens[n - 2] === 'THE' && tokens[n - 1] === 'BRONX') tokens.splice(-2);
     else if (n > 2 && /^(BRONX|BROOKLYN|QUEENS|MANHATTAN|NY|NYC|USA|\d{5}(-\d{4})?)$/.test(tokens[n - 1])) tokens.pop();
     else break;
   }
+  // An apartment typed with no word before it: "2020 Grand Concourse 4B".
+  if (tokens.length > 3 && /\d/.test(tokens[tokens.length - 1]) && WAY.test(tokens[tokens.length - 2])) tokens.pop();
   return tokens
     .map((t, i) => {
-      if (i > 0 && /^\d+(ST|ND|RD|TH)$/.test(t)) return t.replace(/\D+$/, '');
-      return i > 0 && WORDS[t] ? WORDS[t] : t;
+      if (i === 0) return t;
+      if (/^\d+(ST|ND|RD|TH)$/.test(t)) return t.replace(/\D+$/, '');
+      // "ST" before a name is Saint: 350 St Anns Avenue. After a number, or last, it is Street.
+      const next = tokens[i + 1];
+      if (t === 'ST' && next && !SIDE.test(next) && (i === 1 || !/^\d/.test(tokens[i - 1]))) return 'SAINT';
+      return WORDS[t] ?? t;
     })
-    .join(' ');
+    .join(' ')
+    // People the city names streets for, written five ways in its own records.
+    .replace(/\b((DRIVE|DR|DOCTOR) )?(MARTIN|M) (LUTHER|L) KING( (JR|JUNIOR))?\b|\b((DRIVE|DR|DOCTOR) )?MLK( (JR|JUNIOR))?\b/, 'MARTIN LUTHER KING')
+    .replace(/\bADAM (CLAYTON|C) POWELL( (JR|JUNIOR))?\b/, 'ADAM CLAYTON POWELL')
+    .replace(/\bTHE GRAND CONCOURSE\b/, 'GRAND CONCOURSE');
 }
 
 // A typed number has to be the whole number: 195 is not 1955, and East 17 Street is not East 176 Street.
@@ -66,12 +90,18 @@ export function suggest(addresses: string[], typed: string, limit = 6): string[]
   const q = normalize(typed);
   if (q.length < 2) return [];
   const words = q.split(' ');
+  // A last word still being typed may mean something else once the next word comes: "350 st" on the way
+  // to "350 st anns" is Saint, not Street. Try it that way too.
+  const more = normalize(`${typed.split(',')[0]} ZZZZ`).split(' ').slice(0, -1);
+  const other = more.join(' ') !== q && more.length ? more : null;
   const scored: [number, string][] = [];
   for (const a of addresses) {
     if (!agrees(a, typed)) continue;
     const n = normalize(a);
+    const parts = n.split(' ');
     if (n === q) scored.push([0, a]);
-    else if (fits(words, n.split(' '))) scored.push([n.startsWith(q) ? 1 : 2, a]);
+    else if (fits(words, parts)) scored.push([n.startsWith(q) ? 1 : 2, a]);
+    else if (other && fits(other, parts)) scored.push([2, a]);
   }
   scored.sort((x, y) => x[0] - y[0] || order.compare(x[1], y[1]));
   return scored.slice(0, limit).map((s) => s[1]);
