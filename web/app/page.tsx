@@ -43,6 +43,8 @@ type SurveyGroup = { agency: string; complaint_type: string; answers: number; no
 type Survey = { years: { from: string; to: string }; groups: SurveyGroup[] };
 
 const MIN_ANSWERS = 30;
+// A stranger with no New York address gets one that has a case: closed on somebody's word, then a violation.
+const EXAMPLE = '10 East 28 Street';
 const num = (n: number) => n.toLocaleString('en-US');
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -281,8 +283,12 @@ export default function Page() {
                     </p>
                     <p className="key">
                       {left == null
-                        ? <>Each pigeon: about {num(rate)} repeats. <span className="band" /> violation written.{canShoo && <span className="tap"> Tap to shoo.</span>}</>
-                        : <><span className="band" /> {left} of {flock.length} came back. Each is about {num(rate)} repeats.</>}
+                        ? <>
+                          <span className="long">{flock.length} pigeons: the {num(heat.totals.again)} times the same apartment complained again. <span className="band" /> the {num(heat.totals.proven)} an inspector confirmed.</span>
+                          <span className="short">{flock.length} pigeons: {num(heat.totals.again)} repeats. <span className="band" /> {num(heat.totals.proven)} confirmed.</span>
+                          {canShoo && <span className="tap"> Tap to shoo.</span>}
+                        </>
+                        : <><span className="band" /> {banded} of {flock.length} came back: the {num(heat.totals.proven)} an inspector confirmed, of {num(heat.totals.again)} repeats.</>}
                     </p>
                   </>
                 )}
@@ -316,7 +322,7 @@ export default function Page() {
                   name="q"
                   ref={box}
                   aria-label="Street address in New York City"
-                  placeholder="New York address"
+                  placeholder="Street address"
                   autoComplete="off"
                   onChange={(e) => { setTyped(e.target.value); setOpen(true); setNote(''); }}
                 />
@@ -338,8 +344,9 @@ export default function Page() {
                 {shown ? <button type="button" className="plain" onClick={wholeCity}>Back to the whole city</button>
                   : left != null ? <button type="button" className="plain" onClick={wholeCity}>Put them all back</button>
                   : null}
+                {!shown && <a href={`/?q=${encodeURIComponent(EXAMPLE)}`} data-testid="example" onClick={(e) => { e.preventDefault(); go(EXAMPLE); }}><span className="long">No address?&nbsp;</span>Try {EXAMPLE}</a>}
                 <a href="#worst" onClick={() => { const d = document.getElementById('worst') as HTMLDetailsElement | null; if (d) d.open = true; }}>
-                  Buildings with the most
+                  <span className="long">Buildings with the most</span><span className="short">Top buildings</span>
                 </a>
               </p>
             )}
@@ -445,7 +452,7 @@ export default function Page() {
                         )}
                         <p className="small">
                           <a href={`https://data.cityofnewyork.us/resource/erm2-nwe9.json?unique_key=${st.unique_key}`} target="_blank" rel="noopener noreferrer">
-                            City record {st.unique_key}
+                            City record {st.unique_key} (raw data)
                           </a>
                         </p>
                       </li>
@@ -467,6 +474,10 @@ export default function Page() {
           </details>
           <details id="how">
             <summary>How we know it is not just a busy building</summary>
+            <p>
+              Tenants file about 203,920 heat complaints a year (<a href="https://comptroller.nyc.gov/reports/turn-up-the-heat-2025-update/" target="_blank" rel="noopener noreferrer">NYC
+              Comptroller</a>, 2022 to 2024 heat seasons).
+            </p>
             <p>
               A closure counts only when all of this is on file: an apartment&rsquo;s heat or hot water complaint was closed as fixed or &ldquo;no
               violation&rdquo;. The same apartment complained again within {heat.days} days. The city closed that one with &ldquo;Violations were
@@ -518,7 +529,8 @@ export default function Page() {
             <summary>What is loaded</summary>
             <p>
               Heat and hot water: all five boroughs, {num(heat.totals.closures)} complaints from single apartments at {num(heat.totals.buildings)} buildings,
-              closed from {heat.window.from} up to {heat.window.to}. Complaints filed for a whole building are left out, because they name no apartment.
+              closed from {heat.window.from} up to {heat.window.to}. Complaints with no apartment on file are left out. {num(heat.totals.proven_filed_for_whole_building)} of
+              the {num(heat.totals.proven)} cases began as an &ldquo;entire building&rdquo; complaint filed from a named apartment, and the violation was written for that apartment.
             </p>
             {data && <p>
               Plain repeats, any problem: the {data.zips.length} ZIP codes of the Bronx, reports filed from {data.window.from} up to {data.window.to}. No other borough. {num(data.coverage.rows)} closed

@@ -6,12 +6,12 @@ import { minutesBetween, day, degrees, span } from '../lib/format';
 export type Row = [address: string, borough: string, zip: string, closures: number, again: number, proven: number];
 export type Case = {
   at: number; first: string | null; made: string; closed: string; said: number; second: string | null; made2: string;
-  violation: string; seen: string; class: string; wrote: string; neighbours: number; neighbours_hit: number;
+  violation: string; seen: string; class: string; wrote: string; neighbours: number; neighbours_hit: number; whole?: 1;
 };
 export type Heat = {
   window: { from: string; to: string };
   days: number;
-  totals: { closures: number; again: number; proven: number; buildings: number; buildings_proven: number };
+  totals: { closures: number; again: number; proven: number; proven_filed_for_whole_building: number; buildings: number; buildings_proven: number };
   test: { closed_from: string; closed_to: string; closures: number; compared: number; same_apartment_pct: number; neighbour_pct: number;
     ratio: number; ratio_95: [number, number] } | null;
   no_claim: { closures: number; proven: number; pct: number };
@@ -30,7 +30,7 @@ const CLASS: Record<string, string> = { A: 'non-hazardous', B: 'hazardous', C: '
 function Neighbours({ c, days }: { c: Case; days: number }) {
   if (!c.neighbours) return <>No other apartment here had reported no heat or hot water in the 30 days before, so there is no neighbor to compare with.</>;
   if (!c.neighbours_hit) {
-    return <><b>One apartment, not the whole building.</b> {many(c.neighbours, 'other apartment')} here had also complained in the 30 days
+    return <><b>The violation was written for one apartment.</b> {many(c.neighbours, 'other apartment')} here had also complained in the 30 days
       before. {c.neighbours === 1 ? 'It was not' : 'None of them was'} written up in the same {days} days.</>;
   }
   return <><b>More than one apartment.</b> {num(c.neighbours_hit)} of {many(c.neighbours, 'other apartment')} here that had also complained
@@ -72,14 +72,15 @@ export function Building({ heat, rows }: { heat: Heat; rows: number[] }) {
           <ol>
             <li>
               <p><b>Reported {day(c.made)}</b>: no heat or hot water</p>
+              {c.whole && <p className="small" data-testid="whole">Filed as a whole-building problem, from this apartment.</p>}
               <p className="closed"><b>Closed in {span(minutesBetween(c.made, c.closed))}</b></p>
               <blockquote><span className="who">The agency&rsquo;s own words</span>{degrees(heat.said[c.said])}</blockquote>
-              {c.first && <p className="small"><a href={record(c.first)} target="_blank" rel="noopener noreferrer">City record {c.first}</a></p>}
+              {c.first && <p className="small"><a href={record(c.first)} target="_blank" rel="noopener noreferrer">City record {c.first} (raw data)</a></p>}
             </li>
             <li>
               <p className="again">The same apartment reported it again {span(minutesBetween(c.closed, c.made2))} after that close</p>
               <p><b>Reported {day(c.made2)}</b></p>
-              {c.second && <p className="small"><a href={record(c.second)} target="_blank" rel="noopener noreferrer">City record {c.second}</a></p>}
+              {c.second && <p className="small"><a href={record(c.second)} target="_blank" rel="noopener noreferrer">City record {c.second} (raw data)</a></p>}
             </li>
             <li className="found">
               <p><span className="band" /> <b>Inspector&rsquo;s visit, {onDay(c.seen)}: violation written</b></p>
@@ -87,7 +88,7 @@ export function Building({ heat, rows }: { heat: Heat; rows: number[] }) {
               <p className="small">
                 {CLASS[c.class] && <>Class {c.class}, {CLASS[c.class]}. </>}
                 <a href={`https://data.cityofnewyork.us/resource/wvxf-dwi5.json?violationid=${c.violation}`} target="_blank" rel="noopener noreferrer">
-                  City violation {c.violation}
+                  City violation {c.violation} (raw data)
                 </a>
               </p>
             </li>
