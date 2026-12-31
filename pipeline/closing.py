@@ -2,7 +2,8 @@
 
 The rules are read top to bottom and the first match wins. They were written
 against every distinct closing text seen in Bronx ZIP 10453 for September to
-November 2026. A text that no rule matches goes to "other", so a new wording
+November 2026, and extended once with citywide texts from January to March 2026.
+A text that no rule matches goes to "other", so a new wording
 is never counted as a claimed fix by accident.
 
 Groups:
@@ -51,7 +52,9 @@ RULES = [
                        r"|educational outreach|periodic surveillance|criteria for repair|will notify the community board"),
     ("says_fixed", r"corrected|cleaned|repaired|made a repair|removed|restored|completed|resolved|addressed the issue"
                    r"|collected the requested|shut the running|was placed|installed|work was performed"
-                   r"|performed the work|was fixed"),
+                   r"|performed the work|was fixed"
+                   # Added after reading citywide texts from January to March 2026.
+                   r"|took action to fix|plowed the area|salted the area|performed repair work"),
 ]
 _COMPILED = [(group, re.compile(pattern, re.I)) for group, pattern in RULES]
 
