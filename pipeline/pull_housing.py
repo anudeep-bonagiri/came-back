@@ -5,6 +5,8 @@
 Reads two NYC Open Data datasets from the housing department (HPD), one CSV per dataset and month:
   ygpa-z7cr  Housing Maintenance Code Complaints and Problems. Has the apartment and the 311 request number.
   wvxf-dwi5  Housing Maintenance Code Violations. Has the apartment and the day the inspector was there.
+A third file per month, scope, says if a complaint was filed as "entire building" or "apartment only". It is its
+own file so the months already on disk stay as they were read.
 A month already on disk is not pulled again. If SOCRATA_APP_TOKEN is set it is sent.
 """
 import argparse
@@ -29,6 +31,7 @@ SETS = {
                  "problem_id,unique_key,received_date,building_id,bbl,house_number,street_name,borough,post_code,"
                  "apartment,problem_duplicate_flag,problem_status,problem_status_date,status_description",
                  "major_category='HEAT/HOT WATER'"),
+    "scope": ("ygpa-z7cr", "received_date", "problem_id,minor_category,space_type", "major_category='HEAT/HOT WATER'"),
     "violations": ("wvxf-dwi5", "inspectiondate",
                    "violationid,buildingid,apartment,class,inspectiondate,ordernumber,novdescription",
                    "ordernumber in (%s)" % ",".join("'%s'" % o for o in NO_SUPPLY)),

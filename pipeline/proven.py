@@ -64,6 +64,10 @@ def load(con, raw):
         stop("no heat files in %s. Run pipeline/pull_housing.py first." % raw)
     read = "read_csv(?, header=true, all_varchar=true, quote='\"', escape='\"')"
     clean_apt = "regexp_replace(regexp_replace(upper(coalesce(apartment, '')), '^APT', ''), '[^A-Z0-9]', '', 'g')"
+    # Filed as "entire building": the complaint still names an apartment, and the violation is written for that apartment.
+    scope = sorted(glob.glob(os.path.join(raw, "scope_*.csv")))
+    con.execute("CREATE OR REPLACE TABLE whole AS SELECT DISTINCT problem_id AS k FROM " + read + " WHERE minor_category = 'ENTIRE BUILDING'"
+                if scope else "CREATE OR REPLACE TABLE whole (k VARCHAR)", [scope] if scope else [])
     con.execute("""CREATE OR REPLACE TABLE p0 AS SELECT DISTINCT ON (problem_id)
         problem_id AS k, unique_key AS uk, building_id AS b, bbl, upper(trim(house_number)) || ' ' || upper(trim(street_name)) AS address,
         borough, post_code AS zip, """ + clean_apt + """ AS apt, problem_duplicate_flag = 'Y' AS dup,
@@ -74,7 +78,7 @@ def load(con, raw):
     texts = [t for (t,) in con.execute("SELECT DISTINCT words FROM p0").fetchall()]
     con.execute("CREATE OR REPLACE TABLE kinds (t VARCHAR, kind VARCHAR)")
     con.executemany("INSERT INTO kinds VALUES (?, ?)", [(t, kind_of(t)) for t in texts])
-    con.execute("""CREATE OR REPLACE TABLE x AS SELECT p0.*, kind FROM p0 JOIN kinds ON t = words
+    con.execute("""CREATE OR REPLACE TABLE x AS SELECT p0.*, kind, p0.k IN (SELECT k FROM whole) AS whole FROM p0 JOIN kinds ON t = words
                    WHERE b IS NOT NULL AND apt NOT IN ('', 'BLDG', 'BUILDING')""")
     con.execute("""CREATE OR REPLACE TABLE v AS SELECT DISTINCT violationid AS vid, buildingid AS b, """ + clean_apt + """ AS apt,
         class, CAST(inspectiondate AS DATE) AS day, novdescription AS vwords FROM """ + read, [files["violations"]])
@@ -169,7 +173,7 @@ def page(con, start, end, last, tested, facts):
                           FROM o LEFT JOIN again USING (k) GROUP BY b ORDER BY 2, 4, b""").fetchall()
     place = {b: i for i, (b, *_) in enumerate(rows)}
     cases = con.execute("""SELECT o.b, o.uk, o.created, o.closed, o.words, h.uk2, h.created2, h.closed2, h.vid, h.vday, h.class,
-            h.vwords, o.neighbours, o.neighbours_hit
+            h.vwords, o.neighbours, o.neighbours_hit, o.whole
         FROM o JOIN hit h ON h.b = o.b AND h.apt = o.apt AND h.created2 > o.closed AND h.created2 <= o.closed + INTERVAL %d DAY
         QUALIFY row_number() OVER (PARTITION BY o.k ORDER BY h.created2) = 1 ORDER BY o.b, o.closed, o.k""" % DAYS).fetchall()
     said = sorted({c[4] for c in cases})
@@ -182,7 +186,7 @@ def page(con, start, end, last, tested, facts):
         "window": {"from": start.date().isoformat(), "to": end.date().isoformat(), "by": "close date", "read_to": iso(last)},
         "days": DAYS,
         "totals": {"closures": sum(r[4] for r in rows), "again": sum(r[5] for r in rows), "proven": len(cases),
-                   "buildings": len(rows), "buildings_proven": sum(r[6] > 0 for r in rows)},
+                   "proven_filed_for_whole_building": sum(bool(c[14]) for c in cases), "buildings": len(rows), "buildings_proven": sum(r[6] > 0 for r in rows)},
         "test": tested,
         # The same outcome after closures that claimed neither a fix nor "no violation" (no access, violation issued).
         "no_claim": dict(zip(("closures", "proven", "pct"), no_claim)),
@@ -195,7 +199,7 @@ def page(con, start, end, last, tested, facts):
         "said": said,
         "cases": [{"at": place[c[0]], "first": c[1], "made": iso(c[2]), "closed": iso(c[3]), "said": said.index(c[4]), "second": c[5],
                    "made2": iso(c[6]), "violation": c[8], "seen": iso(c[9]), "class": c[10], "wrote": tidy(c[11]),
-                   "neighbours": c[12], "neighbours_hit": c[13]} for c in cases],
+                   "neighbours": c[12], "neighbours_hit": c[13], **({"whole": 1} if c[14] else {})} for c in cases],
     }
 
 
@@ -229,6 +233,8 @@ def main():
     t = data["totals"]
     print("%d closures at %d buildings. %d reported again by the same apartment within %d days. %d proven, at %d buildings."
           % (t["closures"], t["buildings"], t["again"], DAYS, t["proven"], t["buildings_proven"]))
+    print("%d of the %d proven began as a complaint filed for the entire building, from a named apartment."
+          % (t["proven_filed_for_whole_building"], t["proven"]))
     print("Wrote %s (%d KB)" % (path, os.path.getsize(path) // 1024))
 
 

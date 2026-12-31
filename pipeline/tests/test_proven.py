@@ -96,3 +96,14 @@ def test_the_class_and_the_date_belong_to_the_violation_that_is_shown(tmp_path):
     proven.load(con, str(tmp_path))
     vid, day, kind, words = con.execute("SELECT vid, vday, class, vwords FROM hit").fetchone()
     assert (vid, str(day), kind, words) == ("100", "2026-01-11", "C", "PROVIDE HEAT")
+
+
+def test_a_case_filed_for_the_entire_building_is_kept_and_marked(tmp_path):
+    with open(tmp_path / "scope_a.csv", "w", newline="") as f:
+        csv.writer(f).writerows([["problem_id", "minor_category", "space_type"], ["1", "ENTIRE BUILDING", "BUILDING-WIDE"],
+                                 ["2", "APARTMENT ONLY", "ENTIRE APARTMENT"]])
+    assert run(tmp_path, [FIRST, AGAIN], [COLD])["1"][0] == 1
+    con = duckdb.connect()
+    proven.load(con, str(tmp_path))
+    got = proven.page(con, datetime(2026, 1, 1), datetime(2026, 2, 1), None, None, None)
+    assert got["totals"]["proven_filed_for_whole_building"] == 1 and got["cases"][0]["whole"] == 1
