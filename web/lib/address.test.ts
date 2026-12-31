@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { normalize, pick, sameAddress, suggest } from './address.ts';
+import { agrees, normalize, pick, sameAddress, suggest } from './address.ts';
 
 const LIST = ['1955 GRAND CONCOURSE', '1925 GRAND CONCOURSE', '35 EAST 176 STREET', '1910 UNIVERSITY AVENUE'];
 
@@ -142,4 +142,24 @@ test('two spellings of one building in the page\'s data are one building', () =>
     const got = pick(labels, typed);
     assert.ok(got && sameAddress(got, city), `${typed} opened ${got}`);
   }
+});
+
+test('a wrong borough or ZIP still offers the building, and never opens it', () => {
+  const list = ['1 ADRIAN AVENUE, Manhattan 10463', '10 MIDWOOD STREET, Brooklyn 11225', '100 BROADWAY, Brooklyn 11249', '100 BROADWAY, Manhattan 10005'];
+  // Marble Hill: in the Bronx to the people who live there, Manhattan on the city's records.
+  for (const typed of ['1 Adrian Avenue, Bronx', '1 adrian avenue, bronx, ny 10463', '1 Adrian Ave Bronx NY', '1 Adrian Avenue, 10471']) {
+    assert.deepEqual(suggest(list, typed), [list[0]], typed);
+    assert.equal(pick(list, typed), null, typed);
+    assert.equal(agrees(list[0], typed), false, typed);
+  }
+  assert.equal(pick(list, '1 Adrian Avenue'), list[0]);
+  assert.equal(pick(list, '1 Adrian Avenue, Manhattan'), list[0]);
+  assert.equal(pick(list, '1 Adrian Avenue, 10463'), list[0]);
+  assert.deepEqual(suggest(list, '10 Midwood Street, Queens'), [list[1]]);
+  assert.equal(pick(list, '10 Midwood Street, Queens'), null);
+  // A borough that does hold the address wins over the fallback.
+  assert.deepEqual(suggest(list, '100 Broadway, Brooklyn'), [list[2]]);
+  assert.deepEqual(suggest(list, '100 Broadway, Queens'), [list[2], list[3]]);
+  assert.equal(pick(list, '100 Broadway, Queens'), null);
+  assert.deepEqual(suggest(list, 'zzzz qqqq 99999, Bronx'), []);
 });

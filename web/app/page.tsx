@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { normalize, pick, suggest } from '../lib/address';
+import { agrees, normalize, pick, suggest } from '../lib/address';
 import { GROUPS, day, degrees, minutesBetween, span, whyLeftOut } from '../lib/format';
 import { Pigeon } from './pigeon';
 import { Ledge, capacity } from './ledge';
@@ -210,7 +210,15 @@ export default function Page() {
     if (hit) { show(hit); return; }
     const fits = suggest(addresses, text);
     setShown(null);
-    if (fits.length) { setOpen(true); setNote(fits.length === 1 ? 'Is it this one? Pick it from the list.' : 'More than one address fits. Pick one from the list.'); return; }
+    if (fits.length) {
+      setOpen(true);
+      // The street address is here, but under another borough or ZIP than the one typed. Say so and let the person choose.
+      const elsewhere = !fits.some((a) => agrees(a, text));
+      setNote(elsewhere
+        ? `The city files this address under another borough or ZIP. ${fits.length === 1 ? 'Is it this one? Pick it from the list.' : 'Is it one of these? Pick it from the list.'}`
+        : fits.length === 1 ? 'Is it this one? Pick it from the list.' : 'More than one address fits. Pick one from the list.');
+      return;
+    }
     // Not finding what was typed is not proof that nothing was filed there, so the note never says so.
     setNote(`We could not find "${text.trim()}". Check the house number and the street name, and leave the apartment out. `
       + `The page holds buildings where a heat or hot water complaint was closed as fixed or "no violation" between ${heat.window.from} and ${heat.window.to}`

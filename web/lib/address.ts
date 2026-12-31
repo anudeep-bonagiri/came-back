@@ -74,7 +74,7 @@ const order = new Intl.Collator('en', { numeric: true });
 const where = (label: string) => label.split(',').slice(1).join(' ').trim().toUpperCase();
 
 // The borough or ZIP a person typed, if any. A list entry written as "ADDRESS, Borough ZIP" has to agree with it.
-function agrees(label: string, typed: string): boolean {
+export function agrees(label: string, typed: string): boolean {
   const place = where(label);
   if (!place) return true;
   const t = typed.toUpperCase();
@@ -86,7 +86,7 @@ function agrees(label: string, typed: string): boolean {
 
 // Addresses that fit what was typed, best first: the same address, then ones that start
 // with it, then ones that hold every typed word.
-export function suggest(addresses: string[], typed: string, limit = 6): string[] {
+function fitting(addresses: string[], typed: string, anywhere: boolean): string[] {
   const q = normalize(typed);
   if (q.length < 2) return [];
   const words = q.split(' ');
@@ -96,7 +96,7 @@ export function suggest(addresses: string[], typed: string, limit = 6): string[]
   const other = more.join(' ') !== q && more.length ? more : null;
   const scored: [number, string][] = [];
   for (const a of addresses) {
-    if (!agrees(a, typed)) continue;
+    if (!anywhere && !agrees(a, typed)) continue;
     const n = normalize(a);
     const parts = n.split(' ');
     if (n === q) scored.push([0, a]);
@@ -104,14 +104,23 @@ export function suggest(addresses: string[], typed: string, limit = 6): string[]
     else if (other && fits(other, parts)) scored.push([2, a]);
   }
   scored.sort((x, y) => x[0] - y[0] || order.compare(x[1], y[1]));
-  return scored.slice(0, limit).map((s) => s[1]);
+  return scored.map((s) => s[1]);
+}
+
+// What the list under the box offers. When the borough or ZIP a person typed leaves nothing, the street
+// address is offered under the borough the city files it in: 1 Adrian Avenue is in the Bronx to the people
+// who live there and in Manhattan (Marble Hill) on the city's records. Offered, never opened: see pick.
+export function suggest(addresses: string[], typed: string, limit = 6): string[] {
+  const here = fitting(addresses, typed, false);
+  return (here.length ? here : fitting(addresses, typed, true)).slice(0, limit);
 }
 
 // The one building that may open without asking: the same address, or the only one with this exact
 // house number and every typed number. Anything looser is offered in the list, never opened.
 export function pick(addresses: string[], typed: string): string | null {
   const words = normalize(typed).split(' ');
-  const found = suggest(addresses, typed, addresses.length);
+  // Only addresses in the borough or ZIP that was typed. A building somewhere else is for the person to choose.
+  const found = fitting(addresses, typed, false);
   const same = found.filter((a) => sameAddress(a, typed));
   // The same street address in two boroughs is offered, never guessed.
   if (same.length) return same.every((a) => where(a) === where(same[0])) ? same[0] : null;
