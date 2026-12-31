@@ -140,6 +140,37 @@ def load_survey(con, raw):
     return data["pulled_at"]
 
 
+def gap_of(kinds):
+    """Points between the two sides' share of 'not corrected' answers. None when a side has no answers."""
+    tot = {"came_back_groups": [0, 0], "other_groups": [0, 0]}
+    for k in kinds:
+        tot[k["side"]][0] += k["answers"]
+        tot[k["side"]][1] += k["not_corrected"]
+    if not all(t[0] for t in tot.values()):
+        return None
+    return round(100.0 * tot["came_back_groups"][1] / tot["came_back_groups"][0]
+                 - 100.0 * tot["other_groups"][1] / tot["other_groups"][0], 2)
+
+
+def leave_one_out(kinds):
+    """The gap again with each kind of closure left out in turn: does one kind carry it?"""
+    gaps = [(gap_of(kinds[:i] + kinds[i + 1:]), k) for i, k in enumerate(kinds)]
+    gaps = [(g, k) for g, k in gaps if g is not None]
+    if not gaps:
+        return None
+    name = lambda k: " / ".join(str(k[c]) for c in ("agency", "complaint_type", "closing_group") if k[c])  # noqa: E731
+    low, high = min(gaps, key=lambda x: x[0]), max(gaps, key=lambda x: x[0])
+    return {"lowest": low[0], "lowest_leaves_out": name(low[1]), "highest": high[0], "highest_leaves_out": name(high[1])}
+
+
+def by_agency_sides(kinds):
+    """Survey answers each agency brings to each side, so a reader sees who the check covers."""
+    out = {}
+    for k in kinds:
+        out.setdefault(k["agency"], {"came_back_groups": 0, "other_groups": 0})[k["side"]] += k["answers"]
+    return dict(sorted(out.items()))
+
+
 def survey_split(con, label_sql, claimed_only, cut, end):
     """Mark each kind of closure on the tuned half, then count survey answers from the measured half.
 
@@ -175,6 +206,8 @@ def survey_split(con, label_sql, claimed_only, cut, end):
         out[side] = {"groups": n, "answers": answers, "not_corrected": bad_n, "pct": pct(bad_n, answers)}
     a, b = out["came_back_groups"]["pct"], out["other_groups"]["pct"]
     out["gap_points"] = round(a - b, 2) if a is not None and b is not None else None
+    out["gap_without_one_kind"] = leave_one_out(kinds)
+    out["answers_by_agency"] = by_agency_sides(kinds)
     kinds.sort(key=lambda k: -k["answers"])
     out["kinds"] = kinds
     return out
@@ -364,6 +397,13 @@ def main():
         print("  %-27s %6d of %7d answers (%s%%), %d kinds" % (name, g["not_corrected"], g["answers"], g["pct"], g["groups"]))
     print("  Gap: %s points over %d kinds. Baseline gap: %s points over %d kinds."
           % (sv["gap_points"], sv["groups_compared"], baseline["survey_gap_points"], base_survey["groups_compared"]))
+    loo = sv.get("gap_without_one_kind")
+    if loo:
+        print("  With any one kind left out the gap runs from %s points (without %s) to %s points (without %s)."
+              % (loo["lowest"], loo["lowest_leaves_out"], loo["highest"], loo["highest_leaves_out"]))
+    print("  Survey answers used, per agency (come back often / other): "
+          + ", ".join("%s %d / %d" % (ag, v["came_back_groups"], v["other_groups"])
+                      for ag, v in sv["answers_by_agency"].items()))
     print("Hand read: %s (%s)" % (hr["state"], hr["file"]))
     print("One lot, %s (%s): %d rows to read in the city's data, %d chains on the page, %s times fewer."
           % (im["bbl"], im["address"], im["rows_to_read_without"], im["chains_shown_with"], im["times_fewer"]))
