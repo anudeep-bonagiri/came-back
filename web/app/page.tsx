@@ -210,9 +210,11 @@ export default function Page() {
     const fits = suggest(addresses, text);
     setShown(null);
     if (fits.length) { setOpen(true); setNote(fits.length === 1 ? 'Is it this one? Pick it from the list.' : 'More than one address fits. Pick one from the list.'); return; }
-    setNote(`No apartment at "${text.trim()}" has a heat or hot water complaint that was closed as fixed or "no violation" `
-      + `between ${heat.window.from} and ${heat.window.to}. Offices, shops and most small houses have none. `
-      + (data ? `If it is in the Bronx, nothing else there was closed and filed again in ${windowWords(data.window)} either.` : ''));
+    // Not finding what was typed is not proof that nothing was filed there, so the note never says so.
+    setNote(`We could not find "${text.trim()}". Check the house number and the street name, and leave the apartment out. `
+      + `The page holds buildings where a heat or hot water complaint was closed as fixed or "no violation" between ${heat.window.from} and ${heat.window.to}`
+      + (data ? `, and Bronx addresses with a report that was closed and filed again in ${windowWords(data.window)}. ` : '. ')
+      + 'An address in neither list is not here.');
   }
 
   // At one address: a pigeon for each complaint the same apartment filed again, banded when an inspector proved it.
