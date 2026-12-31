@@ -13,8 +13,8 @@ def one(zip_code, chains, claimed, back, agency="HPD"):
             "counts": {"headline": head, "headline_by_agency": [{"agency": agency, **head}]}, "chains": chains}
 
 
-def chain(address, borough="BRONX"):
-    return {"address": address, "borough": borough, "steps": []}
+def chain(address, borough="BRONX", reports=2):
+    return {"address": address, "borough": borough, "steps": [{}] * reports}
 
 
 def test_the_bronx_is_twenty_five_zip_codes():
@@ -29,6 +29,7 @@ def test_totals_add_up_and_shares_are_worked_out_again():
     assert got["zips"] == ["10453", "10467"]
 
 
-def test_each_address_is_listed_once_with_its_borough_zip_and_number_of_chains():
-    got = bronx.index([one("10463", [chain("5 C STREET"), chain("5 C STREET"), chain("9 D STREET", "MANHATTAN"), chain(None)], 4, 1)])
-    assert got["places"] == [["5 C STREET", "Bronx", "10463", 2], ["9 D STREET", "Manhattan", "10463", 1]]
+def test_each_address_is_listed_once_with_its_borough_zip_chains_and_reports_filed_again():
+    got = bronx.index([one("10463", [chain("5 C STREET", reports=7), chain("5 C STREET"), chain("9 D STREET", "MANHATTAN"), chain(None)], 4, 1)])
+    # A chain of 7 reports is 6 filed again, and a chain of 2 is 1.
+    assert got["places"] == [["5 C STREET", "Bronx", "10463", 2, 7], ["9 D STREET", "Manhattan", "10463", 1, 1]]

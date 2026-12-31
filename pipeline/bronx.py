@@ -5,7 +5,7 @@
 Reads NYC Open Data, dataset erm2-nwe9 (311 Service Requests), with no key. With --raw data/raw it reads the months
 pipeline/pull.py already saved instead. Nothing is written unless every ZIP arrived.
 Writes OUT/zip/ZIP.json for each ZIP, OUT/closing_texts.json, and OUT/repeats.json: the totals, and each
-address with its borough, ZIP and number of chains, so the page fetches one ZIP only when it is asked for.
+address with its borough, ZIP, number of chains and number of reports filed again, so the page fetches one ZIP only when it is asked for.
 """
 import argparse
 import glob
@@ -54,7 +54,9 @@ def index(files):
         for c in f["chains"]:
             if c["address"]:
                 key = (c["address"], (c.get("borough") or "Bronx").title(), f["zip"])
-                places[key] = places.get(key, 0) + 1
+                n, again = places.get(key, (0, 0))
+                # A chain of 7 reports is 6 reports filed again after a closure.
+                places[key] = (n + 1, again + max(len(c["steps"]) - 1, 0))
     by_agency = [{"agency": a, **share(parts)} for a, parts in agencies.items()]
     return {
         "window": files[0]["window"],
@@ -62,8 +64,8 @@ def index(files):
         "coverage": {k: sum(f["coverage"][k] for f in files) for k in ("rows", "with_bbl", "by_address", "unmatched")},
         "counts": {"headline": share([f["counts"]["headline"] for f in files]),
                    "headline_by_agency": sorted(by_agency, key=lambda a: (-a["claimed_closures"], a["agency"]))},
-        # address, borough, ZIP, chains
-        "places": [[*key, n] for key, n in sorted(places.items())],
+        # address, borough, ZIP, chains, reports filed again
+        "places": [[*key, *n] for key, n in sorted(places.items())],
     }
 
 

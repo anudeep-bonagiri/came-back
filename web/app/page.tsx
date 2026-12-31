@@ -35,9 +35,10 @@ type Repeats = {
   zips: string[];
   coverage: { rows: number; with_bbl: number; by_address: number; unmatched: number };
   counts: { headline: Count; headline_by_agency: (Count & { agency: string })[] };
-  places: [address: string, borough: string, zip: string, chains: number][];
+  places: [address: string, borough: string, zip: string, chains: number, again: number][];
 };
-type Place = { label: string; zip: string; rows: number[]; chains: number };
+// chains: runs of one problem at the address. again: reports filed again after a closure, over all of them.
+type Place = { label: string; zip: string; rows: number[]; chains: number; again: number };
 type SurveyGroup = { agency: string; complaint_type: string; answers: number; not_corrected: number; not_corrected_pct: number };
 type Survey = { years: { from: string; to: string }; groups: SurveyGroup[] };
 
@@ -136,11 +137,11 @@ export default function Page() {
     const byKey = new Map<string, Place>();
     const at = (address: string, borough: string, zip: string) => {
       const key = `${normalize(address)}|${zip}`;
-      if (!byKey.has(key)) byKey.set(key, { label: `${address}, ${borough} ${zip}`, zip, rows: [], chains: 0 });
+      if (!byKey.has(key)) byKey.set(key, { label: `${address}, ${borough} ${zip}`, zip, rows: [], chains: 0, again: 0 });
       return byKey.get(key)!;
     };
     heat?.buildings.forEach((b, i) => at(b[0], b[1], b[2]).rows.push(i));
-    if (heat) data?.places.forEach(([address, borough, zip, n]) => { at(address, borough, zip).chains += n; });
+    if (heat) data?.places.forEach(([address, borough, zip, n, again]) => { const p = at(address, borough, zip); p.chains += n; p.again += again; });
     return new Map(Array.from(byKey.values(), (p) => [p.label, p]));
   }, [heat, data]);
   const addresses = useMemo(() => Array.from(places.keys()), [places]);
@@ -224,7 +225,7 @@ export default function Page() {
   const sum = (k: 3 | 4 | 5) => (shown && heat ? shown.rows.reduce((n, i) => n + heat.buildings[i][k], 0) : 0);
   const [closures, again, proven] = [sum(3), sum(4), sum(5)];
   const flock = useMemo(
-    () => (!room || !heat ? [] : shown ? Array.from({ length: shown.rows.length ? Math.max(again, proven) : shown.chains }, (_, i) => i < proven).slice(0, room) : cityFlock(heat.totals)),
+    () => (!room || !heat ? [] : shown ? Array.from({ length: shown.rows.length ? Math.max(again, proven) : shown.again }, (_, i) => i < proven).slice(0, room) : cityFlock(heat.totals)),
     [room, shown, heat], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const banded = flock.filter(Boolean).length;
@@ -350,7 +351,8 @@ export default function Page() {
                 <>
                   <h3>All repeats, {when}: not proof</h3>
                   <p>
-                    {shown.chains === 1 ? 'Once' : `${num(shown.chains)} times`}, a report of any problem was closed here and filed again within 30 days. The 311 records do not say which apartment, so a busy building gets a long list even when nothing was closed wrongly.
+                    <span data-testid="again">{shown.again === 1 ? 'Once' : `${num(shown.again)} times`}</span>, a report of any problem was closed here and filed again within 30 days.{' '}
+                    {shown.chains === 1 ? 'They are in one chain below.' : `They are in the ${num(shown.chains)} chains below, each one the same problem reported over and over.`} The 311 records do not say which apartment, so a busy building gets a long list even when nothing was closed wrongly.
                   </p>
                   {chains === 'loading' && <p role="status">Reading them now.</p>}
                   {chains === 'failed' && (

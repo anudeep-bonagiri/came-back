@@ -87,17 +87,24 @@ test('on every loaded address: it opens itself, and no shortened number opens an
   }
 });
 
-test('the Bronx list: every address opens itself, points at a file that is there, and that file has its chains', () => {
+test('the Bronx list: every address opens itself, points at a file that is there, and that file has its chains and its reports filed again', () => {
   const at = (name: string) => JSON.parse(readFileSync(new URL(`../public/data/${name}`, import.meta.url), 'utf8'));
   const list = at('repeats.json');
   assert.equal(list.zips.length, 25);
-  const labels: string[] = list.places.map((p: [string, string, string, number]) => `${p[0]}, ${p[1]} ${p[2]}`);
+  const labels: string[] = list.places.map((p: [string, string, string, number, number]) => `${p[0]}, ${p[1]} ${p[2]}`);
   labels.filter((_, i) => i % 20 === 0).forEach((l) => assert.equal(pick(labels, l), l, l));
   for (const zip of list.zips) {
     const got = new Map<string, number>();
     for (const c of at(`zip/${zip}.json`).chains) if (c.address) got.set(c.address, (got.get(c.address) ?? 0) + 1);
-    const said = list.places.filter((p: [string, string, string, number]) => p[2] === zip);
+    const said = list.places.filter((p: [string, string, string, number, number]) => p[2] === zip);
     assert.equal(said.reduce((n: number, p: [string, string, string, number]) => n + p[3], 0), [...got.values()].reduce((a, b) => a + b, 0), zip);
+    // "N times filed again" on the page is every report after the first in each chain, not the number of chains.
+    // One address can sit under two boroughs in one ZIP (Marble Hill), so add up by address.
+    const again = new Map<string, number>();
+    for (const c of at(`zip/${zip}.json`).chains) if (c.address) again.set(c.address, (again.get(c.address) ?? 0) + c.steps.length - 1);
+    const told = new Map<string, number>();
+    for (const p of said) told.set(p[0], (told.get(p[0]) ?? 0) + p[4]);
+    assert.deepEqual([...told].sort(), [...again].sort(), zip);
   }
 });
 
@@ -129,7 +136,7 @@ test('everyday spellings land on the city\'s spelling, whichever way the city wr
 
 test('two spellings of one building in the page\'s data are one building', () => {
   const at = (name: string) => JSON.parse(readFileSync(new URL(`../public/data/${name}`, import.meta.url), 'utf8'));
-  const labels: string[] = at('repeats.json').places.map((p: [string, string, string, number]) => `${p[0]}, ${p[1]} ${p[2]}`);
+  const labels: string[] = at('repeats.json').places.map((p: [string, string, string, number, number]) => `${p[0]}, ${p[1]} ${p[2]}`);
   for (const [typed, city] of [['3055 third avenue', '3055 3 AVENUE'], ['350 saint anns avenue', '350 ST ANNS AVENUE'],
     ['2020 Grand Concourse Apt 4B', '2020 GRAND CONCOURSE'], ['1466 E Gun Hill Rd', '1466 EAST GUNHILL ROAD']]) {
     const got = pick(labels, typed);
