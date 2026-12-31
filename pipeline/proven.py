@@ -79,7 +79,7 @@ def load(con, raw):
     con.execute("""CREATE OR REPLACE TABLE v AS SELECT DISTINCT violationid AS vid, buildingid AS b, """ + clean_apt + """ AS apt,
         class, CAST(inspectiondate AS DATE) AS day, novdescription AS vwords FROM """ + read, [files["violations"]])
     con.execute("""CREATE OR REPLACE TABLE hit AS SELECT x.b, x.apt, x.k AS k2, x.uk AS uk2, x.created AS created2,
-        x.closed AS closed2, min(v.vid) AS vid, min(v.day) AS vday, arg_min(v.vwords, v.vid) AS vwords, min(class) AS class
+        x.closed AS closed2, min(v.vid) AS vid, arg_min(v.day, v.vid) AS vday, arg_min(v.vwords, v.vid) AS vwords, arg_min(class, v.vid) AS class
         FROM x JOIN v ON v.b = x.b AND v.apt = x.apt AND v.day >= CAST(x.created AS DATE) AND v.day <= CAST(x.closed AS DATE) + 1
         WHERE x.kind = 'violation' AND NOT x.dup GROUP BY ALL""")
     return con.execute("SELECT count(*), max(created) FROM p0").fetchone()
@@ -165,7 +165,7 @@ def page(con, start, end, last, tested, facts):
     outcomes(con)
     con.execute("""CREATE OR REPLACE TABLE again AS SELECT DISTINCT c.k FROM c JOIN x ON x.b = c.b AND x.apt = c.apt
                    AND x.created > c.closed AND x.created <= c.closed + INTERVAL %d DAY""" % DAYS)
-    rows = con.execute("""SELECT b, mode(address), mode(borough), mode(zip), count(*), count(again.k), sum(y)
+    rows = con.execute("""SELECT b, mode(address ORDER BY address), mode(borough ORDER BY borough), mode(zip ORDER BY zip), count(*), count(again.k), sum(y)
                           FROM o LEFT JOIN again USING (k) GROUP BY b ORDER BY 2, 4, b""").fetchall()
     place = {b: i for i, (b, *_) in enumerate(rows)}
     cases = con.execute("""SELECT o.b, o.uk, o.created, o.closed, o.words, h.uk2, h.created2, h.closed2, h.vid, h.vday, h.class,

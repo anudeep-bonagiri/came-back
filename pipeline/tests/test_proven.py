@@ -83,3 +83,16 @@ def test_apartment_is_not_printed():
     assert proven.tidy(said) == "PROVIDE AN ADEQUATE SUPPLY OF HEAT"
     said = "§ 27-2031 ADMIN. CODE: PROVIDE HOT WATER AT ALL HOT WATER FIXTURES IN THE ENTIRE APARTMENT LOCATED AT APT FIRSTF, 1st STORY"
     assert proven.tidy(said) == "PROVIDE HOT WATER"
+
+
+def test_the_class_and_the_date_belong_to_the_violation_that_is_shown(tmp_path):
+    first = problem("1", "4A", "2026-01-05T09:00:00", "2026-01-06T09:00:00", FIXED)
+    again = problem("2", "4A", "2026-01-08T09:00:00", "2026-01-12T09:00:00", FOUND)
+    # Two violations fit. The lower number is shown, and it is the later and the more serious one.
+    run(tmp_path, [first, again], [
+        ["100", "7", "4A", "C", "2026-01-11T00:00:00", "", "PROVIDE HEAT"],
+        ["200", "7", "4A", "B", "2026-01-09T00:00:00", "", "PROVIDE HOT WATER"]])
+    con = duckdb.connect()
+    proven.load(con, str(tmp_path))
+    vid, day, kind, words = con.execute("SELECT vid, vday, class, vwords FROM hit").fetchone()
+    assert (vid, str(day), kind, words) == ("100", "2026-01-11", "C", "PROVIDE HEAT")
