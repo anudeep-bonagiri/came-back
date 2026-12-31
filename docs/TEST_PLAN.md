@@ -1,0 +1,45 @@
+# Test plan: can the page tell a bad closure from a busy building?
+
+Written 2026-12-31, before the test month was counted. The commit that adds this file is the proof of the order.
+
+## What was wrong
+
+The first rule was: closed as fixed or no problem seen, then any new report at the same building for the same problem within 30 days. Over 12 months that gives 282,956 of 776,291 closures (36.45%).
+
+A reviewer who did not build this ran the same rule on closures that claimed nothing (no access, violation issued, passed on). They came back more often: 461,109 of 1,143,489 (40.32%). At the same building, for the same problem, closed in the same month, it was 74.57% against 75.10%. We counted it again with our own query and got the same numbers. So the first rule measures how busy a building is. It does not show that a closure was wrong.
+
+## The new rule
+
+`pipeline/proven.py` holds it. A closure is proven when all four are on file:
+
+1. One apartment's heat or hot water complaint was closed as fixed, or as inspected with no violation. "Heat was not required" and duplicates are left out.
+2. The same apartment filed a new heat or hot water complaint within 7 days of that close.
+3. The city closed the new complaint with "Violations were issued".
+4. The city's violation file holds a no heat or no hot water violation in that same apartment, dated from the day of the new complaint to the day after it was closed.
+
+Heat only, on purpose. On earlier months the same idea was tried on mold, leaks, pests and repairs with a 30 day limit. A neighbour in the same building was written up about 0.72 to 0.85 times as often as the apartment itself, so a busy building explains most of it. Those problems are not called proven.
+
+## The test
+
+Data: heat and hot water complaints closed from 2026-11-01 to 2026-11-30. No rule was tried on these closures. The rule was chosen on closures up to 2026-10-23.
+
+For each closure, take every other apartment in the building that also reported no heat or hot water in the 30 days up to the close. Ask steps 2 to 4 of them over the same 7 days. If a busy building is the whole story, the two rates are the same and the ratio is 1.
+
+Command: `.venv/bin/python pipeline/proven.py test --raw data/raw/heat --from 2026-11-01 --to 2026-12-01`
+
+**Pass mark, both needed:**
+- the apartment that was told "fixed" is written up at least **1.5 times** as often as its neighbours, and
+- the low end of the 95% range of the difference is **above zero** (2,000 draws, whole buildings drawn).
+
+It can fail. The same command gave 2.08 on all the earlier months, 1.57 on November 2025 and 1.06 on October 2026.
+
+**Then the page:** a new reviewer who has seen none of this gets the event's criteria, the page and the code, and is asked for the one real reason the entry loses. It passes when the answer is not this one.
+
+**If either fails,** the page keeps the old version and this file says so.
+
+## Printed with the test, not marked
+
+- How often the old rule fires on the same closures.
+- The same outcome after closures that claimed nothing, in other apartments of the same building closed the same month. Earlier months: 2.34% after a claimed fix, 1.83% after no claim.
+
+The reviewer suggested a different test: claimed closures against all other closures at the same building, problem and month. It leans toward a pass. A new complaint that ends in a violation is itself a closure that claimed no fix, so every hit adds a member to its own comparison group. The version above leaves the apartment itself out.
