@@ -170,6 +170,12 @@ export const Ledge = forwardRef<LedgeHandle, Props>(function Ledge({ flags, floc
         return true;
       }
       shooing = true;
+      // Pigeons still on their way in turn back too. If they landed now, they would look as if they had come back.
+      for (const b of birds) {
+        if (b.band) continue;
+        if (b.pending === 'in') b.pending = null;
+        else if (b.state === 'in') { b.dir = b.x < W / 2 ? -1 : 1; enter(b, 'away'); }
+      }
       for (const b of sitting) {
         const away = b.hx - ox;
         b.dir = Math.abs(away) < 12 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(away);
