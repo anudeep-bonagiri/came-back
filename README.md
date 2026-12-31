@@ -36,9 +36,32 @@ How it works:
 
 The run also writes `data/closing_texts.json`: every distinct closing text it saw, the group it was sorted into, and the row count. That file is there so a person can check the sorting.
 
+## The page
+
+`web/` is a Next.js page. Type an address in ZIP 10453 and it shows every chain at that building: each report, how long until it was closed, the agency's own closing words, "reported again" with the gap, and a link to the city's record.
+
+Beside each chain is a survey bar. It comes from the city's 311 Customer Satisfaction Survey (NYC Open Data, dataset 5ijn-vbdv). For the chain's agency and problem type, it is the share of all survey answers, across the city, whose dissatisfaction reason starts with "The Agency did not correct the issue". The survey has no link to a single request or building, so the bar is about that kind of report, not about that address. Groups with fewer than 30 answers show no bar.
+
+To run the page:
+
+```sh
+.venv/bin/python pipeline/run.py --zip 10453 --from 2026-10-01 --to 2026-11-01 --out web/public/data
+.venv/bin/python pipeline/survey.py --out web/public/data
+cd web && npm install && npm run build && npm start
+```
+
+Then open http://localhost:3000. Needs Node 22.6 or newer. The two data files from the last run are in the repo, so the page also works without the first two lines.
+
+What the page does not do yet:
+
+- Only ZIP 10453 is loaded, for reports filed from 2026-10-01 to 2026-11-01. An address anywhere else gets a plain note.
+- The address search only knows addresses that have a chain in the loaded file. It does not look up addresses with a geocoder.
+- There is no map.
+- The agency's words are shown as the city has them, with one repair: a degree sign that the city's file stores encoded twice is shown as a degree sign. Some city records stop in the middle of a word. The page says so where that happens.
+
 ## What is not built yet
 
-- The web page. There is no address search and no map yet.
+- The page is not deployed. It runs on your own machine.
 - The 12 month numbers for the whole city.
-- The check against the city's 311 satisfaction survey.
+- The check of came-back closures against other closures in the survey. The bar today is one share per agency and problem type.
 - A hand read of chains. The public records carry no apartment number, so two reports at one lot can come from different apartments. How often a chain is a true repeat has not been measured.
