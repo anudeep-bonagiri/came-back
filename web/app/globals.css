@@ -68,6 +68,8 @@ footer p + p { margin-top: 10px; }
   .chain { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'side' 'steps'; padding: 16px; }
   .chain aside { position: static; }
   button { flex: 1 1 100%; }
+  /* On a phone the button sits under the box, so the list takes its own room and never covers it. */
+  .list { position: static; margin-top: 4px; }
   .birds { height: 120px; padding-top: 70px; }
 }
 .cut { margin: 6px 0 0; }
