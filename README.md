@@ -2,11 +2,28 @@
 
 For New York tenants and council offices: type an address and see each heat complaint the city closed as fixed, or as "no violation", that its own inspector then found true in the same apartment.
 
+Live page: https://anudeepb.tech/hackathon/beyondtomorrow
+
+![10 East 28 Street, Manhattan: a hot water complaint closed as corrected on December 15, reported again by the same apartment 4.4 days later, and a violation written on December 23](docs/media/answer.png)
+
 This file describes only what runs today.
 
 ## Run it
 
-Needs Python 3.10 or newer. No key and no login.
+Tested with Python 3.12 and Node 22.13. Needs Python 3.10 and Node 22.6, or newer. Everything here works with no key and no login.
+
+```
+git clone https://github.com/anudeep-bonagiri/came-back && cd came-back
+python3 -m venv .venv
+.venv/bin/pip install -q -r requirements.txt
+.venv/bin/python -m pytest -q pipeline/tests
+cd web && npm install && npx next build
+npx next start -p 3000      # the page, at http://localhost:3000
+```
+
+The page's data files are in the repo, so it starts without pulling anything.
+
+To see the pipeline read the city's live records for one ZIP code, then run every test, from the top folder:
 
 ```sh
 python3 -m venv .venv
@@ -15,7 +32,16 @@ python3 -m venv .venv
 sh scripts/test.sh
 ```
 
-The run prints how many closed rows it read, how many chains it found, and where it wrote them.
+The run prints how many closed rows it read, how many chains it found, and where it wrote them. An NYC Open Data app token is optional: set `SOCRATA_APP_TOKEN` if the city throttles a bulk pull.
+
+## Where the work is
+
+- [`pipeline/proven.py`](pipeline/proven.py): DuckDB finds the closures the city's inspector then contradicted (`outcomes`), compares each apartment with its neighbors (`neighbour_test`), and writes the page's data (`page`).
+- [`pipeline/pull_housing.py`](pipeline/pull_housing.py): reads the housing department's complaints and violations from the NYC Open Data API, a month at a time.
+- [`pipeline/chains.py`](pipeline/chains.py): matches plain repeats by lot, address, problem type and detail (`find_chains`). [`pipeline/closing.py`](pipeline/closing.py) sorts the agency's closing words into groups (`group_of`).
+- [`pipeline/facts.py`](pipeline/facts.py): the 12 month numbers and the survey check (`survey_split`, `gap_inside_agencies`).
+- [`web/lib/address.ts`](web/lib/address.ts): matches what a person types to a building. [`web/app/page.tsx`](web/app/page.tsx) and [`web/app/proven.tsx`](web/app/proven.tsx) are the page.
+- [`checks/`](checks): scripts that click through the page and look the cases up again in the city's live records.
 
 ## The rule: closed, then found by the city's own inspector
 
@@ -62,8 +88,6 @@ The run also writes `data/closing_texts.json`: every distinct closing text it sa
 
 ## The page
 
-Live at https://anudeepb.tech/hackathon/beyondtomorrow
-
 `web/` is a Next.js page. It loads `web/public/data/heat.json`, made by `pipeline/proven.py`. Type any New York City address:
 
 - If the city closed a heat complaint there and its inspector then found it, each case shows both reports, the agency's own closing words, the inspector's date, the violation's own words, and links to the city records. A box beside it says if other apartments in the building were written up in the same 7 days. The apartment number is not printed. The city's violation record, which is public, does show it.
@@ -72,15 +96,14 @@ Live at https://anudeepb.tech/hackathon/beyondtomorrow
 
 Beside each chain is a survey bar. It comes from the city's 311 Customer Satisfaction Survey (NYC Open Data, dataset 5ijn-vbdv). For the chain's agency and problem type, it is the share of all survey answers, across the city, whose dissatisfaction reason starts with "The Agency did not correct the issue". The survey has no link to a single request or building, so the bar is about that kind of report, not about that address. Groups with fewer than 30 answers show no bar.
 
-To run the page:
+"Run it" above starts the page. To make the Bronx repeats and the survey file again first:
 
 ```sh
 .venv/bin/python pipeline/bronx.py --from 2026-10-01 --to 2026-11-01 --out web/public/data
 .venv/bin/python pipeline/survey.py --out web/public/data
-cd web && npm install && npm run build && npm start
 ```
 
-Then open http://localhost:3000. Needs Node 22.6 or newer. The data files from the last run are in the repo, so the page also works without the first two lines. `pipeline/bronx.py` is the one-ZIP run for all 25 Bronx ZIP codes. With `--raw data/raw` it reads the months that `scripts/facts.sh` saved instead of the live service. Both gave the same 8,025 chains on 2026-12-31.
+`pipeline/bronx.py` is the one-ZIP run for all 25 Bronx ZIP codes. With `--raw data/raw` it reads the months that `scripts/facts.sh` saved instead of the live service. Both gave the same 8,025 chains on 2026-12-31.
 
 What the page does not do yet:
 
