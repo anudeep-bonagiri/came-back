@@ -251,22 +251,37 @@ def hand_read(con, path):
             "picked": "100 came-back closures in the headline, none of them from round 1, ordered by md5(unique_key + '%s')" % SEED}
 
 
-def impact(con, bbl, start, end):
+def page_window(path="web/public/data/repeats.json"):
+    """The month of plain repeats the page holds, or None before it is made."""
+    if not os.path.exists(path):
+        return None
+    with open(path) as f:
+        w = json.load(f)["window"]
+    return datetime.fromisoformat(w["from"]), datetime.fromisoformat(w["to"])
+
+
+def impact(con, bbl, start, end, page=None):
     cols = "k, created, closed, agency, type, descriptor, bbl, address, zip, words"
     rows = [dict(unique_key=k, created_date=cr.isoformat(), closed_date=cl.isoformat() if cl else None, agency=ag,
                  complaint_type=ty, descriptor=de, bbl=b, incident_address=ad, incident_zip=z,
                  resolution_description=wo)
             for k, cr, cl, ag, ty, de, b, ad, z, wo in
             con.execute("SELECT %s FROM r WHERE bbl = ?" % cols, [bbl]).fetchall()]
-    in_window = sum(start <= datetime.fromisoformat(x["created_date"]) < end for x in rows)
-    chains = find_chains(prepare(rows), start, end)
+
+    def both(start, end):
+        return (sum(start <= datetime.fromisoformat(x["created_date"]) < end for x in rows),
+                find_chains(prepare(rows), start, end))
+
+    in_window, chains = both(start, end)
     if not in_window or not chains:
         stop("lot %s has no rows or no chains in the window, so the impact number cannot be made." % bbl)
     return {"bbl": bbl, "address": chains[0]["address"], "rows_to_read_without": in_window,
             "chains_shown_with": len(chains), "reports_inside_those_chains": sum(len(c["steps"]) for c in chains),
             "times_fewer": round(in_window / len(chains), 2),
-            "what": "Rows the city's open data holds for this lot in the window, against the chains the page "
-                    "would show for it. Counted, not timed with a person."}
+            "page_now": page and {"from": page[0].date().isoformat(), "to": page[1].date().isoformat(),
+                                  "rows": both(*page)[0], "chains": len(both(*page)[1])},
+            "what": "Rows the city's open data holds for this lot in the 12 months, against the chains our rule makes of them. "
+                    "The page holds one month of them: page_now. Counted, not timed with a person."}
 
 
 def main():
@@ -390,7 +405,7 @@ def main():
                  "all_rows_read": n_all, "by_month": by_month},
         "came_back": came_back, "baseline": baseline, "survey": survey,
         "hand_read": hand_read(con, a.hand),
-        "impact": impact(con, a.lot, start, end),
+        "impact": impact(con, a.lot, start, end, page_window()),
     }
     if os.path.exists(a.out):
         try:
@@ -429,8 +444,10 @@ def main():
     print("The 100 chains: %s (%s)" % (hr["state"], hr["file"]))
     if hr.get("models"):
         print("  Both models say yes on %d of %d. Kappa %s." % (hr["models"]["both_yes"], hr["models"]["chains"], hr["models"]["kappa"]))
-    print("One lot, %s (%s): %d rows to read in the city's data, %d chains on the page, %s times fewer."
+    print("One lot, %s (%s): %d rows to read in the city's data for the 12 months, %d chains by our rule, %s times fewer."
           % (im["bbl"], im["address"], im["rows_to_read_without"], im["chains_shown_with"], im["times_fewer"]))
+    if im["page_now"]:
+        print("  The page holds {from} to {to} of it: {rows} rows, {chains} chains.".format(**im["page_now"]))
     print("Wrote " + a.out)
 
 

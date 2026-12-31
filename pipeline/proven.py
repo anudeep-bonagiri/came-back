@@ -171,7 +171,7 @@ def page(con, start, end, last, tested, facts):
     cases = con.execute("""SELECT o.b, o.uk, o.created, o.closed, o.words, h.uk2, h.created2, h.closed2, h.vid, h.vday, h.class,
             h.vwords, o.neighbours, o.neighbours_hit
         FROM o JOIN hit h ON h.b = o.b AND h.apt = o.apt AND h.created2 > o.closed AND h.created2 <= o.closed + INTERVAL %d DAY
-        QUALIFY row_number() OVER (PARTITION BY o.k ORDER BY h.created2) = 1 ORDER BY o.b, o.closed""" % DAYS).fetchall()
+        QUALIFY row_number() OVER (PARTITION BY o.k ORDER BY h.created2) = 1 ORDER BY o.b, o.closed, o.k""" % DAYS).fetchall()
     said = sorted({c[4] for c in cases})
     closures(con, start, end, "other")
     outcomes(con)
