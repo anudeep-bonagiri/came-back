@@ -26,7 +26,9 @@ RULES = [
     # Wordings that a later, broader rule would sort wrongly.
     ("still_going", r"verify that heat or hot water was inadequate"),
     ("says_fixed", r"condition was corrected without|had been restored|indicated that the condition was corrected"
-                   r"|verified that the following conditions were corrected|removed illegal postings"),
+                   r"|verified that the following conditions were corrected|removed illegal postings"
+                   # The survey file carries a shorter housing wording for the same kind of closure.
+                   r"|verified that the complaint was addressed"),
     ("other", r"removed the stop work order"),
     # Could not get in, or gave up on the visit.
     ("no_action", r"unable to (gain )?(access|entry)|not able to gain access|(couldn't|could not) (get |gain )?access"
