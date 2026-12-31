@@ -11,10 +11,12 @@ import json
 import os
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
+from http.client import HTTPException
 
 import duckdb
 
@@ -29,11 +31,32 @@ FIELDS = ("unique_key,created_date,closed_date,agency,complaint_type,descriptor,
 PAGE = 50000
 # A report can close late and come back up to 30 days after that, so read past the window.
 FOLLOW_DAYS = 60
+# A page usually arrives in 2 to 12 seconds. A connection that has gone quiet never recovers, a new one does.
+TRIES, WAIT = 3, 20
 
 
 def stop(message):
     print("came-back: " + message, file=sys.stderr)
     sys.exit(1)
+
+
+def ask(request):
+    """One page of rows. A dropped, stalled or busy answer is tried again. A refusal is not."""
+    for left in reversed(range(TRIES)):
+        try:
+            with urllib.request.urlopen(request, timeout=WAIT) as res:
+                return json.load(res)
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                stop("NYC Open Data answered 429. It is throttling requests with no app token. Set SOCRATA_APP_TOKEN.")
+            trouble = "NYC Open Data answered %s. Check the token or try again." % e.code
+            if e.code < 500:
+                stop(trouble)
+        except (OSError, HTTPException, ValueError) as e:  # URLError and TimeoutError are both OSError
+            trouble = "could not reach NYC Open Data (%s). Nothing was written." % e
+        if left:
+            time.sleep(1)
+    stop(trouble)
 
 
 def fetch(zip_code, start, read_to):
@@ -52,14 +75,7 @@ def fetch(zip_code, start, read_to):
             "$limit": PAGE,
             "$offset": offset,
         })
-        try:
-            with urllib.request.urlopen(urllib.request.Request(URL + "?" + query, headers=headers), timeout=50) as res:
-                page = json.load(res)
-        except urllib.error.HTTPError as e:
-            stop("NYC Open Data answered %s. %s" % (e.code, "It is throttling requests with no app token. "
-                 "Set SOCRATA_APP_TOKEN." if e.code == 429 else "Check the token or try again."))
-        except (urllib.error.URLError, TimeoutError, ValueError) as e:
-            stop("could not reach NYC Open Data (%s). Nothing was written." % e)
+        page = ask(urllib.request.Request(URL + "?" + query, headers=headers))
         rows.extend(page)
         if len(page) < PAGE:
             return rows
