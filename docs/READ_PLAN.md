@@ -16,3 +16,17 @@ Written and committed before any answer exists. December 31, 2026.
 **One run.** Nothing is read again because the result is disappointing. A batch is sent again only when its answer is missing or cannot be read. The number is published whichever way it comes out.
 
 **What it is not.** It is not a check by a person or by a tenant. `pipeline/read.py` is still there for a person to read the same 100.
+
+---
+
+# Round 2
+
+Written and committed after round 1 and before any answer of round 2. December 31, 2026.
+
+**What round 1 said.** Both models called 59 of 100 chains a repeat. They agreed on 83, kappa 0.671. The full answers are in `data/model_read_round_1.csv`. Two causes stood out: 10 pairs were at different street addresses on one lot, and 30 had a different detail under the same problem type (mold, then pests).
+
+**What changed.** A repeat now needs the same street address and the same detail, as well as the same lot and problem type. On the round 1 chains that rule keeps 63, of which 56 are a yes from both models and none is a no from either. That number was seen while choosing the rule, so it proves nothing by itself.
+
+**The test.** 100 new chains made by the new rule, none from round 1, picked in the order of md5(record number + "came-back-read-2"). The same two models, the same question, the same way of counting, once.
+
+**The pass mark.** 80 or more of 100 called a repeat by both models. Under that, the page may not call these repeats of the same problem without saying how often they are not.

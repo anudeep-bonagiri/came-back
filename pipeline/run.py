@@ -19,7 +19,7 @@ from datetime import datetime, timedelta
 import duckdb
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from chains import NOT_HEADLINE, find_chains, prepare  # noqa: E402
+from chains import find_chains, NOT_HEADLINE, prepare, problem_key  # noqa: E402
 from closing import CLAIMED  # noqa: E402
 
 DATASET = "erm2-nwe9"
@@ -69,13 +69,13 @@ def fetch(zip_code, start, read_to):
 def count(rows, start, end):
     """Recount the come-back share in DuckDB, apart from the chain builder.
 
-    A claimed closure counts as came back when any other report at the same lot for the
-    same problem type was created after its close and no more than 30 days after it.
+    A claimed closure counts as came back when any other report at the same lot and address for the
+    same problem type and detail was created after its close and no more than 30 days after it.
     """
     with tempfile.NamedTemporaryFile("w", suffix=".ndjson", delete=False) as f:
         for r in rows:
             f.write(json.dumps({
-                "k": r["unique_key"], "lot": r["lot"], "has_bbl": r["matched_by"] == "bbl",
+                "k": r["unique_key"], "lot": r["lot"], "same": "|".join(str(x) for x in problem_key(r)), "has_bbl": r["matched_by"] == "bbl",
                 "agency": r.get("agency"), "type": r.get("complaint_type"),
                 "created": r["created_date"], "closed": r.get("closed_date"),
                 "claimed": r["claimed"], "grp": r["group"],
@@ -85,13 +85,13 @@ def count(rows, start, end):
     try:
         con = duckdb.connect()
         con.execute("""CREATE TABLE r AS SELECT * FROM read_json(?, format='newline_delimited', columns={
-            k:'VARCHAR', lot:'VARCHAR', has_bbl:'BOOLEAN', agency:'VARCHAR', type:'VARCHAR',
+            k:'VARCHAR', lot:'VARCHAR', same:'VARCHAR', has_bbl:'BOOLEAN', agency:'VARCHAR', type:'VARCHAR',
             created:'TIMESTAMP', closed:'TIMESTAMP', claimed:'BOOLEAN', grp:'VARCHAR', headline:'BOOLEAN'})""", [path])
         con.execute("""CREATE TABLE c AS
             SELECT a.k, a.agency, a.type, a.headline,
                    min(b.created) AS back_at, a.closed
             FROM r a LEFT JOIN r b
-              ON b.lot = a.lot AND b.type = a.type AND b.k <> a.k
+              ON b.same = a.same AND b.lot IS NOT NULL AND b.k <> a.k
              AND b.created > a.closed AND b.created <= a.closed + INTERVAL 30 DAY
             WHERE a.claimed AND a.lot IS NOT NULL AND a.created >= ? AND a.created < ?
             GROUP BY ALL""", [start, end])
@@ -152,8 +152,8 @@ def main():
         "window": {"from": a.start, "to": a.end, "later_reports_read_to": read_to.isoformat(),
                    # False when the 30 days after the window have not all passed yet.
                    "complete": end + timedelta(days=30) <= now},
-        "rule": "Closed as %s, then reported again at the same lot for the same problem type within 30 days "
-                "of the close." % " or ".join(CLAIMED),
+        "rule": "Closed as %s, then reported again at the same address, on the same lot, for the same problem type "
+                "and detail within 30 days of the close." % " or ".join(CLAIMED),
         "coverage": {
             "rows": len(window),
             "with_bbl": sum(r["matched_by"] == "bbl" for r in window),

@@ -1,4 +1,9 @@
-"""Find the chains: a claimed closure, then a new report at the same lot for the same problem."""
+"""Find the chains: a claimed closure, then a new report at the same address for the same problem.
+
+The same problem means the same problem type and the same detail (311 calls it the descriptor), at the same
+street address on the same lot. Until December 31, 2026 the lot and the type were enough. Two AI models then
+read 100 of those chains and both called only 59 a repeat: one lot can hold several addresses, and one type
+can hold mold and pests. See docs/READ_PLAN.md and data/model_read_round_1.csv."""
 import re
 from datetime import datetime, timedelta
 
@@ -23,6 +28,12 @@ def lot_key(row):
     if address:
         return "addr:%s|%s" % (address, (row.get("incident_zip") or "").strip()), "address"
     return None, None
+
+
+def problem_key(row):
+    """What has to be equal for a report to be about the same thing: lot, street address, problem type and detail."""
+    tidy = lambda c: " ".join((row.get(c) or "").upper().split())  # noqa: E731
+    return row["lot"], tidy("incident_address"), row.get("complaint_type"), tidy("descriptor")
 
 
 def prepare(rows):
@@ -57,16 +68,16 @@ def step(r):
 def find_chains(rows, start, end):
     """Build chains whose first report was created in [start, end).
 
-    Each next step is the earliest unused report at the same lot and problem type
-    created after the previous close and no more than 30 days after it. The previous
+    Each next step is the earliest unused report with the same problem_key (lot, address,
+    problem type and detail) created after the previous close and no more than 30 days after it. The previous
     step must be a claimed closure. A report sits in one chain at most.
     """
     by_place = {}
     for r in rows:
         if r["lot"] and r["created"]:
-            by_place.setdefault((r["lot"], r["complaint_type"]), []).append(r)
+            by_place.setdefault(problem_key(r), []).append(r)
     chains = []
-    for (lot, complaint_type), group in by_place.items():
+    for (lot, _, complaint_type, _), group in by_place.items():
         group.sort(key=lambda r: (r["created"], r["unique_key"]))
         used = set()
         for first in group:

@@ -124,3 +124,23 @@ def test_pull_splits_the_window_at_each_first_of_the_month():
     out = months(datetime(2025, 11, 1), datetime(2026, 1, 15))
     assert out == [(datetime(2025, 11, 1), datetime(2025, 12, 1)), (datetime(2025, 12, 1), datetime(2026, 1, 1)),
                    (datetime(2026, 1, 1), datetime(2026, 1, 15))]
+
+
+def pair(**second):
+    """Two heat reports three days apart, the first closed as fixed; `second` changes the later one."""
+    a = {"unique_key": "1", "created_date": "2026-10-01T08:00:00.000", "closed_date": "2026-10-02T08:00:00.000", "agency": "HPD",
+         "complaint_type": "UNSANITARY CONDITION", "descriptor": "MOLD", "bbl": "2028080051", "incident_address": "100 MAIN STREET",
+         "incident_zip": "10453", "resolution_description": "The Department of Housing Preservation and Development inspected the "
+         "following conditions. Violations were previously issued for these conditions, and the conditions were corrected. The complaint has been closed."}
+    rows = prepare([a, {**a, "unique_key": "2", "created_date": "2026-10-05T08:00:00.000", "closed_date": None, "resolution_description": None, **second}])
+    rows[0]["claimed"] = True
+    return find_chains(rows, datetime(2026, 10, 1), datetime(2026, 11, 1))
+
+
+def test_a_repeat_needs_the_same_address_and_the_same_detail():
+    assert len(pair()) == 1
+    assert len(pair(incident_address="100  main street", descriptor="mold")) == 1
+    assert pair(incident_address="102 MAIN STREET") == []
+    assert pair(descriptor="PESTS") == []
+    assert pair(complaint_type="PLUMBING") == []
+    assert pair(bbl="2028080052") == []

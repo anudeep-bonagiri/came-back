@@ -25,6 +25,7 @@ import duckdb
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from chains import find_chains, prepare  # noqa: E402
 from closing import CLAIMED, group_of  # noqa: E402
+from model_read import summary as model_summary  # noqa: E402
 
 SURVEY = "https://data.cityofnewyork.us/resource/5ijn-vbdv.json"
 RECORD = "https://data.cityofnewyork.us/resource/erm2-nwe9.json?unique_key="
@@ -32,7 +33,8 @@ NOT_CORRECTED = "The Agency did not correct the issue"
 NOT_HEADLINE_SQL = "regexp_matches(type, '^(noise|illegal parking|blocked driveway)', 'i')"
 MIN_ANSWERS = 30      # a kind of closure needs this many survey answers in the measured half
 MIN_CLOSURES = 100    # and this many claimed closures in the tuned half
-SEED = "came-back-hand-read-1"
+SEED = "came-back-read-2"   # round 1 was drawn with came-back-hand-read-1, under the older, looser rule
+ROUND_1 = "data/read_round_1.csv"
 HAND_COLUMNS = ["chain", "same_problem", "first_report", "second_report", "agency", "complaint_type", "address",
                 "first_descriptor", "second_descriptor", "days_between", "first_closing_words"]
 
@@ -76,13 +78,17 @@ def load_rows(con, raw):
     con.execute("""ALTER TABLE r ADD COLUMN lot VARCHAR""")
     con.execute("""UPDATE r SET lot = CASE WHEN bbl IS NOT NULL THEN 'bbl:' || bbl
                    WHEN address <> '' THEN 'addr:' || upper(address) || '|' || coalesce(trim(zip), '') END""")
+    # The same thing as problem_key in chains.py: lot, address, problem type and detail.
+    con.execute("ALTER TABLE r ADD COLUMN same VARCHAR")
+    con.execute("""UPDATE r SET same = lot || '|' || upper(address) || '|' || type || '|' ||
+                   upper(trim(regexp_replace(coalesce(descriptor, ''), '\\s+', ' ', 'g')))""")
     return len(texts)
 
 
 def mark_returns(con, start, end):
-    """One row per closure in the window, with the next report at the same lot.
+    """One row per closure in the window, with the next report about the same thing.
 
-    back_at: the next report for the same problem type after the close. This is the rule.
+    back_at: the next report at the same address for the same problem type and detail after the close. This is the rule.
     any_at:  the next report of any type after the close. This is the simpler baseline.
     """
     con.execute("""CREATE TABLE c AS
@@ -94,7 +100,7 @@ def mark_returns(con, start, end):
                a.g IN ('says_fixed', 'did_not_observe') AS claimed,
                (a.bbl IS NOT NULL AND NOT """ + NOT_HEADLINE_SQL.replace("type", "a.type") + """) AS headline
         FROM a
-        ASOF LEFT JOIN r b ON b.lot = a.lot AND b.type = a.type AND b.created > a.closed
+        ASOF LEFT JOIN r b ON b.same = a.same AND b.created > a.closed
         ASOF LEFT JOIN r n ON n.lot = a.lot AND n.created > a.closed""", [start, end])
 
 
@@ -215,11 +221,16 @@ def survey_split(con, label_sql, claimed_only, cut, end):
 
 def hand_read(con, path):
     """Write the 100 chains to read, once. If the file is there, count the answers in it."""
+    seen = []
+    if os.path.exists(ROUND_1):   # the rule was changed after round 1, so round 2 may not reuse its chains
+        with open(ROUND_1, newline="") as f:
+            seen = [r["first_report"].rsplit("=", 1)[-1] for r in csv.DictReader(f)]
     if not os.path.exists(path):
         rows = con.execute("""
             SELECT k, back_k, agency, type, address, descriptor, back_descriptor,
                    round(date_diff('hour', closed, back_created) / 24.0, 1), words
-            FROM c WHERE claimed AND headline AND back ORDER BY md5(k || ?) LIMIT 100""", [SEED]).fetchall()
+            FROM c WHERE claimed AND headline AND back AND NOT list_contains(?, k)
+            ORDER BY md5(k || ?) LIMIT 100""", [seen, SEED]).fetchall()
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
         with open(path, "w", newline="") as f:
             w = csv.writer(f, lineterminator="\n")
@@ -232,10 +243,12 @@ def hand_read(con, path):
     done = yes + no == 100 and len(marks) == 100
     return {"file": path, "chains": len(marks), "marked": yes + no,
             "true_repeats": yes if done else None,
-            "state": "read by a person" if done else
+            "state": "read by two AI models from different companies, not by a person" if done else
                      "not read yet: %d of %d rows are marked. No share may be quoted." % (yes + no, len(marks)),
             "question": "Is the second report the same problem as the first? Write yes or no in same_problem.",
-            "picked": "100 came-back closures in the headline, ordered by md5(unique_key + '%s')" % SEED}
+            "models": model_summary("data/model_read.csv") if done else None,
+            "round_1": model_summary("data/model_read_round_1.csv"),
+            "picked": "100 came-back closures in the headline, none of them from round 1, ordered by md5(unique_key + '%s')" % SEED}
 
 
 def impact(con, bbl, start, end):
@@ -307,7 +320,8 @@ def main():
     came_back = dict(head)
     came_back.update({
         "rule": "Closed as %s, with a lot number, not noise or parking. Came back means the next report at the "
-                "same lot for the same problem type was filed after the close and within 30 days of it."
+                "same address, on the same lot, for the same problem type and detail was filed after the close and "
+                "within 30 days of it."
                 % " or ".join(CLAIMED),
         "by_agency": by_agency, "by_agency_note": "Agencies with 100 or more claimed closures in the headline. "
         "closed_rate_pct is the share of all the agency's reports in the window that have a close date.",
@@ -382,8 +396,8 @@ def main():
     cb, sv, hr, im = facts["came_back"], facts["survey"], facts["hand_read"], facts["impact"]
     print("NYC 311, reports filed %s to %s: %d reports, %d closed, %s%% of closed rows have a lot number."
           % (a.start, a.end, reports, closed, facts["rows"]["with_bbl_pct"]))
-    print("Came back: %d of %d claimed closures were reported again at the same lot for the same problem "
-          "within 30 days (%s%%)." % (cb["came_back"], cb["claimed_closures"], cb["rate_pct"]))
+    print("Came back: %d of %d claimed closures were reported again at the same address for the same problem "
+          "and detail within 30 days (%s%%)." % (cb["came_back"], cb["claimed_closures"], cb["rate_pct"]))
     print("Measured half (%s to %s): %s%%. Without ZIP 10453: %s%%."
           % (measured["from"], measured["to"], measured["rate_pct"], measured["without_zip_10453"]["rate_pct"]))
     print("Per agency, came-back rate beside the closed rate:")
@@ -404,7 +418,9 @@ def main():
     print("  Survey answers used, per agency (come back often / other): "
           + ", ".join("%s %d / %d" % (ag, v["came_back_groups"], v["other_groups"])
                       for ag, v in sv["answers_by_agency"].items()))
-    print("Hand read: %s (%s)" % (hr["state"], hr["file"]))
+    print("The 100 chains: %s (%s)" % (hr["state"], hr["file"]))
+    if hr.get("models"):
+        print("  Both models say yes on %d of %d. Kappa %s." % (hr["models"]["both_yes"], hr["models"]["chains"], hr["models"]["kappa"]))
     print("One lot, %s (%s): %d rows to read in the city's data, %d chains on the page, %s times fewer."
           % (im["bbl"], im["address"], im["rows_to_read_without"], im["chains_shown_with"], im["times_fewer"]))
     print("Wrote " + a.out)
