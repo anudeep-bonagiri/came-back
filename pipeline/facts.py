@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from chains import find_chains, prepare  # noqa: E402
 from closing import CLAIMED, group_of  # noqa: E402
 from model_read import summary as model_summary  # noqa: E402
+from pull import month_files  # noqa: E402
 
 SURVEY = "https://data.cityofnewyork.us/resource/5ijn-vbdv.json"
 RECORD = "https://data.cityofnewyork.us/resource/erm2-nwe9.json?unique_key="
@@ -58,9 +59,22 @@ def month_starts(start, end):
 
 
 def load_rows(con, raw):
-    files = os.path.join(raw, "20*.csv")
-    con.execute("""CREATE TABLE raw AS SELECT * FROM read_csv(?, header=true, all_varchar=true,
-                   union_by_name=true, quote='"', escape='"')""", [files])
+    """Read the pulled months, each report once. Returns the count of closing texts and what was left out."""
+    files, left_out = month_files(raw)
+    if not files:
+        stop("no pulled months in %s. Run pipeline/pull.py." % raw)
+    con.execute("""CREATE TABLE every AS SELECT * FROM read_csv(?, header=true, all_varchar=true,
+                   union_by_name=true, quote='"', escape='"', filename=true)""", [files])
+    # A report number is kept once. Where two files hold it, the later file wins.
+    con.execute("""CREATE TABLE raw AS SELECT * EXCLUDE (filename) FROM every
+                   QUALIFY row_number() OVER (PARTITION BY unique_key ORDER BY filename DESC) = 1""")
+    twice = con.execute("SELECT (SELECT count(*) FROM every) - (SELECT count(*) FROM raw)").fetchone()[0]
+    con.execute("DROP TABLE every")
+    names = [os.path.basename(f) for f in left_out]
+    if names:
+        print("came-back: not read, because another file holds the same days: " + ", ".join(names), file=sys.stderr)
+    if twice:
+        print("came-back: %d rows were in the files a second time and are counted once." % twice, file=sys.stderr)
     con.execute("""CREATE TABLE texts AS SELECT DISTINCT
                    trim(regexp_replace(coalesce(resolution_description, ''), '\\s+', ' ', 'g')) AS t FROM raw""")
     texts = [t for (t,) in con.execute("SELECT t FROM texts").fetchall()]
@@ -82,7 +96,7 @@ def load_rows(con, raw):
     con.execute("ALTER TABLE r ADD COLUMN same VARCHAR")
     con.execute("""UPDATE r SET same = lot || '|' || upper(address) || '|' || type || '|' ||
                    upper(trim(regexp_replace(coalesce(descriptor, ''), '\\s+', ' ', 'g')))""")
-    return len(texts)
+    return len(texts), {"files_read": len(files), "files_left_out": names, "rows_seen_twice_and_counted_once": twice}
 
 
 def mark_returns(con, start, end):
@@ -214,7 +228,7 @@ def survey_split(con, label_sql, claimed_only, cut, end):
     out["gap_points"] = round(a - b, 2) if a is not None and b is not None else None
     out["gap_without_one_kind"] = leave_one_out(kinds)
     out["answers_by_agency"] = by_agency_sides(kinds)
-    kinds.sort(key=lambda k: -k["answers"])
+    kinds.sort(key=lambda k: (-k["answers"], k["agency"], k["complaint_type"], k["closing_group"] or ""))
     out["kinds"] = kinds
     return out
 
@@ -275,9 +289,15 @@ def impact(con, bbl, start, end, page=None):
     in_window, chains = both(start, end)
     if not in_window or not chains:
         stop("lot %s has no rows or no chains in the window, so the impact number cannot be made." % bbl)
+    # A report sits in one chain at most. A chain that starts late in the window can run past its end.
+    in_chains = {s["unique_key"]: s["created_date"] for c in chains for s in c["steps"]}
+    filed_in_window = sum(start <= datetime.fromisoformat(d) < end for d in in_chains.values())
     return {"bbl": bbl, "address": chains[0]["address"], "rows_to_read_without": in_window,
-            "chains_shown_with": len(chains), "reports_inside_those_chains": sum(len(c["steps"]) for c in chains),
+            "chains_shown_with": len(chains), "reports_inside_those_chains": len(in_chains),
+            "rows_inside_those_chains": filed_in_window, "rows_in_no_chain": in_window - filed_in_window,
             "times_fewer": round(in_window / len(chains), 2),
+            "times_fewer_note": "Rows divided by chains. It is not reading saved: the chains hold only "
+                                "rows_inside_those_chains of the rows, and the rest are in no chain.",
             "page_now": page and {"from": page[0].date().isoformat(), "to": page[1].date().isoformat(),
                                   "rows": both(*page)[0], "chains": len(both(*page)[1])},
             "what": "Rows the city's open data holds for this lot in the 12 months, against the chains our rule makes of them. "
@@ -299,7 +319,7 @@ def main():
     cut = datetime.fromisoformat(a.cut) if a.cut else months[len(months) // 2][0]
 
     con = duckdb.connect()
-    distinct_texts = load_rows(con, a.raw)
+    distinct_texts, read_once = load_rows(con, a.raw)
     first, last, n_all = con.execute("SELECT min(created), max(created), count(*) FROM r").fetchone()
     if first > start + timedelta(days=1) or last < end - timedelta(days=1):
         stop("the pulled months run %s to %s and do not cover the window. Run pipeline/pull.py." % (first, last))
@@ -402,7 +422,8 @@ def main():
         "rows": {"reports": reports, "closed": closed, "with_bbl": with_bbl, "by_address": by_address,
                  "unmatched": closed - with_bbl - by_address, "with_bbl_pct": pct(with_bbl, closed),
                  "distinct_closing_texts": distinct_texts, "closed_by_closing_group": by_group,
-                 "all_rows_read": n_all, "by_month": by_month},
+                 "all_rows_read": n_all, "each_report_once": read_once,
+                 "by_month": by_month},
         "came_back": came_back, "baseline": baseline, "survey": survey,
         "hand_read": hand_read(con, a.hand),
         "impact": impact(con, a.lot, start, end, page_window()),
@@ -444,8 +465,10 @@ def main():
     print("The 100 chains: %s (%s)" % (hr["state"], hr["file"]))
     if hr.get("models"):
         print("  Both models say yes on %d of %d. Kappa %s." % (hr["models"]["both_yes"], hr["models"]["chains"], hr["models"]["kappa"]))
-    print("One lot, %s (%s): %d rows to read in the city's data for the 12 months, %d chains by our rule, %s times fewer."
-          % (im["bbl"], im["address"], im["rows_to_read_without"], im["chains_shown_with"], im["times_fewer"]))
+    print("One lot, %s (%s): %d rows to read in the city's data for the 12 months, %d chains by our rule. "
+          "Those chains hold %d of the %d rows. The other %d rows are in no chain."
+          % (im["bbl"], im["address"], im["rows_to_read_without"], im["chains_shown_with"],
+             im["rows_inside_those_chains"], im["rows_to_read_without"], im["rows_in_no_chain"]))
     if im["page_now"]:
         print("  The page holds {from} to {to} of it: {rows} rows, {chains} chains.".format(**im["page_now"]))
     print("Wrote " + a.out)

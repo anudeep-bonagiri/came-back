@@ -8,7 +8,6 @@ Writes OUT/zip/ZIP.json for each ZIP, OUT/closing_texts.json, and OUT/repeats.js
 address with its borough, ZIP, number of chains and number of reports filed again, so the page fetches one ZIP only when it is asked for.
 """
 import argparse
-import glob
 import json
 import os
 import sys
@@ -18,6 +17,7 @@ from datetime import datetime
 import duckdb
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pull import month_files  # noqa: E402
 from run import build, day, fetch, save_texts, stop  # noqa: E402
 
 ZIPS = [str(z) for z in range(10451, 10476)]
@@ -25,11 +25,13 @@ ZIPS = [str(z) for z in range(10451, 10476)]
 
 def saved(folder, start, end):
     """The same rows from the months on disk. Returns a reader that build() can use in place of the live one."""
-    files = sorted(f for f in glob.glob(os.path.join(folder, "20*.csv")) if os.path.basename(f)[:7] >= start.strftime("%Y-%m"))
+    files = sorted(f for f in month_files(folder)[0] if os.path.basename(f)[:7] >= start.strftime("%Y-%m"))
     if not files or os.path.basename(files[0])[:10] > start.date().isoformat() or os.path.basename(files[-1])[11:21] <= end.date().isoformat():
         stop("the months in %s do not reach from %s past %s. Run pipeline/pull.py." % (folder, start.date(), end.date()))
     found = duckdb.connect().execute(
-        "SELECT * FROM read_csv(?, all_varchar=true, header=true, union_by_name=true) WHERE incident_zip IN (SELECT unnest(?))", [files, ZIPS])
+        """SELECT * EXCLUDE (filename) FROM read_csv(?, all_varchar=true, header=true, union_by_name=true, filename=true)
+           WHERE incident_zip IN (SELECT unnest(?))
+           QUALIFY row_number() OVER (PARTITION BY unique_key ORDER BY filename DESC) = 1""", [files, ZIPS])
     names, by_zip = [d[0] for d in found.description], {}
     for values in found.fetchall():
         r = {k: v for k, v in zip(names, values) if v}  # an empty field is left out, as the live service does

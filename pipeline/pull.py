@@ -9,6 +9,7 @@ not pulled again. If SOCRATA_APP_TOKEN is set it is sent. Rows are read up to 60
 import argparse
 import gzip
 import os
+import re
 import shutil
 import sys
 import time
@@ -33,6 +34,24 @@ def months(start, end):
         out.append((cur, nxt))
         cur = nxt
     return out
+
+
+def month_files(folder):
+    """The pulled files to read, and the ones left out because another file holds all their days.
+
+    A pull with another --from or --to leaves a part month beside the whole one (2026-10-01_2026-10-14.csv
+    beside 2026-10-01_2026-11-01.csv). Reading both would count those reports twice.
+    """
+    spans = []
+    for name in sorted(os.listdir(folder)):
+        m = re.fullmatch(r"(\d{4}-\d\d-\d\d)_(\d{4}-\d\d-\d\d)\.csv", name)
+        if m:
+            spans.append((m.group(1), m.group(2), os.path.join(folder, name)))
+    use, left_out = [], []
+    for s, e, path in spans:
+        inside = any(s2 <= s and e <= e2 and (s2, e2) != (s, e) for s2, e2, _ in spans)
+        (left_out if inside else use).append(path)
+    return use, left_out
 
 
 def pull_one(job):
