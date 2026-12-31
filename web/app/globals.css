@@ -243,7 +243,7 @@ tbody th { font-weight: 700; }
   .chain, .note { color: var(--ink); }
   .results h2 { color: var(--light); }
   .repeats { border-color: var(--haze); }
-  .next .small, .side .small { color: var(--haze); }
+  .next .small, .side .small, .verdict .small, .limit.small { color: var(--haze); }
   footer .small, thead th { color: var(--haze); }
   details, details:last-of-type { border-color: var(--haze); }
   .results > a:focus-visible, footer a:focus-visible, footer summary:focus-visible { outline-color: var(--light); }
