@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { pick, sameAddress, suggest } from '../lib/address';
+import { normalize, pick, suggest } from '../lib/address';
 import { GROUPS, day, degrees, minutesBetween, span, whyLeftOut } from '../lib/format';
 import { Pigeon } from './pigeon';
 import { Ledge, capacity } from './ledge';
 import type { LedgeHandle } from './ledge';
+import { Building, Worst } from './proven';
+import type { Heat } from './proven';
 
 const ZIP = '10453';
 
@@ -50,16 +52,17 @@ function windowWords(w: { from: string; to: string }): string {
   return d === 1 && w.to === next ? `${MONTHS[m - 1]} ${y}` : `${w.from} to ${w.to}`;
 }
 
-// The ledge for the whole ZIP: one pigeon for a fixed number of reports, the same on every screen.
+// The ledge for the whole city: one pigeon for a fixed number of repeat complaints, the same on every screen.
+// A red band is one an inspector proved. Shooed, the rest fly off and the banded ones come back.
 // The rate is the smallest round number that keeps the flock at 18 pigeons or fewer.
 const MOST = 18;
 function rateFor(reports: number): number {
   for (let step = 1; ; step *= 10) for (const r of [step, 2 * step, 5 * step]) if (Math.round(reports / r) <= MOST) return r;
 }
-function zipFlock(c: Count): boolean[] {
-  const rate = rateFor(c.claimed_closures);
-  const n = Math.round(c.claimed_closures / rate);
-  const red = Math.min(n, Math.round(c.came_back / rate));
+function cityFlock(t: Heat['totals']): boolean[] {
+  const rate = rateFor(t.again);
+  const n = Math.round(t.again / rate);
+  const red = Math.min(n, Math.round(t.proven / rate));
   // A fixed shuffle, so the banded pigeons sit in the same mixed places on every visit.
   const order = Array.from({ length: n }, (_, i) => i);
   let seed = 311;
@@ -80,13 +83,15 @@ async function load<T>(path: string): Promise<T> {
 }
 
 export default function Page() {
+  const [heat, setHeat] = useState<Heat | null>(null);
   const [data, setData] = useState<ZipFile | null>(null);
   const [survey, setSurvey] = useState<Survey | null>(null);
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [typed, setTyped] = useState('');
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
-  const [shown, setShown] = useState<{ address: string; chains: Chain[] } | null>(null);
+  const [shown, setShown] = useState<{ address: string; rows: number[]; chains: Chain[] } | null>(null);
+  const said = useRef<HTMLParagraphElement>(null);
   const [room, setRoom] = useState(0);
   const [round, setRound] = useState(0);
   const [shoos, setShoos] = useState(0);
@@ -99,8 +104,10 @@ export default function Page() {
   const box = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    load<ZipFile>(`/data/zip/${ZIP}.json`)
-      .then((d) => { setData(d); setLoadState('ready'); })
+    // The whole city's heat complaints are the page. The repeats in one ZIP and the survey are extra: without
+    // them the page still answers.
+    Promise.all([load<Heat>('/data/heat.json'), load<ZipFile>(`/data/zip/${ZIP}.json`).catch(() => null)])
+      .then(([h, z]) => { setHeat(h); setData(z); setLoadState('ready'); })
       .catch(() => setLoadState('failed'));
     // The survey is a second file. If it does not load, the chains still show and the bar is hidden.
     load<Survey>('/data/survey.json').then(setSurvey).catch(() => setSurvey(null));
@@ -121,10 +128,19 @@ export default function Page() {
     go(pending);
   }, [pending, loadState]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const addresses = useMemo(
-    () => Array.from(new Set((data?.chains || []).map((c) => c.address).filter((a): a is string => !!a))),
-    [data],
-  );
+  // Every building the page can answer for, under one name: "35 EAST 176 STREET, Bronx 10453".
+  const places = useMemo(() => {
+    const byKey = new Map<string, { label: string; rows: number[]; chains: Chain[] }>();
+    const at = (address: string, borough: string, zip: string) => {
+      const key = `${normalize(address)}|${zip}`;
+      if (!byKey.has(key)) byKey.set(key, { label: `${address}, ${borough} ${zip}`, rows: [], chains: [] });
+      return byKey.get(key)!;
+    };
+    heat?.buildings.forEach((b, i) => at(b[0], b[1], b[2]).rows.push(i));
+    if (heat) data?.chains.forEach((c) => { if (c.address) at(c.address, 'Bronx', ZIP).chains.push(c); });
+    return new Map(Array.from(byKey.values(), (p) => [p.label, p]));
+  }, [heat, data]);
+  const addresses = useMemo(() => Array.from(places.keys()), [places]);
   const options = useMemo(() => (open ? suggest(addresses, typed) : []), [open, addresses, typed]);
   const surveyFor = (c: Chain) => {
     const g = survey?.groups.find((s) => s.agency === c.agency && s.complaint_type === c.complaint_type.toUpperCase());
@@ -132,12 +148,13 @@ export default function Page() {
   };
 
   function show(address: string) {
-    const chains = (data?.chains || []).filter((c) => c.address && sameAddress(c.address, address));
+    const place = places.get(address);
+    if (!place) return;
     setTyped(address);
     if (box.current) box.current.value = address;
     setOpen(false);
     setNote('');
-    setShown({ address, chains });
+    setShown({ address, rows: place.rows, chains: place.chains });
     setRound((n) => n + 1);
     setLeft(null);
     setShoos(0);
@@ -152,7 +169,10 @@ export default function Page() {
     if (ledge.current?.shoo(x)) setShoos((n) => n + 1);
   }
 
-  function wholeZip() {
+  // A note under the box can sit below a phone's screen, so bring it up.
+  useEffect(() => { if (note) said.current?.scrollIntoView({ block: 'nearest' }); }, [note]);
+
+  function wholeCity() {
     window.clearTimeout(scroll.current);
     setShown(null); setNote(''); setTyped(''); setOpen(false);
     if (box.current) box.current.value = '';
@@ -163,34 +183,33 @@ export default function Page() {
     setOpen(false);
     if (!text.trim()) {
       // Nothing typed: say what the box needs. The pigeons on the ledge stay as they are.
-      if (shown) wholeZip();
-      setNote(data ? `Type a street address in Bronx ZIP ${data.zip} to check one building. The pigeons on the ledge are the whole ZIP.`
-        : 'Type a street address first.');
+      if (shown) wholeCity();
+      setNote('Type a New York City street address to check one building. The pigeons on the ledge are the whole city.');
       box.current?.focus();
       return;
     }
     if (loadState === 'loading') { setNote('Loading the records.'); setPending(text); return; }
-    if (loadState === 'failed' || !data) { setShown(null); setNote('The records could not be loaded. Check your connection and try again.'); return; }
+    if (loadState === 'failed' || !heat) { setShown(null); setNote('The records could not be loaded. Check your connection and try again.'); return; }
     const hit = pick(addresses, text);
     if (hit) { show(hit); return; }
     const fits = suggest(addresses, text);
     setShown(null);
     if (fits.length) { setOpen(true); setNote(fits.length === 1 ? 'Is it this one? Pick it from the list.' : 'More than one address fits. Pick one from the list.'); return; }
-    setNote(`No report that was closed and then reported again was found at "${text.trim()}" in the records loaded here. `
-      + `Only ZIP ${data.zip} in the Bronx is loaded, for reports filed from ${data.window.from} to ${data.window.to}.`);
+    setNote(`No apartment at "${text.trim()}" has a heat or hot water complaint that was closed as fixed or "no violation" `
+      + `between ${heat.window.from} and ${heat.window.to}. Offices, shops and most small houses have none.`);
   }
 
-  const reports = shown ? shown.chains.flatMap((c) => c.steps.map((_, i) => i > 0)) : [];
-  const back = reports.filter(Boolean).length;
-  const head = data?.counts.headline;
+  // At one address: a pigeon for each complaint the same apartment filed again, banded when an inspector proved it.
+  const sum = (k: 3 | 4 | 5) => (shown && heat ? shown.rows.reduce((n, i) => n + heat.buildings[i][k], 0) : 0);
+  const [closures, again, proven] = [sum(3), sum(4), sum(5)];
   const flock = useMemo(
-    () => (!room ? [] : shown ? reports.slice(0, room) : head ? zipFlock(head) : []),
-    [room, shown, head], // eslint-disable-line react-hooks/exhaustive-deps
+    () => (!room || !heat ? [] : shown ? Array.from({ length: Math.max(again, proven) }, (_, i) => i < proven).slice(0, room) : cityFlock(heat.totals)),
+    [room, shown, heat], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const banded = flock.filter(Boolean).length;
-  const flockKey = `${shown ? shown.address : 'zip'}:${flock.length}:${round}`;
+  const flockKey = `${shown ? shown.address : 'city'}:${flock.length}:${round}`;
   const when = data ? windowWords(data.window) : '';
-  const rate = head ? rateFor(head.claimed_closures) : 0;
+  const rate = heat ? rateFor(heat.totals.again) : 0;
   const canShoo = flock.length > 0 && (left == null || left > 0);
 
   return (
@@ -202,7 +221,7 @@ export default function Page() {
         <Ledge ref={ledge} flags={flock} flockKey={flockKey} bandLate={!!shown} onSettle={setLeft}>
           <div className="words">
             <h1>311 complaints that flew back to your building</h1>
-            <p className="line">Bronx 311 reports that were closed, then filed again within 30 days.</p>
+            <p className="line">Heat complaints New York closed, then its own inspector found true.</p>
           </div>
         </Ledge>
         <div className="wall">
@@ -212,27 +231,26 @@ export default function Page() {
               <div className="frieze" role="status" data-testid="tally">
                 {loadState === 'loading' && <p>Reading the records.</p>}
                 {loadState === 'failed' && <p>The ledge is empty. The records did not load.</p>}
-                {data && head && !shown && (
+                {heat && !shown && (
                   <>
                     <p>
-                      <b className="count">{num(head.came_back)} of {num(head.claimed_closures)}</b>{' '}
-                      reports closed as fixed or &ldquo;no problem seen&rdquo; were filed again.
+                      <b className="count">{num(heat.totals.proven)} times</b>{' '}
+                      in a year, an apartment told &ldquo;fixed&rdquo; or &ldquo;no violation&rdquo; complained again within {heat.days} days and got a violation.
                     </p>
                     <p className="key">
                       {left == null
-                        ? <>Each pigeon is about {num(rate)} reports. <span className="band" /> filed again. </>
-                        : <><span className="band" /> {left} of {flock.length} pigeons came back. Each is about {num(rate)} reports. </>}
-                      ZIP {data.zip}, {when}.
+                        ? <>Each pigeon: about {num(rate)} repeats. <span className="band" /> violation written.</>
+                        : <><span className="band" /> {left} of {flock.length} came back. Each is about {num(rate)} repeats.</>}
                     </p>
                   </>
                 )}
-                {shown && shown.chains.length > 0 && (
+                {shown && heat && (
                   <>
                     <p>
-                      <b className="count">{num(back)} of {num(reports.length)}</b>{' '}
-                      reports here were filed after a close. <a href="#chains">See the chains</a>
+                      <b className="count">{num(proven)} of {num(closures)}</b>{' '}
+                      closed heat complaints here were then found true. <a href="#chains">See why</a>
                     </p>
-                    <p className="key">Each pigeon is one report. <span className="band" /> filed after a close.</p>
+                    <p className="key">{flock.length ? <>Each pigeon is one that came back. <span className="band" /> violation written.</> : 'None came back within 7 days.'}</p>
                   </>
                 )}
               </div>
@@ -249,8 +267,8 @@ export default function Page() {
                   type="text"
                   name="q"
                   ref={box}
-                  aria-label="Street address in the Bronx"
-                  placeholder="Type a Bronx address"
+                  aria-label="Street address in New York City"
+                  placeholder="Type a New York address"
                   autoComplete="off"
                   onChange={(e) => { setTyped(e.target.value); setOpen(true); setNote(''); }}
                 />
@@ -267,18 +285,18 @@ export default function Page() {
               </div>
               <button type="submit" data-testid="go">Check my building</button>
             </form>
-            {data && (
+            {heat && (
               <p className="more">
-                {shown ? <button type="button" className="plain" onClick={wholeZip}>Back to all of ZIP {data.zip}</button>
-                  : left != null ? <button type="button" className="plain" onClick={wholeZip}>Put them all back</button>
+                {shown ? <button type="button" className="plain" onClick={wholeCity}>Back to the whole city</button>
+                  : left != null ? <button type="button" className="plain" onClick={wholeCity}>Put them all back</button>
                   : null}
-                <a href="#agencies" onClick={() => { const d = document.getElementById('agencies') as HTMLDetailsElement | null; if (d) d.open = true; }}>
-                  ZIP {data.zip} by agency
+                <a href="#worst" onClick={() => { const d = document.getElementById('worst') as HTMLDetailsElement | null; if (d) d.open = true; }}>
+                  Buildings with the most
                 </a>
               </p>
             )}
             </div>
-            {note && <p className="note" data-testid="note" role="status">{note}</p>}
+            {note && <p className="note" data-testid="note" role="status" ref={said}>{note}</p>}
             {loadState === 'failed' && !note && (
               <p className="note" data-testid="note" role="status">The records could not be loaded. Check your connection and try again.</p>
             )}
@@ -288,14 +306,15 @@ export default function Page() {
       {shown && (
         <section className="results" id="chains" ref={results}>
           <h2>{shown.address}</h2>
-          {shown.chains.length === 0 ? (
-            <p className="note" data-testid="note">No report that was closed and then reported again was found here.</p>
-          ) : (
-            <p className="sum">
-              {num(reports.length)} reports in {num(shown.chains.length)} {shown.chains.length === 1 ? 'chain' : 'chains'}.{' '}
-              <span className="band" /> {num(back)} were filed after an earlier report for the same problem had been closed.
-              {reports.length > flock.length && ` The ledge shows the first ${flock.length}.`}
-            </p>
+          {heat && shown.rows.length > 0 && <Building heat={heat} rows={shown.rows} />}
+          {shown.chains.length > 0 && data && (
+            <div className="repeats">
+              <h3>All repeats, {when}: not proof</h3>
+              <p>
+                {num(shown.chains.length)} 311 {shown.chains.length === 1 ? 'report was' : 'reports were'} closed here and filed again within 30 days,
+                any problem. The 311 records do not say which apartment, so a busy building gets a long list even when nothing was closed wrongly.
+              </p>
+            </div>
           )}
           {shown.chains.map((c) => {
             const s = surveyFor(c);
@@ -335,9 +354,9 @@ export default function Page() {
                     const mins = st.minutes_to_close;
                     return (
                       <li data-testid="step" key={st.unique_key}>
-                        {gap != null && <p className="again"><span className="band" /> Reported again {span(gap)} after that close</p>}
+                        {gap != null && <p className="again">Reported again {span(gap)} after that close</p>}
                         <p className="when">
-                          <Pigeon band={i > 0} />
+                          <Pigeon band={false} />
                           <span>
                             <b>Reported {day(st.created_date)}</b>
                             {st.descriptor && st.descriptor !== 'N/A' && `: ${st.descriptor}`}
@@ -373,10 +392,43 @@ export default function Page() {
         </section>
       )}
 
-      {data && head && (
+      {heat && (
         <footer>
+          <details id="worst">
+            <summary>Buildings with the most</summary>
+            <p>Most closures that an inspector then found true, closed from {heat.window.from} to {heat.window.to}. Only buildings with 10 or more closed heat complaints.</p>
+            <Worst heat={heat} open={(i) => { const b = heat.buildings[i]; for (const [label, p] of places) if (p.rows.includes(i) && label.startsWith(b[0])) show(label); window.scrollTo({ top: 0 }); }} />
+          </details>
+          <details id="how">
+            <summary>How we know it is not just a busy building</summary>
+            <p>
+              A closure counts only when all of this is on file: an apartment&rsquo;s heat or hot water complaint was closed as fixed or &ldquo;no
+              violation&rdquo;. The same apartment complained again within {heat.days} days. The city closed that one with &ldquo;Violations were
+              issued&rdquo;, and the no heat or no hot water violation for that apartment is in its violation file.
+            </p>
+            {heat.test && (
+              <p>
+                We then asked the same of the neighbors: other apartments in the building that had also complained in the 30 days before.
+                In November 2026, the apartment that was told &ldquo;fixed&rdquo; was written up {heat.test.same_apartment_pct}% of the time and its
+                neighbors {heat.test.neighbour_pct}%. That is {heat.test.ratio} times as often (95% range {heat.test.ratio_95[0]} to {heat.test.ratio_95[1]},{' '}
+                {num(heat.test.compared)} closures). We wrote down the mark to beat, 1.5, before we counted. A busy building explains part of it, not all.
+              </p>
+            )}
+            {heat.repeats && (
+              <p>
+                Plain repeats do not pass this. Across all problems, reports closed as fixed or &ldquo;not seen&rdquo; came back {heat.repeats.claimed_pct}% of the time,
+                and reports closed with no such claim came back {heat.repeats.claimed_nothing_pct}%. That is why they are only background here.
+              </p>
+            )}
+            <p>
+              Heat can also fail twice. A case here means the inspector found it within days of the close. It does not prove the first closure was
+              false. The same check on mold, leaks and pests did not separate an apartment from its neighbors, so only heat and hot water are shown this way.
+            </p>
+          </details>
+          {data && (
           <details id="agencies">
-            <summary>ZIP {data.zip} by agency, {when}</summary>
+            <summary>Plain repeats in ZIP {data.zip} by agency, {when}</summary>
+            <p>These shares mostly show how busy an address is. They do not show that a closure was wrong.</p>
             <table>
               <thead><tr><th scope="col">Agency</th><th scope="col">Closed as fixed or not seen</th><th scope="col">Reported again</th><th scope="col">Share</th></tr></thead>
               <tbody>
@@ -390,28 +442,34 @@ export default function Page() {
             </table>
             <p>Noise and parking reports are new events, so they are left out of these counts. A share is shown only for {MIN_ANSWERS} closures or more.</p>
           </details>
+          )}
           <details>
             <summary>What is loaded</summary>
             <p>
-              Loaded now: ZIP {data.zip} in the Bronx, reports filed from {data.window.from} to {data.window.to}. {num(data.coverage.rows)} closed
-              reports: {num(data.coverage.with_bbl)} matched by building lot number, {num(data.coverage.by_address)} by address,{' '}
-              {num(data.coverage.unmatched)} with neither. Other ZIP codes and months are not loaded yet.
+              Heat and hot water: all five boroughs, {num(heat.totals.closures)} complaints from single apartments at {num(heat.totals.buildings)} buildings,
+              closed from {heat.window.from} up to {heat.window.to}. Complaints filed for a whole building are left out, because they name no apartment.
             </p>
+            {data && <p>
+              Plain repeats, any problem: ZIP {data.zip} in the Bronx, reports filed from {data.window.from} up to {data.window.to}. {num(data.coverage.rows)} closed
+              reports: {num(data.coverage.with_bbl)} matched by building lot number, {num(data.coverage.by_address)} by address,{' '}
+              {num(data.coverage.unmatched)} with neither.
+            </p>}
           </details>
           <details>
-            <summary>What a chain is</summary>
+            <summary>What a repeat is</summary>
             <p>
-              A chain is a report the agency closed saying it was fixed or that no problem was seen, then a new report at the same address
-              for the same problem and detail within 30 days. The records carry no apartment number, so two reports at one building can come from
+              A repeat is a report the agency closed saying it was fixed or that no problem was seen, then a new report at the same address
+              for the same problem and detail within 30 days. The 311 records carry no apartment number, so two reports at one building can come from
               different apartments.
             </p>
           </details>
-          <p className="limit">A new report does not prove the first one was closed wrongly.</p>
-          <p>
-            Sources: NYC Open Data,{' '}
-            <a href="https://data.cityofnewyork.us/d/erm2-nwe9" target="_blank" rel="noopener noreferrer">311 Service Requests</a> and the{' '}
-            <a href="https://data.cityofnewyork.us/d/5ijn-vbdv" target="_blank" rel="noopener noreferrer">311 Customer Satisfaction Survey</a>.
-          </p>
+          <p>Sources, all NYC Open Data:</p>
+          <ul className="sources">
+            <li><a href="https://data.cityofnewyork.us/d/ygpa-z7cr" target="_blank" rel="noopener noreferrer">Housing Maintenance Code Complaints and Problems</a></li>
+            <li><a href="https://data.cityofnewyork.us/d/wvxf-dwi5" target="_blank" rel="noopener noreferrer">Housing Maintenance Code Violations</a></li>
+            <li><a href="https://data.cityofnewyork.us/d/erm2-nwe9" target="_blank" rel="noopener noreferrer">311 Service Requests</a></li>
+            <li><a href="https://data.cityofnewyork.us/d/5ijn-vbdv" target="_blank" rel="noopener noreferrer">311 Customer Satisfaction Survey</a></li>
+          </ul>
         </footer>
       )}
     </main>

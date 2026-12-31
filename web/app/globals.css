@@ -100,7 +100,6 @@ input::placeholder { color: var(--haze); opacity: 1; }
 .results, footer { max-width: 1040px; margin: 0 auto; padding: 36px 20px 8px; }
 .results { scroll-margin-top: 0; }
 h2 { font-size: clamp(30px, 5vw, 44px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
-.sum { margin-top: 8px; }
 .bird { display: block; width: 100%; height: auto; }
 .chain { margin-top: 24px; padding: 22px; background: var(--light); border-radius: 8px; border-top: 10px solid var(--ink); display: grid; gap: 18px 32px;
   grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: 'head head' 'steps side'; }
@@ -125,10 +124,22 @@ blockquote { margin: 8px 0 0; padding: 10px 12px; background: #E1EDF5; border-ra
 .cut { margin: 6px 0 0; }
 .results a:focus-visible, footer a:focus-visible, footer summary:focus-visible { outline-color: var(--ink); box-shadow: none; }
 
+/* What the page can say about one building, before any detail. */
+.verdict { margin-top: 18px; max-width: 46em; }
+.verdict h3 { font-size: clamp(22px, 3vw, 28px); font-weight: 700; line-height: 1.15; }
+.verdict p { margin-top: 8px; }
+.case li:last-child { border-left-color: transparent; }
+.found { position: relative; }
+.repeats { margin-top: 44px; padding-top: 18px; border-top: 2px solid var(--ink); max-width: 46em; }
+.repeats h3 { font-size: 24px; font-weight: 700; }
+.repeats p { margin-top: 6px; }
+tbody th .plain { min-height: 44px; text-align: left; font-weight: 700; }
+
 footer { padding-bottom: 48px; font-size: 16px; }
 footer > p { margin-top: 14px; }
 footer .limit { font-weight: 700; }
-footer > p a { display: inline-block; padding: 11px 0; }
+.sources { list-style: none; margin: 0; padding: 0; }
+.sources a { display: inline-block; padding: 9px 0; }
 details { border-top: 2px solid var(--ink); scroll-margin-top: 12px; }
 details:last-of-type { border-bottom: 2px solid var(--ink); }
 summary { padding: 14px 0; font-size: 19px; font-weight: 700; cursor: pointer; }
@@ -165,7 +176,8 @@ tbody th { font-weight: 700; }
   .hutch [fill='#14222E'] { fill: #7FA3BD; } .hutch [stroke='#14222E'] { stroke: #7FA3BD; }
   .hutch rect[fill='#14222E'] { fill: #0E1B27; }
   .chain, .note { color: var(--ink); }
-  .results .sum, .results h2 { color: var(--light); }
+  .results h2 { color: var(--light); }
+  .repeats { border-color: var(--haze); }
   footer .small, thead th { color: var(--haze); }
   details, details:last-of-type { border-color: var(--haze); }
   .results > a:focus-visible, footer a:focus-visible, footer summary:focus-visible { outline-color: var(--light); }

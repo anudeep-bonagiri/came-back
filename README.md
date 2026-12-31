@@ -1,6 +1,6 @@
 # Came Back
 
-For New York tenants and council offices: see every city complaint at your address that was closed and then came back.
+For New York tenants and council offices: type an address and see each heat complaint the city closed as fixed, or as "no violation", that its own inspector then found true in the same apartment.
 
 This file describes only what runs today.
 
@@ -17,7 +17,29 @@ sh scripts/test.sh
 
 The run prints how many closed rows it read, how many chains it found, and where it wrote them.
 
-## What runs today
+## The rule: closed, then found by the city's own inspector
+
+`pipeline/pull_housing.py` reads two files of the housing department (HPD) from NYC Open Data. Complaints and Problems (ygpa-z7cr) carries the apartment, which the 311 file does not. Violations (wvxf-dwi5) carries what the inspector wrote. `pipeline/proven.py` counts a closure only when all four are on file:
+
+1. An apartment's heat or hot water complaint was closed as fixed, or as inspected with no violation.
+2. The same apartment filed a new heat or hot water complaint within 7 days of that close.
+3. The city closed the new complaint with "Violations were issued".
+4. The violation file holds a no heat or no hot water violation for that same apartment, dated from the day of the new complaint to the day after it was closed.
+
+For complaints closed from 2025-12-01 to 2026-11-30, in all five boroughs: 56,190 closures at 22,513 buildings. In 10,383 the same apartment complained again within 7 days. In 1,077, at 808 buildings, the violation was on file. That is 1 in 52.
+
+**Is it only a busy building?** We asked the same of the neighbors: other apartments in the building that had also complained in the 30 days before the close. The rule and the mark to beat were committed first ([the plan](docs/TEST_PLAN.md)), then November 2026 was counted once. The apartment that was told "fixed" or "no violation" was written up 2.78% of the time, its neighbors 1.67%. That is 1.66 times as often (95% range 1.36 to 2.04, 4,180 closures). The mark was 1.5. A busy building explains part of it, not all of it.
+
+What the rule does not say:
+
+- It does not prove the first closure was false. Heat can fail twice in a week.
+- It does not say a claimed fix is worse than no claim. In November the same thing followed 2.96% of closures that claimed a fix or no violation, and 2.44% of closures that claimed neither, in other apartments of the same building.
+- It covers heat and hot water only. On mold, leaks, pests and repairs a neighbor was written up 0.72 to 0.85 times as often as the apartment itself, so those are not shown this way.
+- Complaints filed for a whole building name no apartment, so they are left out.
+
+## Plain repeats, one ZIP
+
+This was the first rule. It is background on the page now, because it does not pass the busy building test: over 12 months, closures that said fixed or did not observe came back 28.78% of the time, and closures that claimed nothing came back 33.06%. At the same building, for the same problem type, closed in the same month, it was 61.37% against 62.21%.
 
 One command reads real 311 records for one ZIP code from NYC Open Data (dataset erm2-nwe9, 311 Service Requests) over the Socrata API. It writes `data/zip/10453.json`.
 
@@ -38,7 +60,11 @@ The run also writes `data/closing_texts.json`: every distinct closing text it sa
 
 ## The page
 
-`web/` is a Next.js page. Type an address in ZIP 10453 and it shows every chain at that building: each report, how long until it was closed, the agency's own closing words, "reported again" with the gap, and a link to the city's record.
+`web/` is a Next.js page. It loads `web/public/data/heat.json`, made by `pipeline/proven.py`. Type any New York City address:
+
+- If the city closed a heat complaint there and its inspector then found it, each case shows both reports, the agency's own closing words, the inspector's date, the violation's own words, and links to the city records. A box beside it says if other apartments in the building were written up in the same 7 days. The apartment number is not printed. The city's violation record, which is public, does show it.
+- If not, the page says so, and says how many came back without a violation.
+- For ZIP 10453 it also lists plain repeats of any problem in October 2026, marked as not proof.
 
 Beside each chain is a survey bar. It comes from the city's 311 Customer Satisfaction Survey (NYC Open Data, dataset 5ijn-vbdv). For the chain's agency and problem type, it is the share of all survey answers, across the city, whose dissatisfaction reason starts with "The Agency did not correct the issue". The survey has no link to a single request or building, so the bar is about that kind of report, not about that address. Groups with fewer than 30 answers show no bar.
 
@@ -54,8 +80,8 @@ Then open http://localhost:3000. Needs Node 22.6 or newer. The two data files fr
 
 What the page does not do yet:
 
-- Only ZIP 10453 is loaded, for reports filed from 2026-10-01 to 2026-11-01. An address anywhere else gets a plain note.
-- The address search only knows addresses that have a chain in the loaded file. It does not look up addresses with a geocoder.
+- Plain repeats are loaded for ZIP 10453 only, for reports filed from 2026-10-01 to 2026-11-01.
+- The address search knows the 22,513 buildings with a closed heat complaint, plus the ZIP 10453 list. It does not look up other addresses with a geocoder, and says none is on file.
 - There is no map.
 - The agency's words are shown as the city has them, with one repair: a degree sign that the city's file stores encoded twice is shown as a degree sign. Some city records stop in the middle of a word. The page says so where that happens.
 
@@ -65,7 +91,7 @@ What the page does not do yet:
 sh scripts/facts.sh
 ```
 
-The first run pulls about 2.4 GB of 311 rows from NYC Open Data into `data/raw` (it took about 3 minutes here, with no app token). It then counts everything in DuckDB, prints the numbers and writes `docs/facts.json`. `pipeline/pull.py` does the pull and `pipeline/facts.py` does the counting.
+The first run pulls about 2.4 GB of 311 rows and 224 MB of heat records from NYC Open Data into `data/raw` (about 6 minutes here, with no app token). It then counts everything in DuckDB, prints the numbers and writes `docs/facts.json`. `pipeline/pull.py` does the pull and `pipeline/facts.py` does the counting.
 
 From the run on 2026-12-31, for reports filed from 2025-11-01 to 2026-11-01:
 
@@ -90,5 +116,5 @@ What these numbers do not say:
 ## What is not built yet
 
 - The page is not deployed. It runs on your own machine.
-- The page still shows one ZIP and one month. The 12 month numbers are not on the page yet.
+- Plain repeats still show one ZIP and one month.
 - A read of the 100 chains by a person.

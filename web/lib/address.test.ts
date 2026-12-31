@@ -56,6 +56,19 @@ test('the right building still opens without picking it from the list', () => {
   assert.equal(pick(LIST, ''), null);
 });
 
+test('an address in two boroughs is offered, and the borough or ZIP settles it', () => {
+  const two = ['100 BROADWAY, Brooklyn 11249', '100 BROADWAY, Manhattan 10005', '35 EAST 176 STREET, Bronx 10453'];
+  assert.equal(pick(two, '100 broadway'), null);
+  assert.equal(suggest(two, '100 broadway').length, 2);
+  assert.equal(pick(two, '100 Broadway, Brooklyn'), two[0]);
+  assert.equal(pick(two, '100 Broadway New York NY 10005'), two[1]);
+  assert.equal(pick(two, '35 e 176 st bronx'), two[2]);
+  assert.equal(pick(two, two[2]), two[2]);
+  assert.equal(pick(two, '35 E 176 St, Queens'), null);
+  assert.equal(normalize('12 Manhattan Avenue, Brooklyn'), '12 MANHATTAN AVENUE');
+  assert.equal(pick(['12 MANHATTAN AVENUE, Brooklyn 11206'], '12 Manhattan Ave'), '12 MANHATTAN AVENUE, Brooklyn 11206');
+});
+
 test('on every loaded address: it opens itself, and no shortened number opens another building', () => {
   const file = JSON.parse(readFileSync(new URL('../public/data/zip/10453.json', import.meta.url), 'utf8'));
   const all: string[] = [...new Set<string>(file.chains.map((c: { address: string | null }) => c.address).filter(Boolean))];

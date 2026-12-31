@@ -16,3 +16,8 @@ printf '{"commits": %s, "first_commit": "%s", "last_commit": "%s", "tracked_file
   "$commits" "$first" "$last" "$files" "$loc" "$tests" > docs/facts.json
 .venv/bin/python pipeline/pull.py --from "$FROM" --to "$TO" --out data/raw > /dev/null
 .venv/bin/python pipeline/facts.py --raw data/raw --from "$FROM" --to "$TO" --out docs/facts.json
+# The proven rule: heat complaints by apartment, and the inspectors' violations. The page's file is made here too.
+.venv/bin/python pipeline/pull_housing.py --from 2025-11-01 --to 2026-12-31 --out data/raw/heat > /dev/null
+.venv/bin/python pipeline/proven.py test --raw data/raw/heat --from 2026-11-01 --to 2026-12-01 --out docs/proven_november.json
+.venv/bin/python pipeline/proven.py page --raw data/raw/heat --from 2025-12-01 --to 2026-12-01 \
+  --test docs/proven_november.json --facts docs/facts.json --out web/public/data

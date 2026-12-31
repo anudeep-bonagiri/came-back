@@ -1,6 +1,8 @@
 """Came Back, the proven rule: closed as fine, then the city's own inspector found it, in the same apartment.
 
-  .venv/bin/python pipeline/proven.py test --raw data/raw/heat --from 2026-11-01 --to 2026-12-01
+  .venv/bin/python pipeline/proven.py test --raw data/raw/heat --from 2026-11-01 --to 2026-12-01 --out docs/proven_november.json
+  .venv/bin/python pipeline/proven.py page --raw data/raw/heat --from 2025-12-01 --to 2026-12-01 \\
+      --test docs/proven_november.json --facts docs/facts.json --out web/public/data
 
 Needs the files from pipeline/pull_housing.py. Both datasets come from the city's housing department (HPD).
 
@@ -157,18 +159,72 @@ def tidy(words):
     return re.split(r"\s+(?:IN THE|LOCATED AT|FOR THE (?:APARTMENT|FIXTURES)|AT ALL|AT APT)\b", t, maxsplit=1, flags=re.I)[0].strip(" .:,")
 
 
+def page(con, start, end, last, tested, facts):
+    """What the page loads: every building with a claimed closure, and the proven cases in full."""
+    closures(con, start, end)
+    outcomes(con)
+    con.execute("""CREATE OR REPLACE TABLE again AS SELECT DISTINCT c.k FROM c JOIN x ON x.b = c.b AND x.apt = c.apt
+                   AND x.created > c.closed AND x.created <= c.closed + INTERVAL %d DAY""" % DAYS)
+    rows = con.execute("""SELECT b, mode(address), mode(borough), mode(zip), count(*), count(again.k), sum(y)
+                          FROM o LEFT JOIN again USING (k) GROUP BY b ORDER BY 2, 4, b""").fetchall()
+    place = {b: i for i, (b, *_) in enumerate(rows)}
+    cases = con.execute("""SELECT o.b, o.uk, o.created, o.closed, o.words, h.uk2, h.created2, h.closed2, h.vid, h.vday, h.class,
+            h.vwords, o.neighbours, o.neighbours_hit
+        FROM o JOIN hit h ON h.b = o.b AND h.apt = o.apt AND h.created2 > o.closed AND h.created2 <= o.closed + INTERVAL %d DAY
+        QUALIFY row_number() OVER (PARTITION BY o.k ORDER BY h.created2) = 1 ORDER BY o.b, o.closed""" % DAYS).fetchall()
+    said = sorted({c[4] for c in cases})
+    iso = lambda t: t.isoformat() if t else None  # noqa: E731
+    return {
+        "source": "NYC Open Data: Housing Maintenance Code Complaints and Problems (ygpa-z7cr) and Violations (wvxf-dwi5)",
+        "window": {"from": start.date().isoformat(), "to": end.date().isoformat(), "by": "close date", "read_to": iso(last)},
+        "days": DAYS,
+        "totals": {"closures": sum(r[4] for r in rows), "again": sum(r[5] for r in rows), "proven": len(cases),
+                   "buildings": len(rows), "buildings_proven": sum(r[6] > 0 for r in rows)},
+        "test": tested,
+        # The first rule, for the note that says why a plain repeat is not proof.
+        "repeats": facts and {"window": facts["window"]["from"] + " to " + facts["window"]["to"],
+                              "claimed_pct": facts["came_back"]["rate_pct"],
+                              "claimed_nothing_pct": facts["came_back"]["closures_that_claimed_nothing"]["rate_pct"]},
+        # address, borough, ZIP, closures, reported again by the same apartment, proven
+        "buildings": [[r[1], (r[2] or "").title(), r[3], r[4], r[5], int(r[6])] for r in rows],
+        "said": said,
+        "cases": [{"at": place[c[0]], "first": c[1], "made": iso(c[2]), "closed": iso(c[3]), "said": said.index(c[4]), "second": c[5],
+                   "made2": iso(c[6]), "violation": c[8], "seen": iso(c[9]), "class": c[10], "wrote": tidy(c[11]),
+                   "neighbours": c[12], "neighbours_hit": c[13]} for c in cases],
+    }
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("what", choices=["test"])
+    p.add_argument("what", choices=["test", "page"])
     p.add_argument("--raw", required=True)
     p.add_argument("--from", dest="start", required=True, help="first day a complaint was closed")
     p.add_argument("--to", dest="end", required=True, help="day after the last day")
+    p.add_argument("--test", help="page: the saved test result to show")
+    p.add_argument("--facts", help="page: docs/facts.json, for the first rule's two rates")
+    p.add_argument("--out", help="test: a file to save the result in. page: the page's data folder")
     a = p.parse_args()
     start, end = datetime.fromisoformat(a.start), datetime.fromisoformat(a.end)
     con = duckdb.connect()
     rows, last = load(con, a.raw)
     print("%d heat and hot water complaints read, the last one filed %s." % (rows, last))
-    print(json.dumps(test(con, start, end), indent=1))
+    if a.what == "test":
+        got = {"closed_from": a.start, "closed_to": a.end, **test(con, start, end)}
+        print(json.dumps(got, indent=1))
+        if a.out:
+            json.dump(got, open(a.out, "w"), indent=1)
+        return
+    if not a.out:
+        stop("page needs --out")
+    data = page(con, start, end, last, json.load(open(a.test)) if a.test else None,
+                json.load(open(a.facts)) if a.facts else None)
+    os.makedirs(a.out, exist_ok=True)
+    path = os.path.join(a.out, "heat.json")
+    json.dump(data, open(path, "w"), separators=(",", ":"))
+    t = data["totals"]
+    print("%d closures at %d buildings. %d reported again by the same apartment within %d days. %d proven, at %d buildings."
+          % (t["closures"], t["buildings"], t["again"], DAYS, t["proven"], t["buildings_proven"]))
+    print("Wrote %s (%d KB)" % (path, os.path.getsize(path) // 1024))
 
 
 if __name__ == "__main__":

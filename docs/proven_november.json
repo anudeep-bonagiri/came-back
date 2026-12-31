@@ -1,0 +1,30 @@
+{
+ "closed_from": "2026-11-01",
+ "closed_to": "2026-12-01",
+ "closures": 7712,
+ "proven": 157,
+ "buildings_with_proven": 130,
+ "compared": 4180,
+ "compared_buildings": 1918,
+ "compared_proven": 116,
+ "same_apartment_pct": 2.78,
+ "neighbour_pct": 1.67,
+ "ratio": 1.66,
+ "ratio_95": [
+  1.36,
+  2.04
+ ],
+ "difference_points": 1.11,
+ "difference_95": [
+  0.65,
+  1.61
+ ],
+ "pass": true,
+ "old_rule_pct": 64.98,
+ "old_rule_same_apartment_pct": 36.72,
+ "against_closures_that_claimed_nothing": {
+  "closures": 3248,
+  "claimed_pct": 2.96,
+  "claimed_nothing_pct": 2.44
+ }
+}

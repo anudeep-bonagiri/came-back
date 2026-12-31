@@ -327,6 +327,14 @@ def main():
         "closed_rate_pct is the share of all the agency's reports in the window that have a close date.",
         "by_problem_type": by_type,
         "with_noise_and_parking_and_address_matches": rate("claimed"),
+        # The comparison this rule needs. Closures that claimed nothing come back as often, so a plain
+        # repeat shows a busy building, not a wrong closure. pipeline/proven.py is the answer to that.
+        "closures_that_claimed_nothing": rate("NOT claimed AND headline"),
+        "same_building_problem_and_month": dict(zip(("claimed_closures", "claimed_pct", "claimed_nothing_pct"), one("""
+            WITH m AS (SELECT count(*) FILTER (claimed) AS a, count(*) FILTER (claimed AND back) AS ab,
+                              count(*) FILTER (NOT claimed) AS b, count(*) FILTER (NOT claimed AND back) AS bb
+                       FROM c WHERE headline GROUP BY lot, type, date_trunc('month', closed) HAVING a > 0 AND b > 0)
+            SELECT sum(a)::BIGINT, round(100.0 * sum(ab) / sum(a), 2), round(100.0 * sum(a * (bb / b)) / sum(a), 2) FROM m"""))),
         "quick_closes_under_10_minutes": rate("claimed AND headline AND closed < created + INTERVAL 10 MINUTE"),
     })
 
