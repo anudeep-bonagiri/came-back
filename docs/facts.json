@@ -1,0 +1,1313 @@
+{
+ "commits": 60,
+ "first_commit": "2026-12-31T00:14:01-06:00",
+ "last_commit": "2026-12-31T11:02:11-06:00",
+ "tracked_files": 91,
+ "lines_of_code": 4684,
+ "test_files": 11,
+ "made_at": "2026-12-31T12:05:12",
+ "source": "NYC Open Data, 311 Service Requests (erm2-nwe9), pulled into data/raw",
+ "window": {
+  "from": "2025-11-01",
+  "to": "2026-11-01",
+  "by": "report date",
+  "later_reports_read_to": "2026-12-30T03:04:35",
+  "complete": true,
+  "note": "A report closed more than 29 days after the window has less than 30 days of later reports to look at."
+ },
+ "tuned_on": {
+  "claimed_closures": 410960,
+  "came_back": 135600,
+  "rate_pct": 33.0,
+  "came_back_inside_one_hour": 3422,
+  "from": "2025-11-01",
+  "to": "2026-05-01",
+  "what": "The cutoff that marks a kind of closure as 'comes back often' was set on this half.",
+  "not_held_out": "The rules that sort closing words into groups were written by reading texts from ZIP 10453, September to November 2026, which is inside the measured half. measured_on.without_zip_10453 leaves that ZIP out."
+ },
+ "measured_on": {
+  "claimed_closures": 365331,
+  "came_back": 87845,
+  "rate_pct": 24.05,
+  "came_back_inside_one_hour": 3589,
+  "from": "2026-05-01",
+  "to": "2026-11-01",
+  "without_zip_10453": {
+   "claimed_closures": 360208,
+   "came_back": 86206,
+   "rate_pct": 23.93,
+   "came_back_inside_one_hour": 3503
+  }
+ },
+ "rows": {
+  "reports": 3975630,
+  "closed": 3842828,
+  "with_bbl": 3389349,
+  "by_address": 313246,
+  "unmatched": 140233,
+  "with_bbl_pct": 88.2,
+  "distinct_closing_texts": 862,
+  "closed_by_closing_group": {
+   "did_not_observe": 1185431,
+   "says_fixed": 799594,
+   "no_action": 680447,
+   "other": 650011,
+   "still_going": 410756,
+   "passed_on": 81947,
+   "work_scheduled": 34642
+  },
+  "all_rows_read": 4622499,
+  "each_report_once": {
+   "files_read": 14,
+   "files_left_out": [],
+   "rows_seen_twice_and_counted_once": 0
+  },
+  "by_month": [
+   {
+    "from": "2025-11-01",
+    "to": "2025-12-01",
+    "closed": 300924
+   },
+   {
+    "from": "2025-12-01",
+    "to": "2026-01-01",
+    "closed": 327919
+   },
+   {
+    "from": "2026-01-01",
+    "to": "2026-02-01",
+    "closed": 340854
+   },
+   {
+    "from": "2026-02-01",
+    "to": "2026-03-01",
+    "closed": 324564
+   },
+   {
+    "from": "2026-03-01",
+    "to": "2026-04-01",
+    "closed": 331767
+   },
+   {
+    "from": "2026-04-01",
+    "to": "2026-05-01",
+    "closed": 292508
+   },
+   {
+    "from": "2026-05-01",
+    "to": "2026-06-01",
+    "closed": 320564
+   },
+   {
+    "from": "2026-06-01",
+    "to": "2026-07-01",
+    "closed": 322434
+   },
+   {
+    "from": "2026-07-01",
+    "to": "2026-08-01",
+    "closed": 329396
+   },
+   {
+    "from": "2026-08-01",
+    "to": "2026-09-01",
+    "closed": 315627
+   },
+   {
+    "from": "2026-09-01",
+    "to": "2026-10-01",
+    "closed": 308460
+   },
+   {
+    "from": "2026-10-01",
+    "to": "2026-11-01",
+    "closed": 327811
+   }
+  ]
+ },
+ "came_back": {
+  "claimed_closures": 776291,
+  "came_back": 223445,
+  "rate_pct": 28.78,
+  "came_back_inside_one_hour": 7011,
+  "rule": "Closed as says_fixed or did_not_observe, with a lot number, not noise or parking. Came back means the next report at the same address, on the same lot, for the same problem type and detail was filed after the close and within 30 days of it.",
+  "by_agency": [
+   {
+    "agency": "HPD",
+    "claimed_closures": 323822,
+    "came_back": 131225,
+    "rate_pct": 40.52,
+    "closed_rate_pct": 96.38
+   },
+   {
+    "agency": "DSNY",
+    "claimed_closures": 192201,
+    "came_back": 26921,
+    "rate_pct": 14.01,
+    "closed_rate_pct": 98.87
+   },
+   {
+    "agency": "NYPD",
+    "claimed_closures": 100825,
+    "came_back": 37868,
+    "rate_pct": 37.56,
+    "closed_rate_pct": 99.97
+   },
+   {
+    "agency": "DEP",
+    "claimed_closures": 60639,
+    "came_back": 9046,
+    "rate_pct": 14.92,
+    "closed_rate_pct": 98.37
+   },
+   {
+    "agency": "DPR",
+    "claimed_closures": 43557,
+    "came_back": 10594,
+    "rate_pct": 24.32,
+    "closed_rate_pct": 71.23
+   },
+   {
+    "agency": "DOT",
+    "claimed_closures": 26271,
+    "came_back": 1589,
+    "rate_pct": 6.05,
+    "closed_rate_pct": 95.26
+   },
+   {
+    "agency": "DHS",
+    "claimed_closures": 16850,
+    "came_back": 5176,
+    "rate_pct": 30.72,
+    "closed_rate_pct": 95.76
+   },
+   {
+    "agency": "DOHMH",
+    "claimed_closures": 8806,
+    "came_back": 493,
+    "rate_pct": 5.6,
+    "closed_rate_pct": 96.16
+   },
+   {
+    "agency": "OOS",
+    "claimed_closures": 2345,
+    "came_back": 399,
+    "rate_pct": 17.01,
+    "closed_rate_pct": 89.92
+   },
+   {
+    "agency": "DOE",
+    "claimed_closures": 610,
+    "came_back": 96,
+    "rate_pct": 15.74,
+    "closed_rate_pct": 100.0
+   },
+   {
+    "agency": "OTI",
+    "claimed_closures": 134,
+    "came_back": 14,
+    "rate_pct": 10.45,
+    "closed_rate_pct": 96.4
+   },
+   {
+    "agency": "DOB",
+    "claimed_closures": 119,
+    "came_back": 6,
+    "rate_pct": 5.04,
+    "closed_rate_pct": 100.0
+   },
+   {
+    "agency": "NYC311-PRD",
+    "claimed_closures": 107,
+    "came_back": 17,
+    "rate_pct": 15.89,
+    "closed_rate_pct": 100.0
+   }
+  ],
+  "by_agency_note": "Agencies with 100 or more claimed closures in the headline. closed_rate_pct is the share of all the agency's reports in the window that have a close date.",
+  "by_problem_type": [
+   {
+    "agency": "HPD",
+    "complaint_type": "HEAT/HOT WATER",
+    "claimed_closures": 140276,
+    "came_back": 88939,
+    "rate_pct": 63.4
+   },
+   {
+    "agency": "HPD",
+    "complaint_type": "UNSANITARY CONDITION",
+    "claimed_closures": 47914,
+    "came_back": 15086,
+    "rate_pct": 31.49
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Dirty Condition",
+    "claimed_closures": 41504,
+    "came_back": 9507,
+    "rate_pct": 22.91
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Snow or Ice",
+    "claimed_closures": 36236,
+    "came_back": 4135,
+    "rate_pct": 11.41
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Abandoned Vehicle",
+    "claimed_closures": 35774,
+    "came_back": 11341,
+    "rate_pct": 31.7
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Missed Collection",
+    "claimed_closures": 30356,
+    "came_back": 2137,
+    "rate_pct": 7.04
+   },
+   {
+    "agency": "HPD",
+    "complaint_type": "PLUMBING",
+    "claimed_closures": 26337,
+    "came_back": 5320,
+    "rate_pct": 20.2
+   },
+   {
+    "agency": "DEP",
+    "complaint_type": "Water System",
+    "claimed_closures": 25420,
+    "came_back": 4552,
+    "rate_pct": 17.91
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Illegal Dumping",
+    "claimed_closures": 24766,
+    "came_back": 3213,
+    "rate_pct": 12.97
+   },
+   {
+    "agency": "HPD",
+    "complaint_type": "PAINT/PLASTER",
+    "claimed_closures": 22019,
+    "came_back": 5385,
+    "rate_pct": 24.46
+   },
+   {
+    "agency": "HPD",
+    "complaint_type": "DOOR/WINDOW",
+    "claimed_closures": 19876,
+    "came_back": 4599,
+    "rate_pct": 23.14
+   },
+   {
+    "agency": "DPR",
+    "complaint_type": "Maintenance or Facility",
+    "claimed_closures": 17894,
+    "came_back": 7637,
+    "rate_pct": 42.68
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Non-Emergency Police Matter",
+    "claimed_closures": 15624,
+    "came_back": 7021,
+    "rate_pct": 44.94
+   },
+   {
+    "agency": "DPR",
+    "complaint_type": "Damaged Tree",
+    "claimed_closures": 15583,
+    "came_back": 512,
+    "rate_pct": 3.29
+   },
+   {
+    "agency": "DHS",
+    "complaint_type": "Homeless Person Assistance",
+    "claimed_closures": 15223,
+    "came_back": 4444,
+    "rate_pct": 29.19
+   },
+   {
+    "agency": "HPD",
+    "complaint_type": "WATER LEAK",
+    "claimed_closures": 14871,
+    "came_back": 2578,
+    "rate_pct": 17.34
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Encampment",
+    "claimed_closures": 13213,
+    "came_back": 6387,
+    "rate_pct": 48.34
+   },
+   {
+    "agency": "HPD",
+    "complaint_type": "GENERAL",
+    "claimed_closures": 13203,
+    "came_back": 2719,
+    "rate_pct": 20.59
+   },
+   {
+    "agency": "DOT",
+    "complaint_type": "Street Condition",
+    "claimed_closures": 13025,
+    "came_back": 982,
+    "rate_pct": 7.54
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Obstruction",
+    "claimed_closures": 12965,
+    "came_back": 2985,
+    "rate_pct": 23.02
+   },
+   {
+    "agency": "DEP",
+    "complaint_type": "Sewer",
+    "claimed_closures": 12316,
+    "came_back": 1453,
+    "rate_pct": 11.8
+   },
+   {
+    "agency": "HPD",
+    "complaint_type": "ELECTRIC",
+    "claimed_closures": 12302,
+    "came_back": 1531,
+    "rate_pct": 12.45
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Residential Disposal Complaint",
+    "claimed_closures": 10047,
+    "came_back": 1532,
+    "rate_pct": 15.25
+   },
+   {
+    "agency": "DEP",
+    "complaint_type": "Water Maintenance",
+    "claimed_closures": 9949,
+    "came_back": 1275,
+    "rate_pct": 12.82
+   },
+   {
+    "agency": "HPD",
+    "complaint_type": "APPLIANCE",
+    "claimed_closures": 9912,
+    "came_back": 1753,
+    "rate_pct": 17.69
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Graffiti",
+    "claimed_closures": 9805,
+    "came_back": 1000,
+    "rate_pct": 10.2
+   },
+   {
+    "agency": "HPD",
+    "complaint_type": "FLOORING/STAIRS",
+    "claimed_closures": 8976,
+    "came_back": 2337,
+    "rate_pct": 26.04
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Animal-Abuse",
+    "claimed_closures": 7923,
+    "came_back": 1741,
+    "rate_pct": 21.97
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Derelict Vehicles",
+    "claimed_closures": 7567,
+    "came_back": 838,
+    "rate_pct": 11.07
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Illegal Fireworks",
+    "claimed_closures": 7406,
+    "came_back": 2134,
+    "rate_pct": 28.81
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Dead Animal",
+    "claimed_closures": 7298,
+    "came_back": 207,
+    "rate_pct": 2.84
+   },
+   {
+    "agency": "DEP",
+    "complaint_type": "Sewer Maintenance",
+    "claimed_closures": 6437,
+    "came_back": 721,
+    "rate_pct": 11.2
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Panhandling",
+    "claimed_closures": 6347,
+    "came_back": 2723,
+    "rate_pct": 42.9
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Drug Activity",
+    "claimed_closures": 5275,
+    "came_back": 3060,
+    "rate_pct": 58.01
+   },
+   {
+    "agency": "HPD",
+    "complaint_type": "SAFETY",
+    "claimed_closures": 5032,
+    "came_back": 534,
+    "rate_pct": 10.61
+   },
+   {
+    "agency": "DOHMH",
+    "complaint_type": "Rodent",
+    "claimed_closures": 4633,
+    "came_back": 260,
+    "rate_pct": 5.61
+   },
+   {
+    "agency": "DEP",
+    "complaint_type": "Air Quality",
+    "claimed_closures": 4537,
+    "came_back": 775,
+    "rate_pct": 17.08
+   },
+   {
+    "agency": "DOT",
+    "complaint_type": "Sidewalk Condition",
+    "claimed_closures": 4149,
+    "came_back": 278,
+    "rate_pct": 6.7
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Drinking",
+    "claimed_closures": 3534,
+    "came_back": 1544,
+    "rate_pct": 43.69
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Illegal Posting",
+    "claimed_closures": 3406,
+    "came_back": 445,
+    "rate_pct": 13.07
+   }
+  ],
+  "with_noise_and_parking_and_address_matches": {
+   "claimed_closures": 1941406,
+   "came_back": 790080,
+   "rate_pct": 40.7,
+   "came_back_inside_one_hour": 105313
+  },
+  "closures_that_claimed_nothing": {
+   "claimed_closures": 1143489,
+   "came_back": 378017,
+   "rate_pct": 33.06,
+   "came_back_inside_one_hour": 17477
+  },
+  "same_building_problem_and_month": {
+   "claimed_closures": 219715,
+   "claimed_pct": 61.37,
+   "claimed_nothing_pct": 62.21
+  },
+  "quick_closes_under_10_minutes": {
+   "claimed_closures": 15358,
+   "came_back": 5733,
+   "rate_pct": 37.33,
+   "came_back_inside_one_hour": 1383
+  }
+ },
+ "baseline": {
+  "name": "Any later report at the same lot within 30 days of a close, whatever the problem type and whatever the closing words said",
+  "closures": 1919780,
+  "came_back": 1317725,
+  "rate_pct": 68.64,
+  "survey_gap_points": 9.29,
+  "survey": {
+   "cutoff_pct": 71.03,
+   "groups_compared": 74,
+   "came_back_groups": {
+    "groups": 31,
+    "answers": 15985,
+    "not_corrected": 7263,
+    "pct": 45.44
+   },
+   "other_groups": {
+    "groups": 43,
+    "answers": 19976,
+    "not_corrected": 7222,
+    "pct": 36.15
+   }
+  },
+  "note": "Same split and same survey months as the main check, with kinds being agency and problem type."
+ },
+ "survey": {
+  "cutoff_pct": 33.0,
+  "groups_compared": 56,
+  "came_back_groups": {
+   "groups": 10,
+   "answers": 1813,
+   "not_corrected": 862,
+   "pct": 47.55
+  },
+  "other_groups": {
+   "groups": 46,
+   "answers": 10038,
+   "not_corrected": 3249,
+   "pct": 32.37
+  },
+  "gap_points": 15.18,
+  "gap_without_one_kind": {
+   "lowest": 10.19,
+   "lowest_leaves_out": "NYPD / Encampment / did_not_observe",
+   "highest": 23.06,
+   "highest_leaves_out": "DPR / Maintenance or Facility / says_fixed"
+  },
+  "gap_inside_agencies": {
+   "points": 5.35,
+   "agencies": {
+    "DHS": {
+     "gap_points": 17.04,
+     "came_back_answers": 38
+    },
+    "DPR": {
+     "gap_points": 9.48,
+     "came_back_answers": 772
+    },
+    "HPD": {
+     "gap_points": 16.65,
+     "came_back_answers": 146
+    },
+    "NYPD": {
+     "gap_points": -0.82,
+     "came_back_answers": 857
+    }
+   }
+  },
+  "answers_by_agency": {
+   "DEP": {
+    "came_back_groups": 0,
+    "other_groups": 963
+   },
+   "DHS": {
+    "came_back_groups": 38,
+    "other_groups": 407
+   },
+   "DOHMH": {
+    "came_back_groups": 0,
+    "other_groups": 160
+   },
+   "DOT": {
+    "came_back_groups": 0,
+    "other_groups": 779
+   },
+   "DPR": {
+    "came_back_groups": 772,
+    "other_groups": 1108
+   },
+   "DSNY": {
+    "came_back_groups": 0,
+    "other_groups": 5500
+   },
+   "HPD": {
+    "came_back_groups": 146,
+    "other_groups": 121
+   },
+   "NYPD": {
+    "came_back_groups": 857,
+    "other_groups": 1000
+   }
+  },
+  "kinds": [
+   {
+    "agency": "DSNY",
+    "complaint_type": "Missed Collection",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 6.2,
+    "closures_tuned_half": 9759,
+    "side": "other_groups",
+    "answers": 1597,
+    "not_corrected": 201,
+    "not_corrected_pct": 12.59
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Illegal Dumping",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 14.0,
+    "closures_tuned_half": 5722,
+    "side": "other_groups",
+    "answers": 791,
+    "not_corrected": 104,
+    "not_corrected_pct": 13.15
+   },
+   {
+    "agency": "DPR",
+    "complaint_type": "Maintenance or Facility",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 34.5,
+    "closures_tuned_half": 5417,
+    "side": "came_back_groups",
+    "answers": 772,
+    "not_corrected": 285,
+    "not_corrected_pct": 36.92
+   },
+   {
+    "agency": "DPR",
+    "complaint_type": "Damaged Tree",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 2.2,
+    "closures_tuned_half": 3722,
+    "side": "other_groups",
+    "answers": 594,
+    "not_corrected": 86,
+    "not_corrected_pct": 14.48
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Dirty Condition",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 22.7,
+    "closures_tuned_half": 12575,
+    "side": "other_groups",
+    "answers": 582,
+    "not_corrected": 327,
+    "not_corrected_pct": 56.19
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Dirty Condition",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 22.8,
+    "closures_tuned_half": 5757,
+    "side": "other_groups",
+    "answers": 553,
+    "not_corrected": 115,
+    "not_corrected_pct": 20.8
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Abandoned Vehicle",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 30.3,
+    "closures_tuned_half": 11204,
+    "side": "other_groups",
+    "answers": 545,
+    "not_corrected": 331,
+    "not_corrected_pct": 60.73
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Missed Collection",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 7.0,
+    "closures_tuned_half": 3364,
+    "side": "other_groups",
+    "answers": 447,
+    "not_corrected": 79,
+    "not_corrected_pct": 17.67
+   },
+   {
+    "agency": "DEP",
+    "complaint_type": "Water Maintenance",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 0.0,
+    "closures_tuned_half": 147,
+    "side": "other_groups",
+    "answers": 413,
+    "not_corrected": 82,
+    "not_corrected_pct": 19.85
+   },
+   {
+    "agency": "DHS",
+    "complaint_type": "Homeless Person Assistance",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 24.1,
+    "closures_tuned_half": 5470,
+    "side": "other_groups",
+    "answers": 407,
+    "not_corrected": 177,
+    "not_corrected_pct": 43.49
+   },
+   {
+    "agency": "DOT",
+    "complaint_type": "Street Condition",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 11.3,
+    "closures_tuned_half": 3254,
+    "side": "other_groups",
+    "answers": 351,
+    "not_corrected": 178,
+    "not_corrected_pct": 50.71
+   },
+   {
+    "agency": "DEP",
+    "complaint_type": "Sewer Maintenance",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 2.0,
+    "closures_tuned_half": 102,
+    "side": "other_groups",
+    "answers": 349,
+    "not_corrected": 107,
+    "not_corrected_pct": 30.66
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Encampment",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 46.3,
+    "closures_tuned_half": 4502,
+    "side": "came_back_groups",
+    "answers": 335,
+    "not_corrected": 233,
+    "not_corrected_pct": 69.55
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Illegal Dumping",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 9.4,
+    "closures_tuned_half": 4458,
+    "side": "other_groups",
+    "answers": 327,
+    "not_corrected": 127,
+    "not_corrected_pct": 38.84
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Obstruction",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 24.3,
+    "closures_tuned_half": 4663,
+    "side": "other_groups",
+    "answers": 274,
+    "not_corrected": 186,
+    "not_corrected_pct": 67.88
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Residential Disposal Complaint",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 15.4,
+    "closures_tuned_half": 4251,
+    "side": "other_groups",
+    "answers": 210,
+    "not_corrected": 120,
+    "not_corrected_pct": 57.14
+   },
+   {
+    "agency": "DEP",
+    "complaint_type": "Air Quality",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 19.1,
+    "closures_tuned_half": 2123,
+    "side": "other_groups",
+    "answers": 201,
+    "not_corrected": 126,
+    "not_corrected_pct": 62.69
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Abandoned Vehicle",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 34.9,
+    "closures_tuned_half": 4873,
+    "side": "came_back_groups",
+    "answers": 198,
+    "not_corrected": 126,
+    "not_corrected_pct": 63.64
+   },
+   {
+    "agency": "DOHMH",
+    "complaint_type": "Rodent",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 8.0,
+    "closures_tuned_half": 1639,
+    "side": "other_groups",
+    "answers": 160,
+    "not_corrected": 85,
+    "not_corrected_pct": 53.12
+   },
+   {
+    "agency": "HPD",
+    "complaint_type": "HEAT/HOT WATER",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 66.7,
+    "closures_tuned_half": 94990,
+    "side": "came_back_groups",
+    "answers": 146,
+    "not_corrected": 40,
+    "not_corrected_pct": 27.4
+   },
+   {
+    "agency": "DPR",
+    "complaint_type": "Damaged Tree",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 5.9,
+    "closures_tuned_half": 625,
+    "side": "other_groups",
+    "answers": 138,
+    "not_corrected": 51,
+    "not_corrected_pct": 36.96
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Dead Animal",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 2.1,
+    "closures_tuned_half": 1373,
+    "side": "other_groups",
+    "answers": 137,
+    "not_corrected": 13,
+    "not_corrected_pct": 9.49
+   },
+   {
+    "agency": "DPR",
+    "complaint_type": "Dead/Dying Tree",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 2.8,
+    "closures_tuned_half": 503,
+    "side": "other_groups",
+    "answers": 119,
+    "not_corrected": 30,
+    "not_corrected_pct": 25.21
+   },
+   {
+    "agency": "DOT",
+    "complaint_type": "Sidewalk Condition",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 6.8,
+    "closures_tuned_half": 1506,
+    "side": "other_groups",
+    "answers": 118,
+    "not_corrected": 63,
+    "not_corrected_pct": 53.39
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Bike/Roller/Skate",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 21.3,
+    "closures_tuned_half": 277,
+    "side": "other_groups",
+    "answers": 116,
+    "not_corrected": 96,
+    "not_corrected_pct": 82.76
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Non-Emergency Police Matter",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 50.7,
+    "closures_tuned_half": 4191,
+    "side": "came_back_groups",
+    "answers": 108,
+    "not_corrected": 50,
+    "not_corrected_pct": 46.3
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Illegal Posting",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 13.7,
+    "closures_tuned_half": 1430,
+    "side": "other_groups",
+    "answers": 106,
+    "not_corrected": 10,
+    "not_corrected_pct": 9.43
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Litter Basket Request",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 11.7,
+    "closures_tuned_half": 377,
+    "side": "other_groups",
+    "answers": 106,
+    "not_corrected": 47,
+    "not_corrected_pct": 44.34
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Obstruction",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 22.7,
+    "closures_tuned_half": 810,
+    "side": "other_groups",
+    "answers": 106,
+    "not_corrected": 50,
+    "not_corrected_pct": 47.17
+   },
+   {
+    "agency": "DOT",
+    "complaint_type": "Street Sign - Dangling",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 2.1,
+    "closures_tuned_half": 1330,
+    "side": "other_groups",
+    "answers": 103,
+    "not_corrected": 8,
+    "not_corrected_pct": 7.77
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Animal-Abuse",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 25.5,
+    "closures_tuned_half": 2210,
+    "side": "other_groups",
+    "answers": 96,
+    "not_corrected": 58,
+    "not_corrected_pct": 60.42
+   },
+   {
+    "agency": "DPR",
+    "complaint_type": "Overgrown Tree/Branches",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 4.7,
+    "closures_tuned_half": 233,
+    "side": "other_groups",
+    "answers": 93,
+    "not_corrected": 39,
+    "not_corrected_pct": 41.94
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Non-Emergency Police Matter",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 41.0,
+    "closures_tuned_half": 2824,
+    "side": "came_back_groups",
+    "answers": 89,
+    "not_corrected": 39,
+    "not_corrected_pct": 43.82
+   },
+   {
+    "agency": "DPR",
+    "complaint_type": "Maintenance or Facility",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 28.7,
+    "closures_tuned_half": 526,
+    "side": "other_groups",
+    "answers": 88,
+    "not_corrected": 48,
+    "not_corrected_pct": 54.55
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Dead Animal",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 3.9,
+    "closures_tuned_half": 1319,
+    "side": "other_groups",
+    "answers": 87,
+    "not_corrected": 29,
+    "not_corrected_pct": 33.33
+   },
+   {
+    "agency": "DOT",
+    "complaint_type": "Street Sign - Damaged",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 1.5,
+    "closures_tuned_half": 1369,
+    "side": "other_groups",
+    "answers": 85,
+    "not_corrected": 9,
+    "not_corrected_pct": 10.59
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Traffic",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 25.5,
+    "closures_tuned_half": 682,
+    "side": "other_groups",
+    "answers": 74,
+    "not_corrected": 33,
+    "not_corrected_pct": 44.59
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Animal-Abuse",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 19.9,
+    "closures_tuned_half": 1520,
+    "side": "other_groups",
+    "answers": 72,
+    "not_corrected": 34,
+    "not_corrected_pct": 47.22
+   },
+   {
+    "agency": "HPD",
+    "complaint_type": "PLUMBING",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 20.8,
+    "closures_tuned_half": 3035,
+    "side": "other_groups",
+    "answers": 71,
+    "not_corrected": 5,
+    "not_corrected_pct": 7.04
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Illegal Fireworks",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 10.4,
+    "closures_tuned_half": 364,
+    "side": "other_groups",
+    "answers": 60,
+    "not_corrected": 30,
+    "not_corrected_pct": 50.0
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Panhandling",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 38.1,
+    "closures_tuned_half": 1564,
+    "side": "came_back_groups",
+    "answers": 59,
+    "not_corrected": 33,
+    "not_corrected_pct": 55.93
+   },
+   {
+    "agency": "HPD",
+    "complaint_type": "UNSANITARY CONDITION",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 26.2,
+    "closures_tuned_half": 1066,
+    "side": "other_groups",
+    "answers": 50,
+    "not_corrected": 8,
+    "not_corrected_pct": 16.0
+   },
+   {
+    "agency": "DOT",
+    "complaint_type": "Street Sign - Missing",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 2.5,
+    "closures_tuned_half": 641,
+    "side": "other_groups",
+    "answers": 46,
+    "not_corrected": 5,
+    "not_corrected_pct": 10.87
+   },
+   {
+    "agency": "DPR",
+    "complaint_type": "Root/Sewer/Sidewalk Condition",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 4.5,
+    "closures_tuned_half": 667,
+    "side": "other_groups",
+    "answers": 45,
+    "not_corrected": 29,
+    "not_corrected_pct": 64.44
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Litter Basket Complaint",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 11.8,
+    "closures_tuned_half": 127,
+    "side": "other_groups",
+    "answers": 44,
+    "not_corrected": 7,
+    "not_corrected_pct": 15.91
+   },
+   {
+    "agency": "DOT",
+    "complaint_type": "Street Condition",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 5.1,
+    "closures_tuned_half": 2952,
+    "side": "other_groups",
+    "answers": 41,
+    "not_corrected": 9,
+    "not_corrected_pct": 21.95
+   },
+   {
+    "agency": "DHS",
+    "complaint_type": "Encampment",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 45.4,
+    "closures_tuned_half": 978,
+    "side": "came_back_groups",
+    "answers": 38,
+    "not_corrected": 23,
+    "not_corrected_pct": 60.53
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Urinating in Public",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 21.3,
+    "closures_tuned_half": 310,
+    "side": "other_groups",
+    "answers": 37,
+    "not_corrected": 26,
+    "not_corrected_pct": 70.27
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Drug Activity",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 64.2,
+    "closures_tuned_half": 1868,
+    "side": "came_back_groups",
+    "answers": 36,
+    "not_corrected": 20,
+    "not_corrected_pct": 55.56
+   },
+   {
+    "agency": "DOT",
+    "complaint_type": "Bus Stop Shelter Complaint",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 5.6,
+    "closures_tuned_half": 216,
+    "side": "other_groups",
+    "answers": 35,
+    "not_corrected": 4,
+    "not_corrected_pct": 11.43
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Street Sweeping Complaint",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 12.2,
+    "closures_tuned_half": 682,
+    "side": "other_groups",
+    "answers": 35,
+    "not_corrected": 12,
+    "not_corrected_pct": 34.29
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Litter Basket Request",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 3.5,
+    "closures_tuned_half": 113,
+    "side": "other_groups",
+    "answers": 34,
+    "not_corrected": 23,
+    "not_corrected_pct": 67.65
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Street Sweeping Complaint",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 11.5,
+    "closures_tuned_half": 576,
+    "side": "other_groups",
+    "answers": 34,
+    "not_corrected": 18,
+    "not_corrected_pct": 52.94
+   },
+   {
+    "agency": "NYPD",
+    "complaint_type": "Panhandling",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 46.8,
+    "closures_tuned_half": 833,
+    "side": "came_back_groups",
+    "answers": 32,
+    "not_corrected": 13,
+    "not_corrected_pct": 40.62
+   },
+   {
+    "agency": "DPR",
+    "complaint_type": "Overgrown Tree/Branches",
+    "closing_group": "did_not_observe",
+    "came_back_pct_tuned_half": 11.9,
+    "closures_tuned_half": 118,
+    "side": "other_groups",
+    "answers": 31,
+    "not_corrected": 21,
+    "not_corrected_pct": 67.74
+   },
+   {
+    "agency": "DSNY",
+    "complaint_type": "Litter Basket Complaint",
+    "closing_group": "says_fixed",
+    "came_back_pct_tuned_half": 11.9,
+    "closures_tuned_half": 151,
+    "side": "other_groups",
+    "answers": 30,
+    "not_corrected": 3,
+    "not_corrected_pct": 10.0
+   }
+  ],
+  "source": "NYC Open Data, 311 Customer Satisfaction Survey (5ijn-vbdv), pulled 2026-12-31T00:42:15",
+  "answers_from": "2026-05-01",
+  "answers_to": "2026-11-01",
+  "rule": "A kind of closure is one agency, problem type and closing group (says fixed or did not observe). Kinds with 100 or more claimed closures in the tuned half and 30 or more survey answers in the measured half are compared. A kind is on the came-back side when its came-back rate in the tuned half is at or above cutoff_pct, the rate for all headline closures in that half. pct is the share of survey answers whose dissatisfaction reason starts with 'The Agency did not correct the issue'. The survey cannot be joined to one request, so this is a check on kinds of closure, not on single closures."
+ },
+ "hand_read": {
+  "file": "data/hand_read.csv",
+  "chains": 100,
+  "marked": 100,
+  "true_repeats": 47,
+  "state": "read by two AI models from different companies, not by a person",
+  "question": "Is the second report the same problem as the first? Write yes or no in same_problem.",
+  "models": {
+   "readers": "two AI models from different companies, not a person",
+   "plan": "docs/READ_PLAN.md",
+   "file": "data/model_read.csv",
+   "chains": 100,
+   "both_yes": 47,
+   "a_yes": 91,
+   "b_yes": 49,
+   "a_unsure": 9,
+   "b_unsure": 50,
+   "both_no": 0,
+   "same_answer": 54,
+   "kappa": 0.096
+  },
+  "round_1": {
+   "readers": "two AI models from different companies, not a person",
+   "plan": "docs/READ_PLAN.md",
+   "file": "data/model_read_round_1.csv",
+   "chains": 100,
+   "both_yes": 59,
+   "a_yes": 71,
+   "b_yes": 59,
+   "a_unsure": 9,
+   "b_unsure": 16,
+   "both_no": 20,
+   "same_answer": 83,
+   "kappa": 0.671
+  },
+  "picked": "100 came-back closures in the headline, none of them from round 1, ordered by md5(unique_key + 'came-back-read-2')"
+ },
+ "impact": {
+  "bbl": "2028510036",
+  "address": "35 EAST 176 STREET",
+  "rows_to_read_without": 334,
+  "chains_shown_with": 57,
+  "reports_inside_those_chains": 167,
+  "rows_inside_those_chains": 162,
+  "rows_in_no_chain": 172,
+  "times_fewer": 5.86,
+  "times_fewer_note": "Rows divided by chains. It is not reading saved: the chains hold only rows_inside_those_chains of the rows, and the rest are in no chain.",
+  "page_now": {
+   "from": "2026-10-01",
+   "to": "2026-11-01",
+   "rows": 36,
+   "chains": 4
+  },
+  "what": "Rows the city's open data holds for this lot in the 12 months, against the chains our rule makes of them. The page holds one month of them: page_now. Counted, not timed with a person."
+ }
+}
