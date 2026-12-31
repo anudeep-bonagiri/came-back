@@ -454,7 +454,6 @@ export const Ledge = forwardRef<LedgeHandle, Props>(function Ledge({ flags, floc
           <polygon points="96,190 144,190 134,222 106,222" fill="#41576A" />
           <path d="M106 206 V228 M106 228 L96 234 M106 228 L116 234" fill="none" stroke="#14222E" strokeWidth="5" strokeLinecap="round" />
           <path d="M136 206 V228 M136 228 L126 234 M136 228 L146 234" fill="none" stroke="#14222E" strokeWidth="5" strokeLinecap="round" />
-          <rect x="130" y="214" width="12" height="9" rx="2" fill="#B02A06" />
           <g className="limb"><ellipse cx="192" cy="108" rx="15" ry="42" transform="rotate(38 192 108)" fill="#41576A" /></g>
           <ellipse cx="120" cy="150" rx="56" ry="62" fill="#14222E" />
           <ellipse cx="120" cy="168" rx="34" ry="38" fill="#41576A" />

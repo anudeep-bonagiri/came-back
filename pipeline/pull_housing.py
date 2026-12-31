@@ -6,7 +6,8 @@ Reads two NYC Open Data datasets from the housing department (HPD), one CSV per 
   ygpa-z7cr  Housing Maintenance Code Complaints and Problems. Has the apartment and the 311 request number.
   wvxf-dwi5  Housing Maintenance Code Violations. Has the apartment and the day the inspector was there.
 A third file per month, scope, says if a complaint was filed as "entire building" or "apartment only". It is its
-own file so the months already on disk stay as they were read. One more file, places.csv, has each building's location
+own file so the months already on disk stay as they were read. A fourth, codes, says if it was about heat, hot water
+or both. One more file, places.csv, has each building's location
 and City Council district, from the complaints file.
 A month already on disk is not pulled again. If SOCRATA_APP_TOKEN is set it is sent.
 """
@@ -33,6 +34,8 @@ SETS = {
                  "apartment,problem_duplicate_flag,problem_status,problem_status_date,status_description",
                  "major_category='HEAT/HOT WATER'"),
     "scope": ("ygpa-z7cr", "received_date", "problem_id,minor_category,space_type", "major_category='HEAT/HOT WATER'"),
+    # What was reported: no heat, no hot water, or both. Its own file for the same reason as scope.
+    "codes": ("ygpa-z7cr", "received_date", "problem_id,problem_code", "major_category='HEAT/HOT WATER'"),
     "violations": ("wvxf-dwi5", "inspectiondate",
                    "violationid,buildingid,apartment,class,inspectiondate,ordernumber,novdescription",
                    "ordernumber in (%s)" % ",".join("'%s'" % o for o in NO_SUPPLY)),

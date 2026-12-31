@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { agrees, normalize, pick, suggest } from '../lib/address';
-import { GROUPS, day, degrees, minutesBetween, span, whyLeftOut } from '../lib/format';
+import { GROUPS, day, monthsOf, degrees, minutesBetween, span, whyLeftOut } from '../lib/format';
 import { Pigeon } from './pigeon';
 import { Ledge, capacity } from './ledge';
 import type { LedgeHandle } from './ledge';
@@ -262,12 +262,9 @@ export default function Page() {
       return;
     }
     // Not finding what was typed is not proof that nothing was filed there, so the note never says so.
-    setNote(`We could not find "${text.trim()}". Check the house number and the street name, and leave the apartment out. `
-      + `The page holds buildings where a heat or hot water complaint was closed as fixed or "no violation" between ${heat.window.from} and ${heat.window.to}`
-      + (data
-        ? `, and Bronx addresses with a report that was closed and filed again in ${windowWords(data.window)}. An address in neither list is not here.`
-        // Without the Bronx list the page cannot tell whether this address is on it, so it says that and not "not here".
-        : '. The list of Bronx addresses with a report that was closed and filed again did not load, so this address may be on it. Reload the page and try again.'));
+    setNote(`We could not find "${text.trim()}". Check the house number and street, and leave the apartment out.`
+      // Without the Bronx list the page cannot tell whether this address is on it, so it says that and not "not here".
+      + (data ? '' : ' The list of Bronx addresses did not load, so it may be on that one. Reload the page and try again.'));
   }
 
   // At one address: a pigeon for each complaint the same apartment filed again, banded when an inspector proved it.
@@ -292,8 +289,9 @@ export default function Page() {
       >
         <Ledge ref={ledge} flags={flock} flockKey={flockKey} bandLate={!!shown} onSettle={setLeft}>
           <div className="words">
-            <h1>311 complaints that flew back to your building</h1>
-            <p className="line">Heat complaints New York closed, days before a violation.</p>
+            <p className="name">Came Back</p>
+            <h1>New York closed the heat complaint. Then its own inspector wrote a violation.</h1>
+            <p className="line">Type an address and see both.</p>
           </div>
         </Ledge>
         <div className="wall">
@@ -307,12 +305,12 @@ export default function Page() {
                   <>
                     <p>
                       <b className="count">{num(heat.totals.proven)} times</b>{' '}
-                      in a year, an apartment told &ldquo;fixed&rdquo; or &ldquo;no violation&rdquo; complained again within {heat.days} days and got a violation.
+                      in a year, an apartment told &ldquo;fixed&rdquo; or &ldquo;no violation&rdquo; complained again<span className="long"> within {heat.days} days</span> and got a violation.
                     </p>
                     <p className="key">
                       {left == null
                         ? <>
-                          <span className="long">{flock.length} pigeons: the {num(heat.totals.again)} times the same apartment complained again. <span className="band" /> the {num(heat.totals.proven)} an inspector confirmed.</span>
+                          <span className="long">{flock.length} on the ledge: the {num(heat.totals.again)} times the same apartment complained again. <span className="band" /> the {num(heat.totals.proven)} an inspector confirmed.</span>
                           <span className="short">{flock.length} pigeons: {num(heat.totals.again)} repeats. <span className="band" /> {num(heat.totals.proven)} confirmed.</span>
                           {canShoo && <span className="tap"> Tap to shoo.</span>}
                         </>
@@ -391,7 +389,16 @@ export default function Page() {
               </p>
             )}
             </div>
-            {note && <p className="note" data-testid="note" role="status" ref={said}>{note}</p>}
+            {note && (
+              <p className="note" data-testid="note" role="status" ref={said}>
+                {note}
+                {note.startsWith('We could not find') && (
+                  <span className="tries">Or try one of these:{' '}
+                    {[EXAMPLE, '155 Linden Boulevard', '2364 Tiebout Avenue'].map((a) => <button key={a} type="button" className="plain" onClick={() => go(a)}>{a}</button>)}
+                  </span>
+                )}
+              </p>
+            )}
             {loadState === 'failed' && !note && (
               <p className="note" data-testid="note" role="status">The records could not be loaded. Check your connection and try again.</p>
             )}
@@ -549,8 +556,8 @@ export default function Page() {
               The difference is what the tenant was told.
             </p>
             <p>
-              Heat can also fail twice, so a case does not prove the first closing was false. In 248 of the 1,077 the first complaint was about heat and the
-              violation about hot water, or the other way around. Only heat and hot water are covered.
+              Heat can also fail twice, so a case does not prove the first closing was false. In {num(heat.totals.other_half)} of the {num(heat.totals.proven)} the first complaint was
+              about heat and the violation about hot water, or the other way around. One began as a &ldquo;heat on in summer&rdquo; complaint. Only heat and hot water are covered.
             </p>
           </details>
           {data && (
@@ -575,12 +582,12 @@ export default function Page() {
             <summary>What is loaded</summary>
             <p>
               Heat and hot water: all five boroughs, {num(heat.totals.closures)} complaints from single apartments at {num(heat.totals.buildings)} buildings,
-              closed from {heat.window.from} up to {heat.window.to}. Left out, with the same closing words: {num(heat.totals.left_out.duplicates)} the city marks
+              closed {monthsOf(heat.window)}. Left out, with the same closing words: {num(heat.totals.left_out.duplicates)} the city marks
               as more than one complaint about the same problem, and {num(heat.totals.left_out.no_apartment)} with no apartment on file. {num(heat.totals.proven_filed_for_whole_building)} of
               the {num(heat.totals.proven)} cases began as an &ldquo;entire building&rdquo; complaint filed from a named apartment, and the violation was written for that apartment.
             </p>
             {data && <p>
-              Plain repeats, any problem: the {data.zips.length} ZIP codes of the Bronx, reports filed from {data.window.from} up to {data.window.to}. No other borough. {num(data.coverage.rows)} closed
+              Plain repeats, any problem: the {data.zips.length} ZIP codes of the Bronx, reports filed in {when}. No other borough. {num(data.coverage.rows)} closed
               reports: {num(data.coverage.with_bbl)} matched by building lot number, {num(data.coverage.by_address)} by address,{' '}
               {num(data.coverage.unmatched)} with neither.
             </p>}

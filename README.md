@@ -82,7 +82,7 @@ The first test on other months: 2.08 on the earlier months, 1.57 on November 202
 What the rule does not say:
 
 - It does not prove the first closure was false. Heat can fail twice in a week.
-- It does not say the violation is always about the first complaint. In 822 of the 1,077 it is. In 248 one is about heat and the other about hot water (`.venv/bin/python pipeline/kinds.py` asks the city's live file).
+- It does not say the violation is always about the first complaint. In 826 of the 1,077 it is. In 250 one is about heat and the other about hot water. One began as a "heat on in summer" complaint. `pipeline/proven.py page` prints the count, and the page names what each report was about.
 - It does not say a claimed fix is worse than no claim. Over the 12 months the same thing followed 1.92% of closures that claimed a fix or no violation, and 3.97% of the 55,340 closures that claimed neither (no access, violation issued, heat not required). Inside the same building and month the two are close: 2.96% against 2.44% in November.
 - The list of buildings with the most cases is a record, not a forecast. A plain count of past heat violations was tried as a forecast and did better. The script for that count is not in this repo, so no number is given here.
 - It covers heat and hot water only.
@@ -116,8 +116,8 @@ The run also writes `data/closing_texts.json`: every distinct closing text it sa
 
 `web/` is a Next.js page. It loads `web/public/data/heat.json`, made by `pipeline/proven.py`. Type any New York City address:
 
-- If the city closed a heat complaint there days before its inspector wrote a violation in the same apartment, each case shows both reports, the agency's own closing words, the inspector's date, the violation's own words, and links to the city records. A box beside it says if other apartments in the building were written up in the same 7 days. The apartment number is not printed. The city's violation record, which is public, does show it.
-- "Copy this case" puts it in plain sentences with the record numbers on file and a link (`caseInWords` in [`web/lib/format.ts`](web/lib/format.ts)). Under the cases the page says what a tenant can do next, from HPD's and 311's own pages, which it links.
+- If the city closed a heat complaint there days before its inspector wrote a violation in the same apartment, each case shows both reports, the agency's own closing words, the inspector's date, the violation's own words, and links to the city records. A box beside it says if other apartments in the building were written up in the same 7 days. Each report carries the city's own problem code: no heat, no hot water, or both. The apartment number is not printed. The city's violation record, which is public, does show it.
+- "Copy this case to send" puts it in plain sentences with the record numbers on file and a link (`caseInWords` in [`web/lib/format.ts`](web/lib/format.ts)). Under the cases the page says what a tenant can do next, from HPD's and 311's own pages, which it links.
 - The next step names the building's City Council district and links to that council member's page.
 - If not, the page says so, says how many came back without a violation, and says how many heat or hot water violations the city wrote there anyway.
 - "Where in the city" is a map of all 22,513 buildings, with the 808 that have a case in red ([`web/app/citymap.tsx`](web/app/citymap.tsx)). Pick one of the 51 council districts and it shows that district's sums, its buildings with the most cases, and a list to copy. A building with fewer than 3 closed complaints is drawn and not named. `web/public/data/places.json` holds the places and districts (`where` in `pipeline/proven.py`).

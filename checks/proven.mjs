@@ -16,6 +16,9 @@ const live = async () => {
     const [[v], [p]] = await Promise.all([
       soda('wvxf-dwi5', { violationid: c.violation }), soda('ygpa-z7cr', { unique_key: c.second, major_category: 'HEAT/HOT WATER' })]);
     if (!v || !/heat|hot water/i.test(v.novdescription)) fail(`violation ${c.violation} is about heat or hot water`, v?.novdescription || 'not found');
+    // What the page says was reported is what the city's record says: no heat, no hot water, or both.
+    if (p && p.problem_code !== heat.codes[c.about[1]]) fail(`report ${c.second} is "${heat.codes[c.about[1]]}"`, p.problem_code);
+    if (c.first) { const [f] = await soda('ygpa-z7cr', { unique_key: c.first, major_category: 'HEAT/HOT WATER' }); if (f?.problem_code !== heat.codes[c.about[0]]) fail(`report ${c.first} is "${heat.codes[c.about[0]]}"`, f?.problem_code); }
     const apt = (s) => String(s || '').toUpperCase().replace(/^APT/, '').replace(/[^A-Z0-9]/g, '');
     if (!p || p.building_id !== v.buildingid || apt(p.apartment) !== apt(v.apartment)) fail(`report ${c.second} and violation ${c.violation} name the same apartment`, 'they do not');
     if (!(p.received_date.slice(0, 10) <= v.inspectiondate.slice(0, 10)) || !/Violations were issued/.test(p.status_description)) fail(`report ${c.second} closed with a violation`, squash(p.status_description).slice(0, 80));
@@ -32,6 +35,8 @@ const look = async () => {
     await verdict.waitFor({ state: 'visible' });
     const cases = await page.locator('[data-testid=case]').count();
     if (cases !== heat.buildings[one][5]) fail(`${heat.buildings[one][5]} cases at ${label(heat.buildings[one])}`, cases);
+    const said = squash(await page.locator('[data-testid=case]').first().innerText()), k = heat.cases.find((x) => x.at === one);
+    for (const i of k.about) if (!said.toLowerCase().includes(heat.codes[i].toLowerCase())) fail(`"${heat.codes[i]}" on the first case`, said);
     if (/located at apt/i.test(await page.locator('body').innerText())) fail('no apartment number on the page', 'one is shown');
     // The next step: the case in words, with the record numbers the city knows it by, and where to go.
     const c = heat.cases.find((x) => x.at === one);

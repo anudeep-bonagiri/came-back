@@ -62,6 +62,8 @@ Added after the run. Nothing above this line was changed.
 
 **Is the violation about what was first reported?** In 822 of the 1,077 cases, yes. In 248 the first complaint was about heat and the violation about hot water, or the reverse. Command: `.venv/bin/python pipeline/kinds.py`.
 
+Recounted on December 31, 13:07, from the city's problem codes for every case: 826, 250, and one that began as a "heat on in summer" complaint. The first count could not match 7 of them. `pipeline/proven.py page` prints it.
+
 ---
 
 # Next test: December 2026

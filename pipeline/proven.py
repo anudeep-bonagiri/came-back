@@ -67,6 +67,12 @@ def kind_of(words):
     return "other"
 
 
+def about(words):
+    """Which half a complaint code or a violation is about: heat, water, or both. 'NO HEAT AND NO HOT WATER' is both."""
+    t = (words or "").upper()
+    return ({"water"} if "HOT WATER" in t else set()) | ({"heat"} if "NO HEAT" in t or "SUPPLY OF HEAT" in t or re.search(r"PROVIDE (ADEQUATE )?HEAT", t) else set())
+
+
 def load(con, raw):
     """Tables x (heat complaints of one apartment) and hit (a new complaint the inspector confirmed)."""
     files = {n: sorted(glob.glob(os.path.join(raw, n + "_*.csv"))) for n in ("problems", "violations")}
@@ -78,6 +84,9 @@ def load(con, raw):
     scope = sorted(glob.glob(os.path.join(raw, "scope_*.csv")))
     con.execute("CREATE OR REPLACE TABLE whole AS SELECT DISTINCT problem_id AS k FROM " + read + " WHERE minor_category = 'ENTIRE BUILDING'"
                 if scope else "CREATE OR REPLACE TABLE whole (k VARCHAR)", [scope] if scope else [])
+    codes = sorted(glob.glob(os.path.join(raw, "codes_*.csv")))
+    con.execute("CREATE OR REPLACE TABLE code AS SELECT problem_id AS k, any_value(problem_code) AS what FROM " + read + " GROUP BY 1"
+                if codes else "CREATE OR REPLACE TABLE code (k VARCHAR, what VARCHAR)", [codes] if codes else [])
     con.execute("""CREATE OR REPLACE TABLE p0 AS SELECT DISTINCT ON (problem_id)
         problem_id AS k, unique_key AS uk, building_id AS b, bbl, upper(trim(house_number)) || ' ' || upper(trim(street_name)) AS address,
         borough, post_code AS zip, """ + clean_apt + """ AS apt, problem_duplicate_flag = 'Y' AS dup,
@@ -229,10 +238,15 @@ def page(con, start, end, last, tested, facts, timed=None):
     if rows:
         con.executemany("INSERT INTO listed VALUES (?, ?)", [(i, b) for b, i in place.items()])
     cases = con.execute("""SELECT o.b, o.uk, o.created, o.closed, o.words, h.uk2, h.created2, h.closed2, h.vid, h.vday, h.class,
-            h.vwords, o.neighbours, o.neighbours_hit, o.whole, o.apt
+            h.vwords, o.neighbours, o.neighbours_hit, o.whole, o.apt, a.what, z.what
         FROM o JOIN hit h ON h.b = o.b AND h.apt = o.apt AND h.created2 > o.closed AND h.created2 <= o.closed + INTERVAL %d DAY
+        LEFT JOIN code a ON a.k = o.k LEFT JOIN code z ON z.k = h.k2
         QUALIFY row_number() OVER (PARTITION BY o.k ORDER BY h.created2) = 1 ORDER BY o.b, o.closed, o.k""" % DAYS).fetchall()
     said = sorted({c[4] for c in cases})
+    codes = sorted({w for c in cases for w in c[16:18] if w})
+    # Is the violation about what the first complaint was about? Heat and hot water can fail one after the other.
+    same = sum(bool(about(c[16]) & about(c[11])) for c in cases)
+    half = sum(bool(about(c[16]) and about(c[11]) and not about(c[16]) & about(c[11])) for c in cases)
     closures(con, start, end, "other")
     outcomes(con)
     no_claim = con.execute("SELECT count(*), sum(y)::INT, round(100 * avg(y), 2) FROM o").fetchone()
@@ -245,6 +259,7 @@ def page(con, start, end, last, tested, facts, timed=None):
                    "proven_filed_for_whole_building": sum(bool(c[14]) for c in cases), "buildings": len(rows), "buildings_proven": sum(r[6] > 0 for r in rows),
                    # One violation can follow several closings, and one apartment can have several.
                    "violations": len({c[8] for c in cases}), "apartments": len({(c[0], c[15]) for c in cases}),
+                   "same_problem": same, "other_half": half,
                    "no_case_but_violations": sum(r[6] == 0 and r[7] > 0 for r in rows), "left_out": left_out(con, start, end)},
         "test": tested,
         "timing": timed,
@@ -257,9 +272,11 @@ def page(con, start, end, last, tested, facts, timed=None):
         # address, borough, ZIP, closures, reported again by the same apartment, proven, heat or hot water violations of any kind of case
         "buildings": [[r[1], (r[2] or "").title(), r[3], r[4], r[5], int(r[6]), r[7]] for r in rows],
         "said": said,
+        "codes": codes,  # what was reported, in the city's words. A case points here for its first and second report
         "cases": [{"at": place[c[0]], "first": c[1], "made": iso(c[2]), "closed": iso(c[3]), "said": said.index(c[4]), "second": c[5],
                    "made2": iso(c[6]), "violation": c[8], "seen": iso(c[9]), "class": c[10], "wrote": tidy(c[11]),
-                   "neighbours": c[12], "neighbours_hit": c[13], **({"whole": 1} if c[14] else {})} for c in cases],
+                   "neighbours": c[12], "neighbours_hit": c[13], **({"whole": 1} if c[14] else {}),
+                   "about": [codes.index(w) if w else None for w in c[16:18]]} for c in cases],
     }
 
 
@@ -323,6 +340,8 @@ def main():
           % (t["proven_filed_for_whole_building"], t["proven"]))
     print("The %d are %d violations in %d apartments. %d buildings have no such case and do have a heat or hot water violation."
           % (t["proven"], t["violations"], t["apartments"], t["no_case_but_violations"]))
+    print("The violation names what the first complaint was about in %d of the %d, and the other half of heat and hot water in %d."
+          % (t["same_problem"], t["proven"], t["other_half"]))
     print("Left out, with the same closing words: %(duplicates)d marked as duplicates, %(no_apartment)d with no apartment." % t["left_out"])
     print("Wrote %s (%d KB)" % (path, os.path.getsize(path) // 1024))
     put = where(con, a.raw)

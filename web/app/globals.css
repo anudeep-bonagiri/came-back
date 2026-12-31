@@ -27,7 +27,8 @@ input:focus-visible, button:focus-visible, a:focus-visible, li:focus-visible, su
 @keyframes drift { to { transform: translateX(60vw); } }
 
 .words { position: relative; z-index: 2; color: var(--head); max-width: 1180px; margin: 0 auto; padding: clamp(22px, 5vh, 56px) 20px 0; }
-h1 { font-size: clamp(36px, 7.4vw, 92px); font-weight: 700; line-height: 0.98; letter-spacing: -0.03em; max-width: 11em; }
+h1 { font-size: clamp(33px, 5.6vw, 74px); font-weight: 700; line-height: 1; letter-spacing: -0.03em; max-width: 14em; }
+.name { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
 .line { margin-top: 14px; font-size: clamp(17px, 1.6vw, 21px); max-width: 32em; }
 
 .coop { position: absolute; right: max(12px, 6vw); bottom: 0; width: clamp(92px, 13vw, 150px); }
@@ -140,7 +141,12 @@ blockquote { margin: 8px 0 0; padding: 10px 12px; background: #E1EDF5; border-ra
 .next ol { margin: 10px 0 0; padding-left: 22px; }
 .next li { margin-top: 8px; }
 .copy { margin-top: 10px; }
-.copy .plain { min-height: 44px; text-align: left; font-weight: 700; }
+.do { height: 50px; padding: 0 20px; font: inherit; font-weight: 700; white-space: nowrap; color: var(--light); background: var(--ink); border: 0; border-radius: 6px; cursor: pointer; }
+.do:active { transform: translateY(2px); }
+.tries { display: block; margin-top: 6px; }
+.tries .plain { min-height: 44px; margin-right: 18px; font-weight: 700; }
+.limit { max-width: 46em; margin-top: 14px; }
+.others { margin-top: 44px; font-size: 24px; font-weight: 700; }
 .copy .small { overflow-wrap: anywhere; user-select: all; }
 tbody th .plain { min-height: 44px; text-align: left; font-weight: 700; }
 
@@ -192,7 +198,7 @@ tbody th { font-weight: 700; }
   .tap { display: inline; }
   .count { padding-right: 0; }
   .citygrid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .chain { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'side' 'steps'; padding: 16px; }
+  .chain { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'steps' 'side'; padding: 16px; }
   .chain aside { position: static; }
   .ask button { flex: 1 1 100%; }
   /* On a phone the button sits under the box, so the list takes its own room and never covers it. */

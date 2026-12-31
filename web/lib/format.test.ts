@@ -34,10 +34,10 @@ test('the reason a chain is left out fits that chain', () => {
 
 test('a case in words carries both record numbers, the violation and the dates, and copes with a missing number', () => {
   const c = { first: '67160912', made: '2025-12-12T21:34:24', closed: '2025-12-15T13:19:45', second: null, made2: '2025-12-19T23:15:20',
-    violation: '18530497', seen: '2025-12-23', wrote: 'PROVIDE HOT WATER' };
+    violation: '18530497', seen: '2025-12-23', wrote: 'PROVIDE HOT WATER', first_about: 'no hot water', second_about: 'no heat' };
   const text = caseInWords('10 EAST 28 STREET, Manhattan 10016', 'Corrected. ', c);
-  assert.match(text, /^10 EAST 28 STREET, Manhattan 10016\. .*\(311 record 67160912\) was reported on Dec 12, 2025 and closed on Dec 15, 2025\./);
-  assert.match(text, /"Corrected\." The same apartment filed another one on Dec 19, 2025\. .*violation 18530497 there on Dec 23, 2025: "PROVIDE HOT WATER"\. All of this/);
+  assert.match(text, /^10 EAST 28 STREET, Manhattan 10016\. A \"no hot water\" complaint \(311 record 67160912\) was reported on Dec 12, 2025 and closed on Dec 15, 2025\./);
+  assert.match(text, /"Corrected\." The same apartment reported "no heat" on Dec 19, 2025\. .*violation 18530497 there on Dec 23, 2025: "PROVIDE HOT WATER"\. All of this/);
   assert.doesNotMatch(text, /null|undefined/);
 });
 

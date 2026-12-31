@@ -56,11 +56,11 @@ export function whyLeftOut(c: { complaint_type: string; matched_by: string }): s
 // One case in plain sentences, with the city's record numbers, for a tenant to read out to 311 or send to a council office.
 // The violation's words come without the apartment number, as on the page.
 export function caseInWords(where: string, said: string, c: { first: string | null; made: string; closed: string; second: string | null; made2: string;
-  violation: string; seen: string; wrote: string }): string {
+  violation: string; seen: string; wrote: string; first_about: string; second_about: string }): string {
   const on = (t: string) => day(t.includes('T') ? t : `${t}T00:00`).split(',').slice(0, 2).join(',');
   const rec = (k: string | null) => (k ? ` (311 record ${k})` : '');
-  return `${where}. A heat or hot water complaint${rec(c.first)} was reported on ${on(c.made)} and closed on ${on(c.closed)}. `
-    + `The city's closing words: "${degrees(said).trim()}" The same apartment filed another one on ${on(c.made2)}${rec(c.second)}. `
+  return `${where}. A "${c.first_about}" complaint${rec(c.first)} was reported on ${on(c.made)} and closed on ${on(c.closed)}. `
+    + `The city's closing words: "${degrees(said).trim()}" The same apartment reported "${c.second_about}" on ${on(c.made2)}${rec(c.second)}. `
     + `The city's inspector wrote violation ${c.violation} there on ${on(c.seen)}: "${c.wrote.trim()}". `
     + 'All of this is on NYC Open Data, in HPD Complaints and Problems (ygpa-z7cr) and HPD Violations (wvxf-dwi5).';
 }
