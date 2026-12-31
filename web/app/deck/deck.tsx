@@ -172,7 +172,7 @@ function Arch() {
           </g>
         ))}
         <g className="a" style={{ '--d': 16 } as CSSProperties}>
-          <text x="40" y="360" className="bt">One command rebuilds all of it: sh scripts/facts.sh. With the year on disk it took 27 seconds.</text>
+          <text x="40" y="360" className="bt">One command rebuilds all of it: sh scripts/facts.sh. With the year on disk it took 39 seconds.</text>
           <text x="40" y="398" className="bt">Also read: 311 Service Requests erm2-nwe9 and the 311 Customer Satisfaction Survey 5ijn-vbdv, for the Bronx repeats.</text>
         </g>
       </svg>

@@ -116,7 +116,7 @@ The run also writes `data/closing_texts.json`: every distinct closing text it sa
 
 `web/` is a Next.js page. It loads `web/public/data/heat.json`, made by `pipeline/proven.py`. Type any New York City address:
 
-- If the city closed a heat complaint there and its inspector then found it, each case shows both reports, the agency's own closing words, the inspector's date, the violation's own words, and links to the city records. A box beside it says if other apartments in the building were written up in the same 7 days. The apartment number is not printed. The city's violation record, which is public, does show it.
+- If the city closed a heat complaint there days before its inspector wrote a violation in the same apartment, each case shows both reports, the agency's own closing words, the inspector's date, the violation's own words, and links to the city records. A box beside it says if other apartments in the building were written up in the same 7 days. The apartment number is not printed. The city's violation record, which is public, does show it.
 - "Copy this case" puts it in plain sentences with the record numbers on file and a link (`caseInWords` in [`web/lib/format.ts`](web/lib/format.ts)). Under the cases the page says what a tenant can do next, from HPD's and 311's own pages, which it links.
 - If not, the page says so, says how many came back without a violation, and says how many heat or hot water violations the city wrote there anyway.
 - For any address in the Bronx it also lists plain repeats of any problem in October 2026, marked as not proof: 8,025 chains at 4,115 addresses in 25 ZIP codes. In the other boroughs it says, next to the result, that these are not loaded.
@@ -145,7 +145,7 @@ What the page does not do yet:
 sh scripts/facts.sh
 ```
 
-The first run pulls about 2.4 GB of 311 rows and 224 MB of heat records from NYC Open Data into `data/raw` (about 6 minutes here, with no app token). It then counts everything in DuckDB, prints the numbers and writes `docs/facts.json`. With the files already on disk, the whole count and the page's file took 27 seconds here on 2026-12-31. `pipeline/pull.py` does the pull and `pipeline/facts.py` does the counting. `FROM` and `TO` set another window (`FROM=2026-01-01 TO=2026-08-15 sh scripts/facts.sh`). A part month left on disk by such a run is not read beside the whole month, and each report number is counted once.
+The first run pulls about 2.4 GB of 311 rows and 224 MB of heat records from NYC Open Data into `data/raw` (about 6 minutes here, with no app token). It then counts everything in DuckDB, prints the numbers and writes `docs/facts.json`. With the files already on disk, the whole count and the page's file took 39 seconds here on 2026-12-31. `pipeline/pull.py` does the pull and `pipeline/facts.py` does the counting. `FROM` and `TO` set another window (`FROM=2026-01-01 TO=2026-08-15 sh scripts/facts.sh`). A part month left on disk by such a run is not read beside the whole month, and each report number is counted once.
 
 From the run on 2026-12-31, for reports filed from 2025-11-01 to 2026-11-01:
 
