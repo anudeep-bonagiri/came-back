@@ -32,7 +32,16 @@ python3 -m venv .venv
 sh scripts/test.sh
 ```
 
-The run prints how many closed rows it read, how many chains it found, and where it wrote them. An NYC Open Data app token is optional: set `SOCRATA_APP_TOKEN` if the city throttles a bulk pull.
+The run prints how many closed rows it read, how many chains it found, and where it wrote them. On 2026-12-31 it printed:
+
+```
+3802 closed rows in 10453, 2026-10-01 to 2026-11-01. 3539 by lot number, 220 by address, 43 with neither.
+521 chains (236 in the headline, without noise and parking).
+Headline: 323 of 873 claimed closures were reported again within 30 days (37.0%).
+Wrote data/zip/10453.json
+```
+
+The city's file changes, so the counts can move a little. An NYC Open Data app token is optional: set `SOCRATA_APP_TOKEN` if the city throttles a bulk pull.
 
 ## Where the work is
 
@@ -63,9 +72,9 @@ What the rule does not say:
 - It does not prove the first closure was false. Heat can fail twice in a week.
 - It does not say the violation is always about the first complaint. In 822 of the 1,077 it is. In 248 one is about heat and the other about hot water (`.venv/bin/python pipeline/kinds.py` asks the city's live file).
 - It does not say a claimed fix is worse than no claim. Over the 12 months the same thing followed 1.92% of closures that claimed a fix or no violation, and 3.97% of the 55,340 closures that claimed neither (no access, violation issued, heat not required). Inside the same building and month the two are close: 2.96% against 2.44% in November.
-- The list of buildings with the most cases is a record, not a forecast. Counting past heat violations finds the next cold building more often: of 75 buildings listed on December 1, 24 had a new violation by December 29, against 36 of 75 picked by past violations.
-- It covers heat and hot water only. On mold, leaks, pests and repairs a neighbor was written up 0.72 to 0.85 times as often as the apartment itself, so those are not shown this way.
-- Complaints filed for a whole building name no apartment, so they are left out.
+- The list of buildings with the most cases is a record, not a forecast. A plain count of past heat violations was tried as a forecast and did better. The script for that count is not in this repo, so no number is given here.
+- It covers heat and hot water only. The same check was tried on mold, leaks, pests and repairs on earlier months and did not separate an apartment from its neighbors, so those are not shown this way. `pipeline/pull_housing.py` pulls heat and hot water only, so that run cannot be repeated from this repo and no number is given here.
+- Complaints with no apartment on file are left out. 310 of the 1,077 cases began as an "entire building" complaint filed from a named apartment, and the violation was written for that apartment. The page marks those cases. `pipeline/proven.py page` prints the count.
 
 ## Plain repeats
 
@@ -121,13 +130,13 @@ What the page does not do yet:
 sh scripts/facts.sh
 ```
 
-The first run pulls about 2.4 GB of 311 rows and 224 MB of heat records from NYC Open Data into `data/raw` (about 6 minutes here, with no app token). It then counts everything in DuckDB, prints the numbers and writes `docs/facts.json`. `pipeline/pull.py` does the pull and `pipeline/facts.py` does the counting. `FROM` and `TO` set another window (`FROM=2026-01-01 TO=2026-08-15 sh scripts/facts.sh`). A part month left on disk by such a run is not read beside the whole month, and each report number is counted once.
+The first run pulls about 2.4 GB of 311 rows and 224 MB of heat records from NYC Open Data into `data/raw` (about 6 minutes here, with no app token). It then counts everything in DuckDB, prints the numbers and writes `docs/facts.json`. With the files already on disk, the whole count and the page's file took 27 seconds here on 2026-12-31. `pipeline/pull.py` does the pull and `pipeline/facts.py` does the counting. `FROM` and `TO` set another window (`FROM=2026-01-01 TO=2026-08-15 sh scripts/facts.sh`). A part month left on disk by such a run is not read beside the whole month, and each report number is counted once.
 
 From the run on 2026-12-31, for reports filed from 2025-11-01 to 2026-11-01:
 
 - 3,975,630 reports. 3,842,828 have a close date. 88.2% of the closed rows have a lot number.
 - 776,291 closures said fixed or did not observe, had a lot number, and were not noise or parking. 223,445 of them (28.78%) were followed by a new report at the same address for the same problem type and detail within 30 days of the close.
-- Per agency, came-back rate beside the share of its reports that have a close date: HPD 40.52% beside 96.38%. NYPD 37.56% beside 99.97%. DPR 24.32% beside 71.23%. DEP 14.92% beside 98.37%. DSNY 14.01% beside 98.87%. DOT 6.05% beside 95.26%. The full list is in `docs/facts.json`.
+- Per agency, came-back rate beside the share of its reports that have a close date: HPD 40.52% beside 96.38%. NYPD 37.56% beside 99.97%. DPR 24.32% beside 71.23%. DEP 14.92% beside 98.37%. DSNY 14.01% beside 98.87%. DOT 6.05% beside 95.26%. The full list is in [`docs/facts.json`](docs/facts.json).
 - A simpler rule, any later report at the same lot within 30 days whatever the problem type or closing words, flags 68.64% of closures.
 - Survey check (311 Customer Satisfaction Survey, dataset 5ijn-vbdv). The survey cannot be joined to one request, so it is checked by kind of closure: agency, problem type and closing group. Kinds were marked "comes back often" using only reports from 2025-11-01 to 2026-05-01. Survey answers were then counted only from 2026-05-01 to 2026-11-01. In the 10 kinds that come back often, 862 of 1,813 answers (47.55%) said the agency did not correct the issue. In the 46 other kinds it was 3,249 of 10,038 (32.37%). The gap is 15.18 points. The simpler rule gives a gap of 9.29 points. Our own first rule, same lot and problem type only, gave 13.26.
 - Most of that gap is one agency against another, not repeats. Counted inside one agency at a time, it is 5.35 points: DPR 9.48, HPD 16.65, DHS 17.04 (on 38 answers) and NYPD -0.82. So for the police, closures that come back often are not rated worse than the rest.
@@ -143,6 +152,10 @@ What these numbers do not say:
 - The rules that sort closing words into groups were written by one reader and not yet checked by a second person. They were first written from ZIP 10453 texts for September to November 2026, which is inside the measured half. Leaving that ZIP out moves the measured half from 24.05% to 23.93%.
 - Reports closed more than 29 days after 2026-11-01 have fewer than 30 days of later reports to look at.
 - The survey check rests on 11,851 answers in 56 kinds of closure. Survey answers come from people who chose to answer. HPD brings only 267 of them. Most HPD survey answers sit on closures worded "conducted or attempted to conduct an inspection", which claim no fix and are left out.
+
+## License
+
+MIT, in [`LICENSE`](LICENSE). It covers this code and text. The city's records belong to NYC Open Data.
 
 ## What is not built yet
 
