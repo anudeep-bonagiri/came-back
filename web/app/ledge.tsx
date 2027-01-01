@@ -267,7 +267,9 @@ export const Ledge = forwardRef<LedgeHandle, Props>(function Ledge({ flags, floc
       const px = b.x;
       b.x += b.vx * dt; b.y += b.vy * dt;
       // Each pigeon keeps its own height under the words, so the flock is not one straight line.
-      const top = roof(b.x) + ((b.phase * 7) % 44);
+      // In a short window the words come close to the ledge. There is always a gap to fly through just over it,
+      // or the flock waits at the edge of the words and never lands.
+      const top = Math.min(roof(b.x) + ((b.phase * 7) % 44), ledgeY - 34 * scale);
       if (b.y < top) {
         if (roof(px) === -Infinity) {
           // Coming in from the open sky beside the words: drop below them first.
